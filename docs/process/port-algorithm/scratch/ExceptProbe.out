@@ -1,0 +1,12 @@
+def Probe.checkDo : SimplexNum → Except SolverError (Option Nat) :=
+fun c =>
+  have __do_jp := fun __r => pure none;
+  if c < 0 then __do_jp ()
+  else do
+    let __r ← throw (SolverError.impossible "positive")
+    __do_jp __r
+def Probe.checkPlain : SimplexNum → Except SolverError (Option Nat) :=
+fun c => if c < 0 then pure none else throw (SolverError.impossible "positive")
+'Probe.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+some (1, 4)
+true

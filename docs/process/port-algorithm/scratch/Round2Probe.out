@@ -1,0 +1,10 @@
+docs/process/port-algorithm/scratch/Round2Probe.lean:170:0: error: failed to synthesize
+  Ord Rat
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+[(([], 0), 1), (([(1, 2)], 3), 2)]
+instOrdRat_docs
+docs/process/port-algorithm/scratch/Round2Probe.lean:186:0: error: failed to synthesize
+  BEq (Except SolverError Nat)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.

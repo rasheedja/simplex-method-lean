@@ -1,0 +1,8 @@
+fun a b => instDecidableEqProd a b
+Ordering.eq
+instTransOrdOfLawfulOrderOrdOfIsPreorder
+instLawfulEqOrdOfLawfulOrderOrdOfAntisymmLe
+instTransOrdProd
+instTransOrdProd
+instLawfulEqOrdProd
+'Probe.simplifySystem' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+lawfulOrderOrd_compareOfLessAndEq
+Lean.Grind.instIsLinearOrderRat
+Ordering.gt
+docs/process/port-algorithm/scratch/OrdProbe.lean:18:6: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Min (Rat × Nat)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.

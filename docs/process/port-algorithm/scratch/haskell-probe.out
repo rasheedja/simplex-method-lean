@@ -1,0 +1,12 @@
+== 1. Rational division by zero
+Left Ratio has zero denominator
+== 2. pivot with a zero entering coefficient (lazy: forced only when shown)
+Left Ratio has zero denominator
+== 3. tableauInDictionaryForm with a zero basic coefficient
+Left Ratio has zero denominator
+== 4. whole SimplexResult for one small system
+SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 1 % 1}),(2,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 2}),(4,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 0 % 1}),(7,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5,6], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1),(2,3 % 2)]}}]}
+== 5. zero objectives: is the feasible dict forced?
+SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 2 % 1}),(9,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [7,8], objectiveVar = 9}), objectiveResults = []}
+== 6. generateTransform order (foldr: highest var gets the first fresh ids)
+([],[],[Split {originalVar = 1, posVar = 8, negVar = 9},Split {originalVar = 2, posVar = 6, negVar = 7},Split {originalVar = 3, posVar = 4, negVar = 5}])

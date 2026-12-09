@@ -1,0 +1,28 @@
+:set -XOverloadedRecordDot
+import qualified Data.Map as M
+import qualified Data.Set as Set
+import Control.Monad.Logger (runNoLoggingT)
+import Control.Exception (try, evaluate, SomeException)
+import Linear.Simplex.Types
+import qualified Linear.Simplex.Types as T
+import Linear.Simplex.Util
+import Linear.Simplex.Solver.TwoPhase
+putStrLn "== 1. Rational division by zero"
+r <- try (evaluate (1 / (0 :: Rational))) :: IO (Either SomeException Rational)
+print r
+putStrLn "== 2. pivot with a zero entering coefficient (lazy: forced only when shown)"
+let d0 = M.fromList [(1, DictValue (M.fromList [(2, 0)]) 5)] :: Dict
+r2 <- try (evaluate (length (show (pivot 1 2 d0)))) :: IO (Either SomeException Int)
+print r2
+putStrLn "== 3. tableauInDictionaryForm with a zero basic coefficient"
+let t0 = M.fromList [(1, TableauRow (M.fromList [(1, 0), (2, 3)]) 5)] :: Tableau
+r3 <- try (evaluate (length (show (tableauInDictionaryForm t0)))) :: IO (Either SomeException Int)
+print r3
+putStrLn "== 4. whole SimplexResult for one small system"
+res <- runNoLoggingT $ twoPhaseSimplex (VarDomainMap (M.fromList [(1, nonNegative), (2, nonNegative)])) [Max (M.fromList [(1, 1), (2, 1)])] [LEQ (M.fromList [(1, 1), (2, 2)]) 4, GEQ (M.fromList [(1, 1)]) 1, T.EQ (M.fromList [(1,1),(2,1)]) (5/2)]
+print res
+putStrLn "== 5. zero objectives: is the feasible dict forced?"
+res5 <- runNoLoggingT $ twoPhaseSimplex (VarDomainMap M.empty) [] [T.EQ (M.fromList [(1,1),(2,1)]) 2, T.EQ (M.fromList [(1,2),(2,2)]) 4]
+print res5
+putStrLn "== 6. generateTransform order (foldr: highest var gets the first fresh ids)"
+print (preprocess (Set.fromList [1,2,3]) [] (VarDomainMap M.empty) [])

@@ -11,7 +11,7 @@ in lower camel case.
 namespace Linear.Simplex
 
 /-- Variable identifier. -/
-abbrev Var := Int
+abbrev Var := Nat
 
 /-- Numeric type used in this library. -/
 abbrev SimplexNum := Rat
@@ -117,6 +117,14 @@ inductive VarTransform where
   | split (originalVar posVar negVar : Var)
   /-- `var = value`. -/
   | fix (var : Var) (value : SimplexNum)
+  deriving Repr
+
+/-- Why the solver gave no answer. The Haskell has no such type: `outOfFuel`
+replaces non-termination, and `impossible` replaces a call to `error`, carrying
+the static text of the Haskell message. -/
+inductive SolverError where
+  | outOfFuel
+  | impossible (message : String)
   deriving Repr
 
 end Linear.Simplex

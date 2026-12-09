@@ -1,0 +1,150 @@
+== util-isMax-1 isMax (Max {1:1})
+True
+== util-isMax-2 isMax (Min {1:1})
+False
+== util-isMax-3 isMax (Max {})
+True
+== util-isMax-4 isMax (Min {})
+False
+== util-simplify-01 UtilSpec 125: empty input
+[]
+== util-simplify-02 UtilSpec 128: single LEQ
+[LEQ {lhs = fromList [(1,2 % 1)], rhs = 10 % 1}]
+== util-simplify-03 UtilSpec 132: single GEQ
+[GEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-04 UtilSpec 136: single EQ
+[EQ {lhs = fromList [(1,3 % 1)], rhs = 15 % 1}]
+== util-simplify-05 UtilSpec 140: LEQ then GEQ, a = {1:1}
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-06 UtilSpec 145: GEQ then LEQ
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-07 UtilSpec 150: non-matching LEQ and GEQ
+[LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-08 UtilSpec 155: duplicate constraints
+[LEQ {lhs = fromList [(1,2 % 1)], rhs = 10 % 1}]
+== util-simplify-09 UtilSpec 159: LEQ then EQ
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-10 UtilSpec 164: GEQ then EQ
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-11 UtilSpec 169: EQ then LEQ
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-12 UtilSpec 174: unrelated constraint alongside a reduction
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(2,3 % 1)], rhs = 7 % 1}]
+== util-simplify-13 the corner, GEQ first: [GEQ, LEQ, GEQ]
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-14 the corner with a third LEQ: [LEQ, GEQ, LEQ, LEQ]
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-15 EQ first, repeated: [EQ, LEQ, EQ, GEQ, EQ]
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+== util-simplify-16 ten constraints, four keys
+[EQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 6 % 1},EQ {lhs = fromList [(1,1 % 1)], rhs = 7 % 1},GEQ {lhs = fromList [(2,0 % 1)], rhs = 1 % 1}]
+== util-simplify-17 same lhs built in two insertion orders is one key
+[EQ {lhs = fromList [(1,1 % 1),(2,3 % 1)], rhs = 5 % 1}]
+== util-simplify-18 an explicit zero coefficient makes a different key
+[LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,0 % 1)], rhs = 5 % 1}]
+== util-simplify-19 empty lhs, fractions, negative numbers
+[EQ {lhs = fromList [], rhs = 0 % 1},LEQ {lhs = fromList [(1,(-1) % 2)], rhs = 3 % 4},GEQ {lhs = fromList [(1,(-1) % 2)], rhs = (-3) % 4}]
+== util-simplify-20 interleaved keys keep first-occurrence order
+[EQ {lhs = fromList [(2,1 % 1)], rhs = 1 % 1},EQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},EQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 1 % 1}]
+== util-summary-1 constraintKey (as ascending list, rhs) for LEQ, GEQ, EQ
+[([(1,2 % 1),(3,(-1) % 1)],5 % 1),([],1 % 2),([(2,0 % 1)],(-4) % 1)]
+== util-summary-2 constraintKind for LEQ, GEQ, EQ
+["LEQ","GEQ","EQ"]
+== util-summary-3 singleRelationSummary for each kind
+[("LEQ",False,1),("GEQ",False,1),("EQ",False,1)]
+== util-summary-4 mergeRelationSummary new=LEQ older=GEQ
+("GEQ",True,1)
+== util-summary-5 mergeRelationSummary new=GEQ older=LEQ
+("LEQ",True,1)
+== util-summary-6 mergeRelationSummary same kind twice
+("LEQ",False,2)
+== util-summary-7 mergeRelationSummary same kind, older count already 2
+("LEQ",False,2)
+== util-summary-8 mergeRelationSummary other kind, older count 2 and otherKindPresent
+("GEQ",True,2)
+== util-tableau-1 UtilSpec 231: simple entry
+fromList [(1,DictValue {varMapSum = fromList [(2,2 % 1)], constant = 3 % 1})]
+== util-tableau-2 UtilSpec 241: empty tableau
+fromList []
+== util-tableau-3 negative fractional basic coefficient, a zero coefficient, a row holding only its basic variable
+fromList [(2,DictValue {varMapSum = fromList [(1,0 % 1),(3,15 % 1)], constant = 6 % 1}),(7,DictValue {varMapSum = fromList [], constant = 0 % 1})]
+== util-combine-1 UtilSpec 270: disjoint maps
+fromList [(1,3 % 1),(2,5 % 1)]
+== util-combine-2 UtilSpec 275: overlapping keys
+fromList [(1,10 % 1),(2,4 % 1),(3,1 % 1)]
+== util-combine-3 UtilSpec 280: empty on the left
+fromList [(1,5 % 1)]
+== util-combine-4 UtilSpec 280: empty on the right
+fromList [(1,5 % 1)]
+== util-combine-5 UtilSpec 285: both empty
+fromList []
+== util-combine-6 a sum that lands on zero keeps its key
+fromList [(1,10 % 1),(2,0 % 1),(3,1 % 1)]
+== util-fold-1 UtilSpec 314: singleton list
+fromList [(1,5 % 1),(2,3 % 1)]
+== util-fold-2 UtilSpec 318: two maps
+fromList [(1,10 % 1),(2,4 % 1)]
+== util-fold-3 UtilSpec 323: three maps
+fromList [(1,3 % 1),(2,10 % 1),(3,5 % 1)]
+== util-fold-4 UtilSpec 329: empty list
+fromList []
+== util-fold-5 fractions and a cancellation
+fromList [(1,0 % 1),(2,0 % 1),(4,5 % 6)]
+== util-insertWith-1 M.insertWith (-) 3 1 on a present key, m = {1:10, 3:30, 5:50}
+fromList [(1,10 % 1),(3,(-29) % 1),(5,50 % 1)]
+== util-insertWith-2 M.insertWith (-) 4 1 on an absent key
+fromList [(1,10 % 1),(3,30 % 1),(4,1 % 1),(5,50 % 1)]
+== util-insertWith-3 M.fromListWith (-) [(1,10),(2,5),(1,3),(1,1)]
+fromList [(1,8 % 1),(2,5 % 1)]
+== util-insertWith-4 M.insertWith (++) at String keys and values
+fromList [("a","x"),("b","newold")]
+== util-withoutKeys-1 M.withoutKeys m {3,4}
+fromList [(1,10 % 1),(5,50 % 1)]
+== util-withoutKeys-2 M.withoutKeys m {}
+fromList [(1,10 % 1),(3,30 % 1),(5,50 % 1)]
+== util-withoutKeys-3 M.withoutKeys m {1,3,5}
+fromList []
+== util-restrictKeys-1 M.restrictKeys m {3,4,5}
+fromList [(3,30 % 1),(5,50 % 1)]
+== util-restrictKeys-2 M.restrictKeys m {}
+fromList []
+== util-keysSet-1 M.keysSet m
+fromList [1,3,5]
+== util-keysSet-2 M.keysSet of an empty map
+fromList []
+== util-keysSet-3 M.keysSet at another value type
+fromList [2,7]
+== util-unions-1 Set.unions [{3,1},{2,3},{},{9}]
+fromList [1,2,3,9]
+== util-unions-2 Set.unions []
+fromList []
+== util-unions-3 Set.unions [{4,2}]
+fromList [2,4]
+== util-signum-1 signum (-7/2)
+(-1) % 1
+== util-signum-2 signum 0
+0 % 1
+== util-signum-3 signum (5/3)
+1 % 1
+== util-minimumBy-1 minimum on (ratio, var) pairs, as in ratioTest
+(1 % 1,4)
+== util-minimumBy-2 a tie: minimum on Arg compares the first component only
+Arg 1 "b"
+== util-minimumBy-3 the guarded form on []
+Nothing
+== util-minimumBy-4 minimum in last position
+(1 % 2,9)
+== util-minimumBy-5 singleton
+(7 % 1,3)
+== util-mapAccumL-1 (\s x -> (s * 2 + x, s - x)) 1 [5,7,11]
+(53,[-4,0,10])
+== util-mapAccumL-2 the same step on []
+(1,[])
+== util-mapAccumL-3 a list accumulator: (\s x -> (x : s, sum s)) [] [1,2,3]
+([3,2,1],[0,1,3])
+== util-mapAccumLM-1 mapAccumM in Either String, every step succeeds
+Right (53,[-4,0,10])
+== util-mapAccumLM-2 mapAccumM in Either String, steps 2 and 3 fail
+Left "bad 7"
+== util-mapAccumLM-3 mapAccumM in Either String on []
+Right (1,[])

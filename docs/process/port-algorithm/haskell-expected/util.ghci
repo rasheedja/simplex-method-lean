@@ -1,0 +1,165 @@
+:set -XOverloadedRecordDot
+:set -Wno-type-defaults
+import qualified Data.Map as M
+import qualified Data.Set as Set
+import Data.List (mapAccumL)
+import Data.Traversable (mapAccumM)
+import Data.Semigroup (Arg (..))
+import Linear.Simplex.Types hiding (EQ)
+import qualified Linear.Simplex.Types as T
+import Linear.Simplex.Util
+let vm xs = M.fromList xs :: VarLitMapSum
+let a = vm [(1, 1)]
+let showKind k = if k == RelationLEQ then "LEQ" else if k == RelationGEQ then "GEQ" else "EQ"
+let showSummary s = (showKind s.firstKind, s.otherKindPresent, s.firstKindCount)
+let m = M.fromList [(1, 10), (3, 30), (5, 50)] :: M.Map Int Rational
+putStrLn "== util-isMax-1 isMax (Max {1:1})"
+print (isMax (Max (vm [(1, 1)])))
+putStrLn "== util-isMax-2 isMax (Min {1:1})"
+print (isMax (Min (vm [(1, 1)])))
+putStrLn "== util-isMax-3 isMax (Max {})"
+print (isMax (Max M.empty))
+putStrLn "== util-isMax-4 isMax (Min {})"
+print (isMax (Min M.empty))
+putStrLn "== util-simplify-01 UtilSpec 125: empty input"
+print (simplifySystem [])
+putStrLn "== util-simplify-02 UtilSpec 128: single LEQ"
+print (simplifySystem [LEQ (vm [(1, 2)]) 10])
+putStrLn "== util-simplify-03 UtilSpec 132: single GEQ"
+print (simplifySystem [GEQ (vm [(1, 1)]) 5])
+putStrLn "== util-simplify-04 UtilSpec 136: single EQ"
+print (simplifySystem [T.EQ (vm [(1, 3)]) 15])
+putStrLn "== util-simplify-05 UtilSpec 140: LEQ then GEQ, a = {1:1}"
+print (simplifySystem [LEQ a 5, GEQ a 5])
+putStrLn "== util-simplify-06 UtilSpec 145: GEQ then LEQ"
+print (simplifySystem [GEQ a 5, LEQ a 5])
+putStrLn "== util-simplify-07 UtilSpec 150: non-matching LEQ and GEQ"
+print (simplifySystem [LEQ a 10, GEQ a 5])
+putStrLn "== util-simplify-08 UtilSpec 155: duplicate constraints"
+print (simplifySystem [LEQ (vm [(1, 2)]) 10, LEQ (vm [(1, 2)]) 10])
+putStrLn "== util-simplify-09 UtilSpec 159: LEQ then EQ"
+print (simplifySystem [LEQ a 5, T.EQ a 5])
+putStrLn "== util-simplify-10 UtilSpec 164: GEQ then EQ"
+print (simplifySystem [GEQ a 5, T.EQ a 5])
+putStrLn "== util-simplify-11 UtilSpec 169: EQ then LEQ"
+print (simplifySystem [T.EQ a 5, LEQ a 5])
+putStrLn "== util-simplify-12 UtilSpec 174: unrelated constraint alongside a reduction"
+print (simplifySystem [LEQ a 5, GEQ a 5, GEQ (vm [(2, 3)]) 7])
+putStrLn "== util-simplify-13 the corner, GEQ first: [GEQ, LEQ, GEQ]"
+print (simplifySystem [GEQ a 5, LEQ a 5, GEQ a 5])
+putStrLn "== util-simplify-14 the corner with a third LEQ: [LEQ, GEQ, LEQ, LEQ]"
+print (simplifySystem [LEQ a 5, GEQ a 5, LEQ a 5, LEQ a 5])
+putStrLn "== util-simplify-15 EQ first, repeated: [EQ, LEQ, EQ, GEQ, EQ]"
+print (simplifySystem [T.EQ a 5, LEQ a 5, T.EQ a 5, GEQ a 5, T.EQ a 5])
+putStrLn "== util-simplify-16 ten constraints, four keys"
+print (simplifySystem [GEQ a 5, LEQ a 5, GEQ a 5, GEQ a 5, LEQ a 6, LEQ a 6, T.EQ a 7, LEQ a 7, T.EQ a 7, GEQ (vm [(2, 0)]) 1])
+putStrLn "== util-simplify-17 same lhs built in two insertion orders is one key"
+print (simplifySystem [LEQ (vm [(1, 1), (2, 3)]) 5, GEQ (vm [(2, 3), (1, 1)]) 5])
+putStrLn "== util-simplify-18 an explicit zero coefficient makes a different key"
+print (simplifySystem [LEQ (vm [(1, 1)]) 5, GEQ (vm [(1, 1), (2, 0)]) 5])
+putStrLn "== util-simplify-19 empty lhs, fractions, negative numbers"
+print (simplifySystem [LEQ M.empty 0, GEQ M.empty 0, LEQ (vm [(1, -1/2)]) (3/4), LEQ (vm [(1, -1/2)]) (3/4), GEQ (vm [(1, -1/2)]) (-3/4)])
+putStrLn "== util-simplify-20 interleaved keys keep first-occurrence order"
+print (simplifySystem [GEQ (vm [(2, 1)]) 1, LEQ a 1, LEQ (vm [(2, 1)]) 1, T.EQ (vm [(3, 1)]) 0, GEQ a 2, GEQ (vm [(2, 1)]) 1, GEQ a 1])
+putStrLn "== util-summary-1 constraintKey (as ascending list, rhs) for LEQ, GEQ, EQ"
+print [(M.toList (fst (constraintKey c)), snd (constraintKey c)) | c <- [LEQ (vm [(3, -1), (1, 2)]) 5, GEQ M.empty (1/2), T.EQ (vm [(2, 0)]) (-4)]]
+putStrLn "== util-summary-2 constraintKind for LEQ, GEQ, EQ"
+print (map (showKind . constraintKind) [LEQ a 5, GEQ a 5, T.EQ a 5])
+putStrLn "== util-summary-3 singleRelationSummary for each kind"
+print (map (showSummary . singleRelationSummary) [RelationLEQ, RelationGEQ, RelationEQ])
+putStrLn "== util-summary-4 mergeRelationSummary new=LEQ older=GEQ"
+print (showSummary (mergeRelationSummary (singleRelationSummary RelationLEQ) (singleRelationSummary RelationGEQ)))
+putStrLn "== util-summary-5 mergeRelationSummary new=GEQ older=LEQ"
+print (showSummary (mergeRelationSummary (singleRelationSummary RelationGEQ) (singleRelationSummary RelationLEQ)))
+putStrLn "== util-summary-6 mergeRelationSummary same kind twice"
+print (showSummary (mergeRelationSummary (singleRelationSummary RelationLEQ) (singleRelationSummary RelationLEQ)))
+putStrLn "== util-summary-7 mergeRelationSummary same kind, older count already 2"
+print (showSummary (mergeRelationSummary (singleRelationSummary RelationLEQ) (RelationSummary RelationLEQ False 2)))
+putStrLn "== util-summary-8 mergeRelationSummary other kind, older count 2 and otherKindPresent"
+print (showSummary (mergeRelationSummary (singleRelationSummary RelationEQ) (RelationSummary RelationGEQ True 2)))
+putStrLn "== util-tableau-1 UtilSpec 231: simple entry"
+print (tableauInDictionaryForm (M.fromList [(1, TableauRow (vm [(1, 1), (2, -2)]) 3)]))
+putStrLn "== util-tableau-2 UtilSpec 241: empty tableau"
+print (tableauInDictionaryForm M.empty)
+putStrLn "== util-tableau-3 negative fractional basic coefficient, a zero coefficient, a row holding only its basic variable"
+print (tableauInDictionaryForm (M.fromList [(2, TableauRow (vm [(1, 0), (2, -1/3), (3, 5)]) (-2)), (7, TableauRow (vm [(7, 4)]) 0)]))
+putStrLn "== util-combine-1 UtilSpec 270: disjoint maps"
+print (combineVarLitMapSums (vm [(1, 3)]) (vm [(2, 5)]))
+putStrLn "== util-combine-2 UtilSpec 275: overlapping keys"
+print (combineVarLitMapSums (vm [(1, 3), (2, 4)]) (vm [(1, 7), (3, 1)]))
+putStrLn "== util-combine-3 UtilSpec 280: empty on the left"
+print (combineVarLitMapSums M.empty (vm [(1, 5)]))
+putStrLn "== util-combine-4 UtilSpec 280: empty on the right"
+print (combineVarLitMapSums (vm [(1, 5)]) M.empty)
+putStrLn "== util-combine-5 UtilSpec 285: both empty"
+print (combineVarLitMapSums M.empty M.empty)
+putStrLn "== util-combine-6 a sum that lands on zero keeps its key"
+print (combineVarLitMapSums (vm [(1, 3), (2, 4)]) (vm [(1, 7), (3, 1), (2, -4)]))
+putStrLn "== util-fold-1 UtilSpec 314: singleton list"
+print (foldVarLitMap [vm [(1, 5), (2, 3)]])
+putStrLn "== util-fold-2 UtilSpec 318: two maps"
+print (foldVarLitMap [vm [(1, 3)], vm [(1, 7), (2, 4)]])
+putStrLn "== util-fold-3 UtilSpec 323: three maps"
+print (foldVarLitMap [vm [(1, 1)], vm [(1, 2), (2, 3)], vm [(2, 7), (3, 5)]])
+putStrLn "== util-fold-4 UtilSpec 329: empty list"
+print (foldVarLitMap [])
+putStrLn "== util-fold-5 fractions and a cancellation"
+print (foldVarLitMap [vm [(4, 1/2), (2, 1)], vm [(2, -1), (4, 1/3)], vm [(1, 0)]])
+putStrLn "== util-insertWith-1 M.insertWith (-) 3 1 on a present key, m = {1:10, 3:30, 5:50}"
+print (M.insertWith (-) 3 1 m)
+putStrLn "== util-insertWith-2 M.insertWith (-) 4 1 on an absent key"
+print (M.insertWith (-) 4 1 m)
+putStrLn "== util-insertWith-3 M.fromListWith (-) [(1,10),(2,5),(1,3),(1,1)]"
+print (M.fromListWith (-) [(1, 10), (2, 5), (1, 3), (1, 1)] :: M.Map Int Rational)
+putStrLn "== util-insertWith-4 M.insertWith (++) at String keys and values"
+print (M.insertWith (++) "b" "new" (M.fromList [("a", "x"), ("b", "old")]) :: M.Map String String)
+putStrLn "== util-withoutKeys-1 M.withoutKeys m {3,4}"
+print (M.withoutKeys m (Set.fromList [3, 4]))
+putStrLn "== util-withoutKeys-2 M.withoutKeys m {}"
+print (M.withoutKeys m Set.empty)
+putStrLn "== util-withoutKeys-3 M.withoutKeys m {1,3,5}"
+print (M.withoutKeys m (Set.fromList [5, 3, 1]))
+putStrLn "== util-restrictKeys-1 M.restrictKeys m {3,4,5}"
+print (M.restrictKeys m (Set.fromList [3, 4, 5]))
+putStrLn "== util-restrictKeys-2 M.restrictKeys m {}"
+print (M.restrictKeys m Set.empty)
+putStrLn "== util-keysSet-1 M.keysSet m"
+print (M.keysSet m)
+putStrLn "== util-keysSet-2 M.keysSet of an empty map"
+print (M.keysSet (M.empty :: M.Map Int Rational))
+putStrLn "== util-keysSet-3 M.keysSet at another value type"
+print (M.keysSet (M.fromList [(7, "b"), (2, "a")] :: M.Map Int String))
+putStrLn "== util-unions-1 Set.unions [{3,1},{2,3},{},{9}]"
+print (Set.unions [Set.fromList [3, 1], Set.fromList [2, 3], Set.empty, Set.fromList [9]] :: Set.Set Int)
+putStrLn "== util-unions-2 Set.unions []"
+print (Set.unions [] :: Set.Set Int)
+putStrLn "== util-unions-3 Set.unions [{4,2}]"
+print (Set.unions [Set.fromList [4, 2]] :: Set.Set Int)
+putStrLn "== util-signum-1 signum (-7/2)"
+print (signum (-7/2 :: Rational))
+putStrLn "== util-signum-2 signum 0"
+print (signum (0 :: Rational))
+putStrLn "== util-signum-3 signum (5/3)"
+print (signum (5/3 :: Rational))
+putStrLn "== util-minimumBy-1 minimum on (ratio, var) pairs, as in ratioTest"
+print (minimum [(3/2, 5), (1, 7), (1, 4), (2, 1), (1, 4)] :: (Rational, Int))
+putStrLn "== util-minimumBy-2 a tie: minimum on Arg compares the first component only"
+print (minimum [Arg 2 "a", Arg 1 "b", Arg 1 "c", Arg 3 "d"] :: Arg Int String)
+putStrLn "== util-minimumBy-3 the guarded form on []"
+print ((\xs -> case xs of { [] -> Nothing; _ -> Just (minimum xs) }) ([] :: [(Rational, Int)]))
+putStrLn "== util-minimumBy-4 minimum in last position"
+print (minimum [(3, 1), (2, 2), (1/2, 9)] :: (Rational, Int))
+putStrLn "== util-minimumBy-5 singleton"
+print (minimum [(7, 3)] :: (Rational, Int))
+putStrLn "== util-mapAccumL-1 (\\s x -> (s * 2 + x, s - x)) 1 [5,7,11]"
+print (mapAccumL (\s x -> (s * 2 + x, s - x)) 1 [5, 7, 11] :: (Int, [Int]))
+putStrLn "== util-mapAccumL-2 the same step on []"
+print (mapAccumL (\s x -> (s * 2 + x, s - x)) 1 [] :: (Int, [Int]))
+putStrLn "== util-mapAccumL-3 a list accumulator: (\\s x -> (x : s, sum s)) [] [1,2,3]"
+print (mapAccumL (\s x -> (x : s, sum s)) [] [1, 2, 3] :: ([Int], [Int]))
+putStrLn "== util-mapAccumLM-1 mapAccumM in Either String, every step succeeds"
+print (mapAccumM (\s x -> Right (s * 2 + x, s - x)) 1 [5, 7, 11] :: Either String (Int, [Int]))
+putStrLn "== util-mapAccumLM-2 mapAccumM in Either String, steps 2 and 3 fail"
+print (mapAccumM (\s x -> if x >= 7 then Left ("bad " ++ show x) else Right (s * 2 + x, s - x)) 1 [5, 7, 11] :: Either String (Int, [Int]))
+putStrLn "== util-mapAccumLM-3 mapAccumM in Either String on []"
+print (mapAccumM (\s x -> Right (s * 2 + x, s - x)) 1 [] :: Either String (Int, [Int]))

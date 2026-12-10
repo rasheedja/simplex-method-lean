@@ -1,0 +1,407 @@
+/-! # Part 1: the interface, the objective row, the verdict, `removeArtificialBasics` -/
+
+namespace Linear.Simplex
+
+open Std
+
+/-! ## The two predicates -/
+
+/-- What the first half of `runPhaseOne` establishes about its start state. -/
+structure IsPhaseOneStart (reserved : TreeSet Var) (cs : List PolyConstraint)
+    (start : FeasibleSystem) : Prop where
+  feasible : Dict.Feasible start.objectiveVar start.dict
+  objective_not_mem : start.objectiveVar ∉ start.dict
+  objective_not_key : ∀ (v : Var) (row : DictValue), start.dict[v]? = some row →
+    coeff row.varMapSum start.objectiveVar = 0
+  artificial_mem : ∀ a ∈ start.artificialVars, a ∈ start.dict
+  objective_not_artificial : start.objectiveVar ∉ start.artificialVars
+  fresh : ∀ v, (v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) →
+    v ∉ start.slackVars ∧ v ∉ start.artificialVars ∧ v ≠ start.objectiveVar
+  extend : ∀ y, NonnegSolution cs y →
+    ∃ x, start.dict.Sat x ∧ (∀ v, v ≠ start.objectiveVar → 0 ≤ x v) ∧
+      (∀ a ∈ start.artificialVars, x a = 0) ∧
+      ∀ v, v ∉ start.slackVars → v ∉ start.artificialVars → v ≠ start.objectiveVar → x v = y v
+  restrict : ∀ x, start.dict.Sat x → (∀ v, v ≠ start.objectiveVar → 0 ≤ x v) →
+    (∀ a ∈ start.artificialVars, x a = 0) → ∀ c ∈ cs, c.Holds x
+
+/-- What phase one promises about the `FeasibleSystem` it returns. -/
+structure FeasibleSystem.Represents (fs : FeasibleSystem) (reserved : TreeSet Var)
+    (cs : List PolyConstraint) : Prop where
+  feasible : Dict.Feasible fs.objectiveVar fs.dict
+  objective_not_key : ∀ (v : Var) (row : DictValue), fs.dict[v]? = some row →
+    coeff row.varMapSum fs.objectiveVar = 0
+  fresh : ∀ v, (v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) →
+    v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar
+  artificial_not_mem : ∀ a ∈ fs.artificialVars, a ∉ fs.dict
+  artificial_not_key : ∀ (v : Var) (row : DictValue), fs.dict[v]? = some row →
+    ∀ a ∈ fs.artificialVars, a ∉ row.varMapSum
+  extend : ∀ y, NonnegSolution cs y →
+    ∃ x, Dict.FeasiblePoint fs.objectiveVar (fs.dict.erase fs.objectiveVar) x ∧
+      ∀ v, v ∉ fs.slackVars → v ∉ fs.artificialVars → v ≠ fs.objectiveVar → x v = y v
+  restrict : ∀ x, Dict.FeasiblePoint fs.objectiveVar (fs.dict.erase fs.objectiveVar) x →
+    ∀ c ∈ cs, c.Holds x
+
+/-- A represented system has a non-negative solution: the basic solution of the dictionary
+without its objective row. -/
+theorem FeasibleSystem.Represents.exists_nonnegSolution {fs : FeasibleSystem}
+    {reserved : TreeSet Var} {cs : List PolyConstraint} (h : fs.Represents reserved cs) :
+    ∃ y, NonnegSolution cs y := by
+  have hf : Dict.Feasible fs.objectiveVar (fs.dict.erase fs.objectiveVar) := h.feasible.erase _
+  have hp := hf.feasiblePoint_extend_zero
+  refine ⟨_, ⟨fun v => ?_, h.restrict _ hp⟩⟩
+  by_cases hv : v = fs.objectiveVar
+  · rw [hv, Dict.extend_of_not_mem _ _ (by
+      intro hm; exact absurd (TreeMap.mem_erase.mp hm).1 (by simp))]
+    exact Rat.le_refl
+  · exact hp.nonneg hv
+
+/-! ## Changing an assignment at one variable that no row reads -/
+
+theorem DictValue.value_update_of_coeff_eq_zero (row : DictValue) (x : Assignment) (w : Var)
+    (a : SimplexNum) (h : coeff row.varMapSum w = 0) :
+    row.value (fun v => if v = w then a else x v) = row.value x := by
+  rw [DictValue.value_update, h, Rat.zero_mul, Rat.add_zero]
+
+/-- Setting the objective variable to the value of a row, in a dictionary that does not have
+it and does not read it: a solution of the dictionary with that row inserted. -/
+theorem Dict.sat_insert_update {d : Dict} {z : Var} {row : DictValue} {x : Assignment}
+    (hz : z ∉ d) (hkey : ∀ (v : Var) (r : DictValue), d[v]? = some r → coeff r.varMapSum z = 0)
+    (hself : coeff row.varMapSum z = 0) (hs : d.Sat x) :
+    Dict.Sat (d.insert z row) (fun v => if v = z then row.value x else x v) := by
+  rw [Dict.sat_insert_iff, Dict.sat_erase_of_not_mem hz]
+  refine ⟨?_, fun w r hw => ?_⟩
+  · rw [DictValue.value_update_of_coeff_eq_zero row x z _ hself]
+    simp only [↓reduceIte]
+  · have hwz : w ≠ z := fun h => hz (h ▸ mem_of_getElem?_eq_some hw)
+    rw [DictValue.value_update_of_coeff_eq_zero r x z _ (hkey w r hw)]
+    simp only [hwz, ↓reduceIte]
+    exact hs w r hw
+
+/-! ## The phase-one objective row -/
+
+section ObjectiveRow
+
+variable {d : Dict} {arts : List Var}
+
+/-- The rows `createArtificialObjectiveRow` adds up: the rows of the artificial variables. -/
+theorem mem_toList_restrictKeys_ofList {p : Var × DictValue} :
+    p ∈ (restrictKeys d (TreeSet.ofList arts)).toList ↔ d[p.1]? = some p.2 ∧ p.1 ∈ arts := by
+  rw [TreeMap.mem_toList_iff_getElem?_eq_some, getElem?_restrictKeys]
+  by_cases h : p.1 ∈ arts
+  · have : p.1 ∈ (TreeSet.ofList arts : TreeSet Var) := by
+      rw [TreeSet.mem_ofList]; exact List.contains_iff_mem.mpr h
+    simp [this, h]
+  · have : p.1 ∉ (TreeSet.ofList arts : TreeSet Var) := by
+      rw [TreeSet.mem_ofList]; exact fun hc => h (List.contains_iff_mem.mp hc)
+    simp [this, h]
+
+theorem mem_ofList_iff {a : Var} : a ∈ (TreeSet.ofList arts : TreeSet Var) ↔ a ∈ arts := by
+  rw [TreeSet.mem_ofList]; exact List.contains_iff_mem
+
+/-- **The value of the phase-one objective row**: at every solution of the dictionary, minus
+the sum of the artificial variables. It needs every artificial variable to be basic, so that
+no row mentions one (`WellFormed`). -/
+theorem value_createArtificialObjectiveRow (hwf : d.WellFormed) (hmem : ∀ a ∈ arts, a ∈ d)
+    {x : Assignment} (hs : d.Sat x) :
+    (runPhaseOne.createArtificialObjectiveRow d arts).value x
+      = -((restrictKeys d (TreeSet.ofList arts)).toList.map (fun p => x p.1)).sum := by
+  simp only [runPhaseOne.createArtificialObjectiveRow, DictValue.value, evalLinear_foldVarLitMap,
+    List.map_map]
+  rw [← sum_map_add, ← sum_map_neg]
+  congr 1
+  apply List.map_congr_left
+  intro p hp
+  obtain ⟨hrow, -⟩ := mem_toList_restrictKeys_ofList.mp hp
+  have hstrip : evalLinear (withoutKeys p.2.varMapSum (TreeSet.ofList arts)) x
+      = evalLinear p.2.varMapSum x :=
+    evalLinear_withoutKeys_of_coeff_eq_zero _ _ x fun v hv =>
+      hwf p.1 p.2 hrow v (hmem v (mem_ofList_iff.mp hv))
+  have := hs p.1 p.2 hrow
+  simp only [Function.comp_apply, evalLinear_map_neg, hstrip]
+  rw [this, DictValue.value]
+  grind
+
+/-- The objective row has coefficient 0 wherever every row of the dictionary has. -/
+theorem coeff_createArtificialObjectiveRow_eq_zero {v : Var}
+    (h : ∀ (w : Var) (r : DictValue), d[w]? = some r → coeff r.varMapSum v = 0) :
+    coeff (runPhaseOne.createArtificialObjectiveRow d arts).varMapSum v = 0 := by
+  simp only [runPhaseOne.createArtificialObjectiveRow, coeff_foldVarLitMap, List.map_map]
+  apply sum_map_eq_zero
+  intro p hp
+  obtain ⟨hrow, -⟩ := mem_toList_restrictKeys_ofList.mp hp
+  simp only [Function.comp_apply]
+  rw [coeff_map _ (fun c => -c) (by grind), coeff_withoutKeys]
+  split
+  · grind
+  · rw [h p.1 p.2 hrow]; grind
+
+end ObjectiveRow
+
+/-! ## The start dictionary with its objective row -/
+
+section Start
+
+variable {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem}
+
+/-- The dictionary `simplexPivot` is started on in phase one. -/
+abbrev phase1System (start : FeasibleSystem) : Dict :=
+  start.dict.insert start.objectiveVar
+    (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars)
+
+theorem IsPhaseOneStart.artRow_coeff_objective (h : IsPhaseOneStart reserved cs start) :
+    coeff (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars).varMapSum
+      start.objectiveVar = 0 :=
+  coeff_createArtificialObjectiveRow_eq_zero h.objective_not_key
+
+theorem IsPhaseOneStart.feasible_phase1System (h : IsPhaseOneStart reserved cs start) :
+    (phase1System start).Feasible start.objectiveVar :=
+  h.feasible.insert_objective
+    (fun b hb => coeff_createArtificialObjectiveRow_eq_zero fun w r hw =>
+      h.feasible.wellFormed w r hw b hb)
+    h.artRow_coeff_objective h.objective_not_key
+
+theorem IsPhaseOneStart.sat_phase1System_iff (h : IsPhaseOneStart reserved cs start) (x : Assignment) :
+    (phase1System start).Sat x ↔
+      x start.objectiveVar
+          = (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars).value x ∧
+        start.dict.Sat x := by
+  rw [phase1System, Dict.sat_insert_iff, Dict.sat_erase_of_not_mem h.objective_not_mem]
+
+/-- **At every solution of the start dictionary, the objective variable is minus the sum of
+the artificial variables.** -/
+theorem IsPhaseOneStart.objective_eq (h : IsPhaseOneStart reserved cs start) {x : Assignment}
+    (hs : (phase1System start).Sat x) :
+    x start.objectiveVar
+      = -((restrictKeys start.dict (TreeSet.ofList start.artificialVars)).toList.map
+          (fun p => x p.1)).sum := by
+  obtain ⟨hz, hs0⟩ := (h.sat_phase1System_iff x).mp hs
+  rw [hz, value_createArtificialObjectiveRow h.feasible.wellFormed h.artificial_mem hs0]
+
+/-- At a feasible point the sum of the artificial variables is non-negative. -/
+theorem IsPhaseOneStart.sum_nonneg (h : IsPhaseOneStart reserved cs start) {x : Assignment}
+    (hn : ∀ v, v ≠ start.objectiveVar → 0 ≤ x v) :
+    0 ≤ ((restrictKeys start.dict (TreeSet.ofList start.artificialVars)).toList.map
+          (fun p => x p.1)).sum :=
+  sum_map_nonneg _ _ fun p hp =>
+    hn p.1 fun hz => h.objective_not_artificial (hz ▸ (mem_toList_restrictKeys_ofList.mp hp).2)
+
+/-- A feasible point of the start dictionary has objective value at most 0. -/
+theorem IsPhaseOneStart.objective_nonpos (h : IsPhaseOneStart reserved cs start) {x : Assignment}
+    (hx : (phase1System start).FeasiblePoint start.objectiveVar x) : x start.objectiveVar ≤ 0 := by
+  have h1 := h.objective_eq hx.sat
+  have h2 := h.sum_nonneg fun v hv => hx.nonneg hv
+  grind
+
+/-- With objective value 0, every artificial variable is 0. -/
+theorem IsPhaseOneStart.artificial_eq_zero (h : IsPhaseOneStart reserved cs start) {x : Assignment}
+    (hx : (phase1System start).FeasiblePoint start.objectiveVar x)
+    (hzero : x start.objectiveVar = 0) : ∀ a ∈ start.artificialVars, x a = 0 := by
+  have hsum : ((restrictKeys start.dict (TreeSet.ofList start.artificialVars)).toList.map
+      (fun p => x p.1)).sum = 0 := by
+    have := h.objective_eq hx.sat
+    grind
+  have hall := (sum_map_eq_zero_iff_of_nonneg _ _ fun p hp =>
+    hx.nonneg fun hz => h.objective_not_artificial
+      (hz ▸ (mem_toList_restrictKeys_ofList.mp hp).2)).mp hsum
+  intro a ha
+  obtain ⟨row, hrow⟩ : ∃ row, start.dict[a]? = some row := by
+    have := h.artificial_mem a ha
+    rw [TreeMap.mem_iff_isSome_getElem?] at this
+    exact Option.isSome_iff_exists.mp this
+  exact hall (a, row) (mem_toList_restrictKeys_ofList.mpr ⟨hrow, ha⟩)
+
+/-- With every artificial variable at 0, the objective value is 0. -/
+theorem IsPhaseOneStart.objective_eq_zero (h : IsPhaseOneStart reserved cs start) {x : Assignment}
+    (hs : (phase1System start).Sat x) (hart : ∀ a ∈ start.artificialVars, x a = 0) :
+    x start.objectiveVar = 0 := by
+  rw [h.objective_eq hs, sum_map_eq_zero _ _ fun p hp =>
+    hart p.1 (mem_toList_restrictKeys_ofList.mp hp).2]
+  grind
+
+/-- A non-negative solution of the constraints, as a feasible point of the start dictionary
+with every artificial variable at 0. -/
+theorem IsPhaseOneStart.exists_feasiblePoint (h : IsPhaseOneStart reserved cs start) {y : Assignment}
+    (hy : NonnegSolution cs y) :
+    ∃ x, (phase1System start).FeasiblePoint start.objectiveVar x ∧
+      (∀ a ∈ start.artificialVars, x a = 0) ∧
+      ∀ v, v ∉ start.slackVars → v ∉ start.artificialVars → v ≠ start.objectiveVar →
+        x v = y v := by
+  obtain ⟨x, hs, hn, hart, hagree⟩ := h.extend y hy
+  refine ⟨fun v => if v = start.objectiveVar then
+      (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars).value x
+    else x v, ⟨?_, fun v hv => ?_⟩, fun a ha => ?_, fun v h1 h2 h3 => ?_⟩
+  · exact Dict.sat_insert_update h.objective_not_mem h.objective_not_key h.artRow_coeff_objective hs
+  · simp only [hv, ↓reduceIte]; exact hn v hv
+  · have : a ≠ start.objectiveVar := fun e => h.objective_not_artificial (e ▸ ha)
+    simp only [this, ↓reduceIte]; exact hart a ha
+  · simp only [h3, ↓reduceIte]; exact hagree v h1 h2 h3
+
+end Start
+
+/-! ## `foldlM`: an invariant and a goal per element
+
+`foldlM_eq_ok_of_forall` of the library carries an invariant and shows the fold answers. The
+fold of `removeBasic` also has a goal per element ("this variable is no longer basic") that a
+step reaches for its own element and keeps for the others, and both the reaching and the
+keeping need the invariant. This is the introduction form with both. -/
+
+theorem foldlM_eq_ok_of_forall_mem {ε α β : Type} {f : β → α → Except ε β} (P : β → Prop)
+    (Q : α → β → Prop) {xs : List α} {b : β} (h0 : P b)
+    (hstep : ∀ b x, x ∈ xs → P b →
+      ∃ b', f b x = .ok b' ∧ P b' ∧ Q x b' ∧ ∀ y ∈ xs, Q y b → Q y b') :
+    ∃ r, xs.foldlM f b = .ok r ∧ P r ∧ ∀ x ∈ xs, Q x r := by
+  suffices H : ∀ (ys : List α) (b : β), (∀ y ∈ ys, y ∈ xs) → P b →
+      ∃ r, ys.foldlM f b = .ok r ∧ P r ∧ (∀ x ∈ ys, Q x r) ∧ ∀ y ∈ xs, Q y b → Q y r by
+    obtain ⟨r, hr, hP, hQ, -⟩ := H xs b (fun _ h => h) h0
+    exact ⟨r, hr, hP, hQ⟩
+  intro ys
+  induction ys with
+  | nil => exact fun b _ hP => ⟨b, rfl, hP, fun _ h => (nomatch h), fun _ _ h => h⟩
+  | cons y ys ih =>
+    intro b hys hP
+    obtain ⟨b₁, hb₁, hP₁, hQ₁, hkeep₁⟩ := hstep b y (hys y List.mem_cons_self) hP
+    obtain ⟨r, hr, hPr, hQr, hkeepr⟩ := ih b₁ (fun w hw => hys w (List.mem_cons_of_mem _ hw)) hP₁
+    refine ⟨r, foldlM_cons_eq_ok.mpr ⟨b₁, hb₁, hr⟩, hPr, fun x hx => ?_,
+      fun w hw hq => hkeepr w hw (hkeep₁ w hw hq)⟩
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact hkeepr x (hys x List.mem_cons_self) hQ₁
+    · exact hQr x hx
+
+/-- The lemma deferred from the fuel review (`docs/process/proof-fuel/review-round1.md`,
+finding 1): a goal per element through a successful `foldlM`, with no invariant. Proved here
+for the record; the route of this plan uses the lemma above instead. -/
+theorem foldlM_eq_ok_forall_mem {ε α β : Type} {f : β → α → Except ε β} (Q : α → β → Prop)
+    {xs : List α} {b r : β} (h : xs.foldlM f b = .ok r)
+    (hreach : ∀ b x b', x ∈ xs → f b x = .ok b' → Q x b')
+    (hkeep : ∀ b x b' y, x ∈ xs → y ∈ xs → Q y b → f b x = .ok b' → Q y b') :
+    ∀ x ∈ xs, Q x r := by
+  suffices H : ∀ (ys : List α) (b : β), (∀ y ∈ ys, y ∈ xs) → ys.foldlM f b = .ok r →
+      ∀ x, x ∈ xs → (Q x b ∨ x ∈ ys) → Q x r by
+    exact fun x hx => H xs b (fun _ hy => hy) h x hx (Or.inr hx)
+  intro ys
+  induction ys with
+  | nil =>
+    intro b _ hfold x _ hx
+    rw [foldlM_nil_eq_ok.mp hfold] at hx
+    rcases hx with hx | hx
+    · exact hx
+    · cases hx
+  | cons y ys ih =>
+    intro b hsub hfold x hx hq
+    obtain ⟨b', hb', hrest⟩ := foldlM_cons_eq_ok.mp hfold
+    have hy : y ∈ xs := hsub y List.mem_cons_self
+    refine ih b' (fun w hw => hsub w (List.mem_cons_of_mem _ hw)) hrest x hx ?_
+    rcases hq with hq | hq
+    · exact Or.inl (hkeep b y b' x hy hx hq hb')
+    · rcases List.mem_cons.mp hq with rfl | hq
+      · exact Or.inl (hreach b x b' hy hb')
+      · exact Or.inr hq
+
+/-! ## `removeBasic` -/
+
+section RemoveBasic
+
+variable {z : Var} {arts : List Var}
+
+/-- The selection of `removeBasic` found a variable: it is not artificial, and it is a key of
+the row with a nonzero coefficient. -/
+theorem removeBasic_select_some {row : VarLitMapSum} {S : TreeSet Var} {e : Var}
+    (h : ((withoutKeys row S).filter (fun _ coeff => coeff != 0)).minKey? = some e) :
+    e ∉ S ∧ ∃ c, row[e]? = some c ∧ c ≠ 0 := by
+  obtain ⟨c, hc, hp⟩ := minKey?_filter_eq_some _ _ e h
+  rw [getElem?_withoutKeys] at hc
+  by_cases he : e ∈ S
+  · simp only [he, ↓reduceIte] at hc; cases hc
+  · simp only [he, ↓reduceIte] at hc
+    exact ⟨he, c, hc, by simpa only [bne_iff_ne, ne_eq] using hp⟩
+
+/-- The selection found nothing: the row is 0 wherever the artificial variables are 0. -/
+theorem removeBasic_select_none {row : VarLitMapSum} {S : TreeSet Var} {x : Assignment}
+    (h : ((withoutKeys row S).filter (fun _ coeff => coeff != 0)).minKey? = none)
+    (hx : ∀ v ∈ S, x v = 0) : evalLinear row x = 0 := by
+  rw [← evalLinear_withoutKeys_of_assignment_eq_zero row S x hx]
+  apply evalLinear_eq_zero_of_coeff
+  intro v
+  have := coeff_eq_zero_of_minKey?_filter_eq_none _ _ h v
+  simp only [bne_iff_ne, ne_eq] at this
+  exact Classical.byContradiction fun h => h (this h)
+
+/-- The invariant of the fold of `removeBasic` over the artificial variables, relative to the
+dictionary `d₀` the fold starts from. -/
+structure RemoveInv (z : Var) (arts : List Var) (d₀ d : Dict) : Prop where
+  feasible : d.Feasible z
+  objective_mem : z ∈ d
+  sat_iff : ∀ x, (∀ a ∈ arts, x a = 0) → (d.Sat x ↔ d₀.Sat x)
+  constant_eq_zero : ∀ a ∈ arts, ∀ row, d[a]? = some row → row.constant = 0
+
+/-- **One step of the fold.** From a state that satisfies the invariant, `removeBasic` on an
+artificial variable does not throw, keeps the invariant, leaves that variable non-basic, and
+makes no artificial variable basic. -/
+theorem removeBasic_step {d₀ d : Dict} {a : Var} (hz : z ∉ arts) (ha : a ∈ arts)
+    (hinv : RemoveInv z arts d₀ d) :
+    ∃ d', runPhaseOne.removeArtificialBasics.removeBasic (TreeSet.ofList arts) d a = .ok d' ∧
+      RemoveInv z arts d₀ d' ∧ a ∉ d' ∧ ∀ b ∈ arts, b ∉ d → b ∉ d' := by
+  have haz : a ≠ z := fun e => hz (e ▸ ha)
+  unfold runPhaseOne.removeArtificialBasics.removeBasic
+  cases hrow : d[a]? with
+  | none =>
+    exact ⟨d, rfl, hinv, not_mem_of_getElem?_eq_none hrow, fun _ _ hb => hb⟩
+  | some row =>
+    have hconst : row.constant = 0 := hinv.constant_eq_zero a ha row hrow
+    dsimp only
+    rw [ite_eq_right (by rw [hconst]; exact fun h => h rfl)]
+    cases hsel : ((withoutKeys row.varMapSum (TreeSet.ofList arts)).filter
+        (fun _ coeff => coeff != 0)).minKey? with
+    | none =>
+      refine ⟨d.erase a, rfl, ⟨hinv.feasible.erase a, ?_, fun x hx => ?_, fun b hb r hr => ?_⟩,
+        ?_, fun b _ hb hb' => hb (TreeMap.mem_erase.mp hb').2⟩
+      · exact TreeMap.mem_erase.mpr ⟨by simpa using haz, hinv.objective_mem⟩
+      · rw [← hinv.sat_iff x hx]
+        refine ⟨fun hs w r hw => ?_, fun hs => hs.erase a⟩
+        by_cases hwa : w = a
+        · subst hwa
+          rw [hrow] at hw
+          cases hw
+          rw [hx w ha, DictValue.value, hconst,
+            removeBasic_select_none hsel fun v hv => hx v (mem_ofList_iff.mp hv)]
+          grind
+        · exact (Dict.sat_erase_iff d a x).mp hs w r hw hwa
+      · rw [TreeMap.getElem?_erase] at hr
+        by_cases hab : a = b
+        · simp [hab] at hr
+        · simp only [compare_eq_iff_eq, hab, ↓reduceIte] at hr
+          exact hinv.constant_eq_zero b hb r hr
+      · exact fun hm => absurd (TreeMap.mem_erase.mp hm).1 (by simp)
+    | some e =>
+      obtain ⟨heS, c, hc, hc0⟩ := removeBasic_select_some hsel
+      have heart : e ∉ arts := fun h => heS (mem_ofList_iff.mpr h)
+      have hpiv := pivot_eq_ok hrow hc
+      refine ⟨_, hpiv, ⟨pivot_feasible_of_constant_eq_zero hinv.feasible hrow hc hconst hpiv, ?_,
+        fun x hx => ?_, fun b hb r hr => ?_⟩, ?_, fun b hb hbd hbd' => ?_⟩
+      · exact (mem_of_pivot_eq_ok hpiv z).mpr (Or.inr ⟨hinv.objective_mem, Ne.symm haz⟩)
+      · rw [pivot_sat_iff_of_wellFormed hinv.feasible.wellFormed hrow hc hc0 hpiv x]
+        exact hinv.sat_iff x hx
+      · rw [getElem?_updatedRows_eq_some_iff] at hr
+        rcases hr with ⟨hbe, -⟩ | ⟨-, -, r₀, hr₀, rfl⟩
+        · exact absurd (hbe ▸ hb) heart
+        · rw [substitute_constant, pivotEnteringRow_constant, hinv.constant_eq_zero b hb r₀ hr₀,
+            hconst, Rat.div_def, Rat.zero_mul, Rat.mul_zero, Rat.add_zero]
+      · intro hm
+        rcases (mem_updatedRows a e d _ a).mp hm with h | ⟨-, h⟩
+        · exact heart (h ▸ ha)
+        · exact h rfl
+      · rcases (mem_updatedRows a e d _ b).mp hbd' with h | ⟨h, -⟩
+        · exact heart (h ▸ hb)
+        · exact hbd h
+
+/-- **The fold.** From a state that satisfies the invariant, the fold of `removeBasic` over the
+artificial variables answers, keeps the invariant, and leaves no artificial variable basic. -/
+theorem foldlM_removeBasic {d₀ d : Dict} (hz : z ∉ arts) (hinv : RemoveInv z arts d₀ d) :
+    ∃ d', arts.foldlM (runPhaseOne.removeArtificialBasics.removeBasic (TreeSet.ofList arts)) d
+        = .ok d' ∧ RemoveInv z arts d₀ d' ∧ ∀ a ∈ arts, a ∉ d' :=
+  foldlM_eq_ok_of_forall_mem (RemoveInv z arts d₀) (fun a s => a ∉ s) hinv fun _ _ ha hb =>
+    removeBasic_step hz ha hb
+
+end RemoveBasic
+
+end Linear.Simplex

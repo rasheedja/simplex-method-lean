@@ -52,6 +52,11 @@ record that the solver maintains more than `WellFormed` asks.
   non-basic variable.
 * A `WellFormed` dictionary is determined by its basis and its solutions
   (`extend_eq_of_sat_iff`, `row_eq_of_sat_iff`).
+* `Sat` and `WellFormed` under `insert` and `erase`: the rows of the new
+  dictionary (`getElem?_insert_eq_some_iff`, `getElem?_erase_eq_some_iff`),
+  its solutions (`sat_insert_iff`, `sat_erase_iff`), when it is still well
+  formed, and the solution that a new row at a fresh variable gives
+  (`sat_insert_update`).
 
 ## Conventions
 
@@ -138,6 +143,14 @@ theorem DictValue.value_update (row : DictValue) (x : Assignment) (w : Var) (a :
     row.value (fun v => if v = w then a else x v)
       = row.value x + coeff row.varMapSum w * (a - x w) := by
   rw [DictValue.value, DictValue.value, evalLinear_update, Rat.add_assoc]
+
+/-- Changing the assignment at a variable the row does not read (coefficient
+0) does not change the value of the row. For setting the objective variable,
+which no row reads, to a value of one's choice. -/
+theorem DictValue.value_update_of_coeff_eq_zero (row : DictValue) (x : Assignment) (w : Var)
+    (a : SimplexNum) (h : coeff row.varMapSum w = 0) :
+    row.value (fun v => if v = w then a else x v) = row.value x := by
+  rw [DictValue.value_update, h, Rat.zero_mul, Rat.add_zero]
 
 /-- The value of a row along the ray of one variable: at the assignment that is
 `t` at `e` and 0 elsewhere, it is the constant plus `t` times the coefficient
@@ -369,5 +382,122 @@ theorem Dict.row_eq_of_sat_iff (h₁ : d₁.WellFormed) (h₂ : d₂.WellFormed)
   grind
 
 end Determined
+
+/-! ## `Sat` and `WellFormed` under `insert` and `erase`
+
+Phase one changes a dictionary with the two map operations: it inserts the
+objective row under a fresh variable, and it erases the row of an artificial
+variable that no longer says anything. The two lookup lemmas say which rows
+the new dictionary has; the rest say what that does to the solutions and to
+`WellFormed`. A later proof should use these rather than case on
+`TreeMap.getElem?_insert` or `TreeMap.getElem?_erase`. -/
+
+section InsertErase
+
+variable {d : Dict} {v w : Var} {row r : DictValue} {x : Assignment}
+
+/-- The rows of `d.erase v` are the rows of `d` at the other variables. -/
+theorem Dict.getElem?_erase_eq_some_iff :
+    (d.erase v)[w]? = some r ↔ w ≠ v ∧ d[w]? = some r := by
+  rw [TreeMap.getElem?_erase]
+  by_cases hvw : v = w
+  · simp only [compare_eq_iff_eq, hvw, ↓reduceIte, reduceCtorEq, ne_eq, not_true_eq_false,
+      false_and]
+  · simp only [compare_eq_iff_eq, hvw, ↓reduceIte, ne_eq, Ne.symm hvw, not_false_eq_true,
+      true_and]
+
+/-- The rows of `d.insert v row` are `row` at `v` and the rows of `d` at the
+other variables. A row that `d` had at `v` is replaced. -/
+theorem Dict.getElem?_insert_eq_some_iff :
+    (d.insert v row)[w]? = some r ↔ (w = v ∧ r = row) ∨ (w ≠ v ∧ d[w]? = some r) := by
+  rw [TreeMap.getElem?_insert]
+  by_cases hvw : v = w
+  · subst hvw
+    simp only [compare_eq_iff_eq, ↓reduceIte, Option.some.injEq, true_and, ne_eq,
+      not_true_eq_false, false_and, or_false]
+    exact eq_comm
+  · simp only [compare_eq_iff_eq, hvw, ↓reduceIte, Ne.symm hvw, false_and, ne_eq,
+      not_false_eq_true, true_and, false_or]
+
+/-- The solutions of `d.erase v` satisfy every equation of `d` other than the
+one of `v`. -/
+theorem Dict.sat_erase_iff (d : Dict) (v : Var) (x : Assignment) :
+    Dict.Sat (d.erase v) x ↔
+      ∀ (w : Var) (r : DictValue), d[w]? = some r → w ≠ v → x w = r.value x := by
+  constructor
+  · intro hs w r hw hwv
+    exact hs w r (Dict.getElem?_erase_eq_some_iff.mpr ⟨hwv, hw⟩)
+  · intro h w r hw
+    obtain ⟨hwv, hw⟩ := Dict.getElem?_erase_eq_some_iff.mp hw
+    exact h w r hw hwv
+
+/-- The solutions of `d.insert v row` satisfy the new equation `v = row` and
+every equation of `d` other than the one of `v`. With `v` the objective
+variable this separates the objective row from the rest of a dictionary. -/
+theorem Dict.sat_insert_iff (d : Dict) (v : Var) (row : DictValue) (x : Assignment) :
+    Dict.Sat (d.insert v row) x ↔ x v = row.value x ∧ Dict.Sat (d.erase v) x := by
+  rw [Dict.sat_erase_iff]
+  constructor
+  · intro hs
+    exact ⟨hs v row TreeMap.getElem?_insert_self, fun w r hw hwv =>
+      hs w r (Dict.getElem?_insert_eq_some_iff.mpr (Or.inr ⟨hwv, hw⟩))⟩
+  · rintro ⟨hv, hs⟩ w r hw
+    rcases Dict.getElem?_insert_eq_some_iff.mp hw with ⟨rfl, rfl⟩ | ⟨hwv, hw⟩
+    · exact hv
+    · exact hs w r hw hwv
+
+/-- Erasing a row loses no solution. The converse fails: the erased equation
+need not hold. -/
+theorem Dict.Sat.erase (hs : d.Sat x) (v : Var) : Dict.Sat (d.erase v) x :=
+  (Dict.sat_erase_iff d v x).mpr fun w r hw _ => hs w r hw
+
+/-- Erasing a variable that has no row changes no solution. -/
+theorem Dict.sat_erase_of_not_mem (hv : v ∉ d) (x : Assignment) :
+    Dict.Sat (d.erase v) x ↔ d.Sat x := by
+  rw [Dict.sat_erase_iff]
+  exact ⟨fun h w r hw => h w r hw fun hwv => hv (hwv ▸ mem_of_getElem?_eq_some hw),
+    fun h w r hw _ => h w r hw⟩
+
+/-- Erasing a row keeps `WellFormed`: there are fewer rows and fewer basic
+variables. -/
+theorem Dict.WellFormed.erase (hwf : d.WellFormed) (v : Var) : Dict.WellFormed (d.erase v) :=
+  fun w r hw b hb =>
+    hwf w r (Dict.getElem?_erase_eq_some_iff.mp hw).2 b (TreeMap.mem_erase.mp hb).2
+
+/-- Inserting a row keeps `WellFormed` when the new row reads neither a basic
+variable nor its own variable, and no old row reads the new variable. -/
+theorem Dict.WellFormed.insert (hwf : d.WellFormed)
+    (hrow : ∀ b, b ∈ d → coeff row.varMapSum b = 0) (hself : coeff row.varMapSum v = 0)
+    (hold : ∀ (w : Var) (r : DictValue), d[w]? = some r → coeff r.varMapSum v = 0) :
+    Dict.WellFormed (d.insert v row) := by
+  intro w r hw b hb
+  have hb' : b = v ∨ b ∈ d :=
+    (TreeMap.mem_insert.mp hb).imp_left fun h => (compare_eq_iff_eq.mp h).symm
+  rcases Dict.getElem?_insert_eq_some_iff.mp hw with ⟨-, rfl⟩ | ⟨-, hr⟩
+  · rcases hb' with rfl | hb'
+    · exact hself
+    · exact hrow b hb'
+  · rcases hb' with rfl | hb'
+    · exact hold w r hr
+    · exact hwf w r hr b hb'
+
+/-- Setting a variable that the dictionary neither has nor reads to the value
+of a row: a solution of the dictionary with that row inserted. This is how a
+solution of a dictionary without an objective row becomes a solution of the
+dictionary with one. -/
+theorem Dict.sat_insert_update {d : Dict} {z : Var} {row : DictValue} {x : Assignment}
+    (hz : z ∉ d) (hkey : ∀ (v : Var) (r : DictValue), d[v]? = some r → coeff r.varMapSum z = 0)
+    (hself : coeff row.varMapSum z = 0) (hs : d.Sat x) :
+    Dict.Sat (d.insert z row) (fun v => if v = z then row.value x else x v) := by
+  rw [Dict.sat_insert_iff, Dict.sat_erase_of_not_mem hz]
+  refine ⟨?_, fun w r hw => ?_⟩
+  · rw [DictValue.value_update_of_coeff_eq_zero row x z _ hself]
+    simp only [↓reduceIte]
+  · have hwz : w ≠ z := fun h => hz (h ▸ mem_of_getElem?_eq_some hw)
+    rw [DictValue.value_update_of_coeff_eq_zero r x z _ (hkey w r hw)]
+    simp only [hwz, ↓reduceIte]
+    exact hs w r hw
+
+end InsertErase
 
 end Linear.Simplex

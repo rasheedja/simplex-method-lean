@@ -17,3 +17,4 @@ import Linear.Simplex.Proofs.SimplifySystem
 import Linear.Simplex.Proofs.Nonneg
 import Linear.Simplex.Proofs.Transforms
 import Linear.Simplex.Proofs.Preprocess
+import Linear.Simplex.Proofs.PhaseOneDefs

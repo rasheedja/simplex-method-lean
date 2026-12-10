@@ -1,0 +1,264 @@
+/-! # Part 3: the first half of `runPhaseOne`, one constraint at a time -/
+
+namespace Linear.Simplex
+
+open Std
+
+/-! ## One constraint to one equation: `toStandardEquation` -/
+
+section StandardEquation
+
+/-- `e` is the equation `toStandardEquation` makes of `c` from some state. -/
+def IsStd (c : PolyConstraint) (e : Option Var × PolyConstraint) : Prop :=
+  ∃ k, e = (runPhaseOne.systemInStandardForm.toStandardEquation k c).2
+
+/-- The three cases of `toStandardEquation`. -/
+theorem toStandardEquation_cases (k : Var) (c : PolyConstraint) :
+    (∃ v r, c = .eq v r ∧
+      runPhaseOne.systemInStandardForm.toStandardEquation k c = (k, (none, .eq v r))) ∨
+    (∃ v r, c = .leq v r ∧
+      runPhaseOne.systemInStandardForm.toStandardEquation k c
+        = (k + 1, (some (k + 1), .eq (v.insert (k + 1) 1) r))) ∨
+    (∃ v r, c = .geq v r ∧
+      runPhaseOne.systemInStandardForm.toStandardEquation k c
+        = (k + 1, (some (k + 1), .eq (v.insert (k + 1) (-1)) r))) := by
+  cases c with
+  | leq v r => exact Or.inr (Or.inl ⟨v, r, rfl, rfl⟩)
+  | geq v r => exact Or.inr (Or.inr ⟨v, r, rfl, rfl⟩)
+  | eq v r => exact Or.inl ⟨v, r, rfl, rfl⟩
+
+/-- The state goes up by at most one, and a slack variable is the new state. -/
+theorem toStandardEquation_state (k : Var) (c : PolyConstraint) :
+    k ≤ (runPhaseOne.systemInStandardForm.toStandardEquation k c).1 ∧
+      ∀ s, (runPhaseOne.systemInStandardForm.toStandardEquation k c).2.1 = some s →
+        s = k + 1 ∧ (runPhaseOne.systemInStandardForm.toStandardEquation k c).1 = k + 1 := by
+  rcases toStandardEquation_cases k c with ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ <;>
+    rw [h] <;> simp
+
+/-- A standard equation is an equation, with keys those of the constraint and its slack
+variable, whose coefficient is 1 or -1. -/
+theorem IsStd.shape {c : PolyConstraint} {e : Option Var × PolyConstraint} (h : IsStd c e) :
+    e.2 = .eq e.2.lhs e.2.rhs ∧ (∀ w, w ∈ e.2.lhs → w ∈ c.lhs ∨ e.1 = some w) ∧
+      ∀ s, e.1 = some s → ∃ κ, e.2.lhs[s]? = some κ ∧ κ ≠ 0 := by
+  obtain ⟨k, rfl⟩ := h
+  rcases toStandardEquation_cases k c with ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ <;>
+    rw [h]
+  · exact ⟨rfl, fun w hw => Or.inl hw, fun s hs => nomatch hs⟩
+  · refine ⟨rfl, fun w hw => ?_, fun s hs => ?_⟩
+    · simp only [PolyConstraint.lhs, TreeMap.mem_insert, compare_eq_iff_eq] at hw ⊢
+      rcases hw with h | h
+      · exact Or.inr (by rw [h])
+      · exact Or.inl h
+    · cases hs
+      exact ⟨1, TreeMap.getElem?_insert_self, by decide⟩
+  · refine ⟨rfl, fun w hw => ?_, fun s hs => ?_⟩
+    · simp only [PolyConstraint.lhs, TreeMap.mem_insert, compare_eq_iff_eq] at hw ⊢
+      rcases hw with h | h
+      · exact Or.inr (by rw [h])
+      · exact Or.inl h
+    · cases hs
+      exact ⟨-1, TreeMap.getElem?_insert_self, by decide⟩
+
+/-- From the equation back to the constraint: the equation with a non-negative slack variable
+that the constraint does not mention gives the constraint. -/
+theorem IsStd.holds_of_holds {c : PolyConstraint} {e : Option Var × PolyConstraint}
+    (h : IsStd c e) {x : Assignment} (he : e.2.Holds x)
+    (hs : ∀ s, e.1 = some s → s ∉ c.lhs ∧ 0 ≤ x s) : c.Holds x := by
+  obtain ⟨k, rfl⟩ := h
+  rcases toStandardEquation_cases k c with ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ <;>
+    rw [h] at he hs
+  · exact he
+  · obtain ⟨hfresh, hnn⟩ := hs (k + 1) rfl
+    simp only [PolyConstraint.Holds, PolyConstraint.lhs] at he hfresh ⊢
+    rw [evalLinear_insert_of_not_mem _ _ _ _ hfresh] at he
+    grind
+  · obtain ⟨hfresh, hnn⟩ := hs (k + 1) rfl
+    simp only [PolyConstraint.Holds, PolyConstraint.lhs] at he hfresh ⊢
+    rw [evalLinear_insert_of_not_mem _ _ _ _ hfresh] at he
+    grind
+
+/-- From the constraint to the equation: there is a non-negative value for the slack variable
+that makes the equation hold. -/
+theorem toStandardEquation_holds (k : Var) (c : PolyConstraint) {y : Assignment}
+    (hc : c.Holds y) (hfresh : k + 1 ∉ c.lhs) :
+    ∃ t, 0 ≤ t ∧
+      (runPhaseOne.systemInStandardForm.toStandardEquation k c).2.2.Holds
+        (fun w => if (runPhaseOne.systemInStandardForm.toStandardEquation k c).2.1 = some w
+          then t else y w) := by
+  rcases toStandardEquation_cases k c with ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ | ⟨v, r, rfl, h⟩ <;>
+    rw [h]
+  · exact ⟨0, Rat.le_refl, by simpa using hc⟩
+  · simp only [PolyConstraint.Holds, PolyConstraint.lhs] at hc hfresh
+    refine ⟨r - evalLinear v y, by grind, ?_⟩
+    simp only [PolyConstraint.Holds, Option.some.injEq]
+    rw [evalLinear_insert_of_not_mem _ _ _ _ hfresh,
+      show (fun w => if k + 1 = w then r - evalLinear v y else y w)
+        = (fun w => if w = k + 1 then r - evalLinear v y else y w) from by
+          funext w; by_cases hw : w = k + 1 <;> simp [hw, eq_comm],
+      evalLinear_update_of_not_mem _ _ _ _ hfresh]
+    simp only [↓reduceIte]
+    grind
+  · simp only [PolyConstraint.Holds, PolyConstraint.lhs] at hc hfresh
+    refine ⟨evalLinear v y - r, by grind, ?_⟩
+    simp only [PolyConstraint.Holds, Option.some.injEq]
+    rw [evalLinear_insert_of_not_mem _ _ _ _ hfresh,
+      show (fun w => if k + 1 = w then evalLinear v y - r else y w)
+        = (fun w => if w = k + 1 then evalLinear v y - r else y w) from by
+          funext w; by_cases hw : w = k + 1 <;> simp [hw, eq_comm],
+      evalLinear_update_of_not_mem _ _ _ _ hfresh]
+    simp only [↓reduceIte]
+    grind
+
+end StandardEquation
+
+/-! ## One equation to one tableau row: `toTableauRow` -/
+
+section TableauRow
+
+/-- An equation `toTableauRow` accepts: an `eq`, whose slack variable (if any) is a key of
+its left-hand side with a nonzero coefficient. -/
+def WellShaped (e : Option Var × PolyConstraint) : Prop :=
+  e.2 = .eq e.2.lhs e.2.rhs ∧ ∀ s, e.1 = some s → ∃ κ, e.2.lhs[s]? = some κ ∧ κ ≠ 0
+
+theorem IsStd.wellShaped {c : PolyConstraint} {e : Option Var × PolyConstraint} (h : IsStd c e) :
+    WellShaped e :=
+  ⟨h.shape.1, h.shape.2.2⟩
+
+/-- The artificial coefficient: 1 when the right-hand side is non-negative, -1 otherwise. -/
+abbrev artCoeff (r : SimplexNum) : SimplexNum := if r ≥ 0 then 1 else -1
+
+/-- The two outcomes of `toTableauRow` on a well-shaped equation: the row keeps its slack
+variable as basic, or gets an artificial variable with the next id. -/
+theorem toTableauRow_cases (m : Var) {e : Option Var × PolyConstraint} (he : WellShaped e) :
+    (∃ b κ, e.1 = some b ∧ e.2.lhs[b]? = some κ ∧ κ ≠ 0 ∧
+        ¬(e.2.rhs ≠ 0 ∧ signum κ ≠ signum e.2.rhs) ∧
+        runPhaseOne.systemWithArtificialVars.toTableauRow m e
+          = .ok (m, (b, none, { lhs := e.2.lhs, rhs := e.2.rhs }))) ∨
+      runPhaseOne.systemWithArtificialVars.toTableauRow m e
+        = .ok (m + 1, (m + 1, some (m + 1),
+            { lhs := e.2.lhs.insert (m + 1) (artCoeff e.2.rhs), rhs := e.2.rhs })) := by
+  obtain ⟨ms, q⟩ := e
+  obtain ⟨hq, hs⟩ := he
+  cases q with
+  | leq l r => cases hq
+  | geq l r => cases hq
+  | eq l r =>
+    cases ms with
+    | none => exact Or.inr rfl
+    | some b =>
+      obtain ⟨κ, hκ, hκ0⟩ := hs b rfl
+      have hκ' : l[b]? = some κ := hκ
+      by_cases hcond : r ≠ 0 ∧ signum κ ≠ signum r
+      · right
+        show (match l[b]? with
+          | none => _
+          | some basicVarCoeff => _) = _
+        rw [hκ']
+        dsimp only
+        rw [ite_eq_left hcond]
+        rfl
+      · left
+        refine ⟨b, κ, rfl, hκ, hκ0, hcond, ?_⟩
+        show (match l[b]? with
+          | none => _
+          | some basicVarCoeff => _) = _
+        rw [hκ']
+        dsimp only
+        rw [ite_eq_right hcond]
+        rfl
+
+/-- `t` is the row `toTableauRow` makes of `e` from state `m`, with next state `m'`. -/
+def IsRow (m m' : Var) (e : Option Var × PolyConstraint) (t : Var × Option Var × TableauRow) :
+    Prop :=
+  WellShaped e ∧ runPhaseOne.systemWithArtificialVars.toTableauRow m e = .ok (m', t)
+
+/-- What a row made by `toTableauRow` looks like. -/
+theorem IsRow.facts {m m' : Var} {e : Option Var × PolyConstraint}
+    {t : Var × Option Var × TableauRow} (h : IsRow m m' e t) :
+    m ≤ m' ∧ t.2.2.rhs = e.2.rhs ∧
+      -- the basic variable has a nonzero coefficient, and the dictionary constant is ≥ 0
+      (∃ β, t.2.2.lhs[t.1]? = some β ∧ β ≠ 0 ∧ 0 ≤ t.2.2.rhs / β) ∧
+      -- keys
+      (∀ w, w ∈ t.2.2.lhs → w ∈ e.2.lhs ∨ t.2.1 = some w) ∧
+      -- the artificial variable, if any, is the basic variable and the next id
+      (∀ a, t.2.1 = some a → t.1 = a ∧ a = m + 1 ∧ m' = m + 1) ∧
+      -- without one, the basic variable is the slack variable
+      (t.2.1 = none → e.1 = some t.1) ∧
+      -- the row is the equation, where the artificial variable is 0
+      (∀ x : Assignment, (∀ a, t.2.1 = some a → x a = 0) →
+        (evalLinear t.2.2.lhs x = t.2.2.rhs ↔ evalLinear e.2.lhs x = e.2.rhs)) := by
+  obtain ⟨hshape, hrun⟩ := h
+  rcases toTableauRow_cases m hshape with ⟨b, κ, hb, hκ, hκ0, hcond, hrow⟩ | hrow
+  · rw [hrow] at hrun
+    cases hrun
+    refine ⟨Nat.le_refl _, rfl, ⟨κ, hκ, hκ0, div_nonneg_of_signum_eq κ _ hcond⟩,
+      fun w hw => Or.inl hw, fun a ha => (nomatch ha), fun _ => hb, fun x _ => Iff.rfl⟩
+  · rw [hrow] at hrun
+    cases hrun
+    refine ⟨Nat.le_succ _, rfl, ⟨artCoeff e.2.rhs, TreeMap.getElem?_insert_self, ?_, ?_⟩,
+      fun w hw => ?_, fun a ha => ?_, fun h => (nomatch h), fun x hx => ?_⟩
+    · unfold artCoeff; split <;> decide
+    · unfold artCoeff
+      dsimp only
+      split
+      · rename_i h; rw [Rat.div_def]; grind
+      · rename_i h
+        have : 0 ≤ -e.2.rhs := by grind
+        rw [Rat.div_def, Rat.inv_eq_of_mul_eq_one (by grind : (-1 : SimplexNum) * -1 = 1)]
+        grind
+    · dsimp only at hw ⊢
+      rcases TreeMap.mem_insert.mp hw with h | h
+      · exact Or.inr (by rw [compare_eq_iff_eq.mp h])
+      · exact Or.inl h
+    · cases ha; exact ⟨rfl, rfl, rfl⟩
+    · dsimp only
+      rw [evalLinear_insert, hx (m + 1) rfl, Rat.mul_zero, Rat.add_zero]
+
+end TableauRow
+
+/-! ## One tableau row to one dictionary row: `tableauInDictionaryForm` -/
+
+section DictionaryRow
+
+/-- The dictionary row of a tableau row with basic variable `b`. -/
+abbrev dictRow (b : Var) (row : TableauRow) : DictValue :=
+  { varMapSum := (row.lhs.erase b).map (fun _ c => (-c) / ((row.lhs[b]?).getD 1))
+    constant := row.rhs / ((row.lhs[b]?).getD 1) }
+
+theorem getElem?_tableauInDictionaryForm (t : Tableau) (b : Var) :
+    (tableauInDictionaryForm t)[b]? = t[b]?.map (dictRow b) := by
+  rw [tableauInDictionaryForm, TreeMap.getElem?_map]
+
+/-- The dictionary row says what the tableau row says, when the basic coefficient is not 0. -/
+theorem value_dictRow_iff {b : Var} {row : TableauRow} {β : SimplexNum}
+    (hβ : row.lhs[b]? = some β) (hβ0 : β ≠ 0) (x : Assignment) :
+    x b = (dictRow b row).value x ↔ evalLinear row.lhs x = row.rhs := by
+  simp [DictValue.value, hβ, coeff_of_getElem?_eq_some hβ]
+  constructor
+  · intro h
+    have := Rat.div_mul_cancel (a := row.rhs) hβ0
+    have h2 := Rat.div_mul_cancel (a := -(evalLinear row.lhs x - β * x b)) hβ0
+    grind
+  · intro h
+    rw [h]
+    have h2 : (row.rhs - β * x b) = -(β * x b - row.rhs) := by grind
+    rw [Rat.div_def, Rat.div_def]
+    have := Rat.mul_inv_cancel β hβ0
+    grind
+
+/-- The coefficients of a dictionary row: 0 at the basic variable and at every variable that
+is not a key of the tableau row. -/
+theorem coeff_dictRow_eq_zero {b w : Var} {row : TableauRow} (h : w = b ∨ w ∉ row.lhs) :
+    coeff (dictRow b row).varMapSum w = 0 := by
+  dsimp only
+  rw [coeff_map _ (fun c => (-c) / ((row.lhs[b]?).getD 1)) (by rw [Rat.div_def]; grind),
+    coeff_erase]
+  rcases h with rfl | h
+  · simp [Rat.div_def]
+  · split
+    · simp [Rat.div_def]
+    · rw [coeff_of_not_mem h]; simp [Rat.div_def]
+
+end DictionaryRow
+
+end Linear.Simplex

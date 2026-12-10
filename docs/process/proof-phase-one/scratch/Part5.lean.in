@@ -1,0 +1,334 @@
+/-! # Part 5: the first half of `runPhaseOne` establishes the interface -/
+
+namespace Linear.Simplex
+
+open Std
+
+section Bounds
+
+/-- Every reserved id and every key of a constraint is at most the starting id. -/
+theorem le_maxVar {reserved : TreeSet Var} {cs : List PolyConstraint} {v : Var}
+    (h : v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) :
+    v ≤ (reserved ∪ collectAllVars [] cs).max?.getD 0 := by
+  have hmem : v ∈ reserved ∪ collectAllVars [] cs := by
+    rw [TreeSet.mem_union_iff]
+    rcases h with h | ⟨c, hc, hv⟩
+    · exact Or.inl h
+    · right
+      simp only [collectAllVars, List.map_nil, List.nil_append, mem_unions_map, mem_keysSet]
+      exact ⟨c, hc, hv⟩
+  cases hmax : (reserved ∪ collectAllVars [] cs).max? with
+  | none =>
+    rw [TreeSet.max?_eq_none_iff] at hmax
+    exact absurd hmem (TreeSet.isEmpty_iff_forall_not_mem.mp hmax v)
+  | some km =>
+    have := (TreeSet.max?_eq_some_iff_mem_and_forall.mp hmax).2 v hmem
+    simpa [Nat.isLE_compare] using this
+
+/-- The id after a list of fresh ids: at least the start, and at least every id of the list. -/
+theorem max?_getD_bounds {l : List Var} {k : Var} (h : ∀ a ∈ l, k < a) :
+    k ≤ l.max?.getD k ∧ ∀ a ∈ l, a ≤ l.max?.getD k := by
+  refine ⟨?_, fun a ha => List.le_max?_getD_of_mem ha⟩
+  cases l with
+  | nil => exact Nat.le_refl _
+  | cons a l =>
+    exact Nat.le_trans (Nat.le_of_lt (h a List.mem_cons_self))
+      (List.le_max?_getD_of_mem List.mem_cons_self)
+
+end Bounds
+
+section Inversion
+
+theorem WellShaped.holds_iff {e : Option Var × PolyConstraint} (h : WellShaped e)
+    (x : Assignment) : e.2.Holds x ↔ evalLinear e.2.lhs x = e.2.rhs := by
+  obtain ⟨ms, q⟩ := e
+  cases q with
+  | leq l r => cases h.1
+  | geq l r => cases h.1
+  | eq l r => exact Iff.rfl
+
+/-- `systemInStandardForm`, as the run of `toStandardEquation`. -/
+theorem systemInStandardForm_eq (V : List PolyConstraint) (n : Var) :
+    runPhaseOne.systemInStandardForm V n
+      = ((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2,
+         ((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2.filterMap
+            (fun e => e.1)).reverse) := rfl
+
+/-- A successful `systemWithArtificialVars`, as the run of `toTableauRow`. -/
+theorem systemWithArtificialVars_eq_ok {eqs : List (Option Var × PolyConstraint)} {m : Var}
+    {r : Tableau × List Var} :
+    runPhaseOne.systemWithArtificialVars eqs m = .ok r ↔
+      ∃ m' built, mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow m eqs
+          = .ok (m', built) ∧
+        r = (tableauOf built, built.filterMap (fun t => t.2.1)) := by
+  unfold runPhaseOne.systemWithArtificialVars
+  constructor
+  · intro h
+    obtain ⟨⟨m', built⟩, hb, hr⟩ := bind_eq_ok.mp h
+    exact ⟨m', built, hb, (pure_eq_ok.mp hr).symm⟩
+  · rintro ⟨m', built, hb, rfl⟩
+    rw [hb]
+    rfl
+
+/-- **`phaseOneStart`, taken apart.** -/
+theorem phaseOneStart_eq_ok {reserved : TreeSet Var} {cs : List PolyConstraint}
+    {start : FeasibleSystem} :
+    phaseOneStart reserved cs = .ok start ↔
+      ∃ m' built,
+        mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow
+            (((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation
+                ((reserved ∪ collectAllVars [] cs).max?.getD 0)
+                ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2.filterMap
+                  (fun e => e.1)).reverse.max?.getD ((reserved ∪ collectAllVars [] cs).max?.getD 0))
+            (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation
+              ((reserved ∪ collectAllVars [] cs).max?.getD 0)
+              ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2
+          = .ok (m', built) ∧
+        start =
+          { dict := tableauInDictionaryForm (tableauOf built)
+            slackVars :=
+              ((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation
+                ((reserved ∪ collectAllVars [] cs).max?.getD 0)
+                ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2.filterMap
+                  (fun e => e.1)).reverse
+            artificialVars := built.filterMap (fun t => t.2.1)
+            objectiveVar :=
+              (built.filterMap (fun t => t.2.1)).max?.getD
+                (((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation
+                  ((reserved ∪ collectAllVars [] cs).max?.getD 0)
+                  ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2.filterMap
+                    (fun e => e.1)).reverse.max?.getD
+                  ((reserved ∪ collectAllVars [] cs).max?.getD 0)) + 1 } := by
+  unfold phaseOneStart
+  simp only [systemInStandardForm_eq]
+  constructor
+  · intro h
+    obtain ⟨⟨tab, arts⟩, hsys, hr⟩ := bind_eq_ok.mp h
+    obtain ⟨m', built, hb, hta⟩ := systemWithArtificialVars_eq_ok.mp hsys
+    cases hta
+    exact ⟨m', built, hb, (pure_eq_ok.mp hr).symm⟩
+  · rintro ⟨m', built, hb, rfl⟩
+    rw [systemWithArtificialVars_eq_ok.mpr ⟨m', built, hb, rfl⟩]
+    rfl
+
+end Inversion
+
+/-! ## The interface holds -/
+
+section Spec
+
+variable {reserved : TreeSet Var} {cs : List PolyConstraint}
+
+/-- **The first half of `runPhaseOne` answers.** -/
+theorem phaseOneStart_ok (S : SimplifyFacts) (reserved : TreeSet Var) (cs : List PolyConstraint) :
+    ∃ start, phaseOneStart reserved cs = .ok start := by
+  have hkeysV : ∀ c ∈ (simplifySystem cs).filter (fun c => !isConstantConstraint c),
+      ∀ w, w ∈ c.lhs → w ≤ (reserved ∪ collectAllVars [] cs).max?.getD 0 :=
+    fun c hc w hw => le_maxVar (Or.inr (S.mem_lhs_of_mem_variableConstraints hc hw))
+  obtain ⟨-, hback, -, -⟩ := stdForm_facts _ _ hkeysV
+  obtain ⟨m', built, hb⟩ := tableauRows_ok _ _ fun e he => by
+    obtain ⟨⟨c, -, hstd⟩, -⟩ := hback e he
+    exact hstd.wellShaped
+  exact ⟨_, phaseOneStart_eq_ok.mpr ⟨m', built, hb, rfl⟩⟩
+
+/-- **The first half of `runPhaseOne` establishes the interface.** -/
+theorem phaseOneStart_spec (S : SimplifyFacts) {start : FeasibleSystem}
+    (hcs : contradictingConstantConstraints cs = [])
+    (h : phaseOneStart reserved cs = .ok start) : IsPhaseOneStart reserved cs start := by
+  obtain ⟨m', built, hbuilt, rfl⟩ := phaseOneStart_eq_ok.mp h
+  -- names for the pieces
+  generalize hn₀ : (reserved ∪ collectAllVars [] cs).max?.getD 0 = n₀ at hbuilt ⊢
+  generalize hV : (simplifySystem cs).filter (fun c => !isConstantConstraint c) = V at hbuilt ⊢
+  have hkeysV : ∀ c ∈ V, ∀ w, w ∈ c.lhs → w ≤ n₀ := fun c hc w hw => by
+    rw [← hn₀]
+    exact le_maxVar (Or.inr (S.mem_lhs_of_mem_variableConstraints (hV ▸ hc) hw))
+  obtain ⟨-, hback, hfwd, hpairE⟩ := stdForm_facts n₀ V hkeysV
+  have hextend := @stdForm_extend n₀ V hkeysV
+  generalize heqs : (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n₀ V).2 = eqs
+    at hbuilt hback hfwd hpairE hextend ⊢
+  have hshape : ∀ e ∈ eqs, WellShaped e := fun e he => by
+    obtain ⟨⟨c, -, hstd⟩, -⟩ := hback e he
+    exact hstd.wellShaped
+  have hslack_mem : ∀ s, s ∈ (eqs.filterMap (fun e => e.1)).reverse ↔ ∃ e ∈ eqs, e.1 = some s :=
+    fun s => by rw [List.mem_reverse, List.mem_filterMap]
+  have hslack_gt : ∀ s ∈ (eqs.filterMap (fun e => e.1)).reverse, n₀ < s := fun s hs => by
+    obtain ⟨e, he, hes⟩ := (hslack_mem s).mp hs
+    exact ((hback e he).2 s hes).1
+  obtain ⟨hn₀₁, hslack_le⟩ := max?_getD_bounds hslack_gt
+  generalize hn₁ : (eqs.filterMap (fun e => e.1)).reverse.max?.getD n₀ = n₁
+    at hbuilt hn₀₁ hslack_le ⊢
+  have hkeysE : ∀ e ∈ eqs, ∀ w, w ∈ e.2.lhs → w ≤ n₁ := fun e he w hw => by
+    obtain ⟨⟨c, hc, hstd⟩, -⟩ := hback e he
+    rcases hstd.shape.2.1 w hw with h | h
+    · exact Nat.le_trans (hkeysV c hc w h) hn₀₁
+    · exact hslack_le w ((hslack_mem w).mpr ⟨e, he, h⟩)
+  obtain ⟨-, hbackB, hfwdB⟩ := tableauRows_facts hshape hbuilt
+  have hpairB := tableauRows_pairwise hshape hkeysE hpairE hbuilt
+  have hart_mem : ∀ a, a ∈ built.filterMap (fun t => t.2.1) ↔ ∃ t ∈ built, t.2.1 = some a :=
+    fun a => List.mem_filterMap
+  have hart_gt : ∀ a ∈ built.filterMap (fun t => t.2.1), n₁ < a := fun a ha => by
+    obtain ⟨t, ht, hta⟩ := (hart_mem a).mp ha
+    exact ((hbackB t ht).2 a hta).1
+  obtain ⟨hn₁z, hart_le⟩ := max?_getD_bounds hart_gt
+  generalize hzp : (built.filterMap (fun t => t.2.1)).max?.getD n₁ = zp at hn₁z hart_le ⊢
+  -- every built row: its own facts
+  have hrowfacts : ∀ t ∈ built, ∃ e ∈ eqs, ∃ k k', IsRow k k' e t := fun t ht => (hbackB t ht).1
+  have hself : ∀ t ∈ built, t.1 ∈ t.2.2.lhs := fun t ht => by
+    obtain ⟨e, -, k, k', hrow⟩ := hrowfacts t ht
+    obtain ⟨-, -, ⟨β, hβ, -, -⟩, -⟩ := hrow.facts
+    exact mem_of_getElem?_eq_some hβ
+  have hkeysT : ∀ t ∈ built, ∀ w, w ∈ t.2.2.lhs → w ≤ zp := fun t ht w hw => by
+    obtain ⟨e, he, k, k', hrow⟩ := hrowfacts t ht
+    obtain ⟨-, -, -, hkey, -, -, -⟩ := hrow.facts
+    rcases hkey w hw with h | h
+    · exact Nat.le_trans (hkeysE e he w h) hn₁z
+    · exact hart_le w ((hart_mem w).mpr ⟨t, ht, h⟩)
+  -- the rows of the dictionary
+  have hlook : ∀ (b : Var) (dr : DictValue),
+      (tableauInDictionaryForm (tableauOf built))[b]? = some dr ↔
+        ∃ t ∈ built, t.1 = b ∧ dr = dictRow b t.2.2 := fun b dr => by
+    rw [getElem?_tableauInDictionaryForm, Option.map_eq_some_iff]
+    constructor
+    · rintro ⟨row, hrow, rfl⟩
+      obtain ⟨t, ht, hb, rfl⟩ := (getElem?_tableauOf hself hpairB b row).mp hrow
+      exact ⟨t, ht, hb, rfl⟩
+    · rintro ⟨t, ht, hb, rfl⟩
+      exact ⟨t.2.2, (getElem?_tableauOf hself hpairB b t.2.2).mpr ⟨t, ht, hb, rfl⟩, rfl⟩
+  have hmemD : ∀ b, b ∈ tableauInDictionaryForm (tableauOf built) → ∃ t ∈ built, t.1 = b :=
+    fun b hb => by
+      rw [TreeMap.mem_iff_isSome_getElem?] at hb
+      obtain ⟨dr, hdr⟩ := Option.isSome_iff_exists.mp hb
+      obtain ⟨t, ht, htb, -⟩ := (hlook b dr).mp hdr
+      exact ⟨t, ht, htb⟩
+  -- a row holds exactly when its equation does, at an assignment that is 0 on the artificials
+  have hrow_iff : ∀ t ∈ built, ∀ e ∈ eqs, ∀ k k', IsRow k k' e t → ∀ x : Assignment,
+      (∀ a ∈ built.filterMap (fun t => t.2.1), x a = 0) →
+      (x t.1 = (dictRow t.1 t.2.2).value x ↔ e.2.Holds x) := fun t ht e he k k' hrow x hx => by
+    obtain ⟨-, -, ⟨β, hβ, hβ0, -⟩, -, -, -, hsem⟩ := hrow.facts
+    rw [value_dictRow_iff hβ hβ0 x, (hshape e he).holds_iff x]
+    rw [hsem x fun a ha => hx a ((hart_mem a).mpr ⟨t, ht, ha⟩)]
+  refine
+    { feasible := ⟨fun w dr hw b hb => ?_, fun w dr hw _ => ?_⟩
+      objective_not_mem := fun hm => ?_
+      objective_not_key := fun w dr hw => ?_
+      artificial_mem := fun a ha => ?_
+      objective_not_artificial := fun ha => ?_
+      fresh := fun v hv => ?_
+      extend := fun y hy => ?_
+      restrict := fun x hs hn hart c hc => ?_ }
+  · -- well formed
+    obtain ⟨t, ht, rfl, rfl⟩ := (hlook w dr).mp hw
+    obtain ⟨t', ht', rfl⟩ := hmemD b hb
+    rcases pairwise_forall_mem (fun _ _ => RowCompat.symm) hpairB ht' ht with rfl | hc
+    · exact coeff_dictRow_eq_zero (Or.inl rfl)
+    · exact coeff_dictRow_eq_zero (Or.inr hc.1)
+  · -- constants
+    obtain ⟨t, ht, rfl, rfl⟩ := (hlook w dr).mp hw
+    obtain ⟨e, -, k, k', hrow⟩ := hrowfacts t ht
+    obtain ⟨-, -, ⟨β, hβ, -, hnn⟩, -⟩ := hrow.facts
+    dsimp only
+    rw [hβ]
+    exact hnn
+  · dsimp only at hm
+    obtain ⟨t, ht, htz⟩ := hmemD _ hm
+    have hle := hkeysT t ht t.1 (hself t ht)
+    rw [htz] at hle
+    exact absurd hle (Nat.not_succ_le_self zp)
+  · obtain ⟨t, ht, rfl, rfl⟩ := (hlook w dr).mp hw
+    exact coeff_dictRow_eq_zero (Or.inr fun hm =>
+      absurd (hkeysT t ht _ hm) (Nat.not_succ_le_self zp))
+  · dsimp only at ha ⊢
+    obtain ⟨t, ht, hta⟩ := (hart_mem a).mp ha
+    obtain ⟨e, -, k, k', hrow⟩ := hrowfacts t ht
+    obtain ⟨-, -, -, -, hart, -, -⟩ := hrow.facts
+    exact mem_of_getElem?_eq_some ((hlook a _).mpr ⟨t, ht, (hart a hta).1, rfl⟩)
+  · exact absurd (hart_le _ ha) (Nat.not_succ_le_self zp)
+  · have hv₀ : v ≤ n₀ := hn₀ ▸ le_maxVar hv
+    dsimp only
+    refine ⟨fun hs => ?_, fun ha => ?_, fun hz => ?_⟩
+    · exact absurd hv₀ (Nat.not_le.mpr (hslack_gt v hs))
+    · exact absurd (Nat.le_trans hv₀ hn₀₁) (Nat.not_le.mpr (hart_gt v ha))
+    · have hle := Nat.le_trans (Nat.le_trans hv₀ hn₀₁) hn₁z
+      rw [hz] at hle
+      exact absurd hle (Nat.not_succ_le_self zp)
+  · -- extend
+    have hyV : ∀ c ∈ V, c.Holds y := by
+      rw [← hV]
+      exact (S.variableConstraints_holds_iff hcs y).mpr hy.2
+    obtain ⟨xA, hagree, hnn, hholds⟩ := hextend hyV
+    let x : Assignment := fun v => if v ∈ built.filterMap (fun t => t.2.1) then 0 else xA v
+    have hx0 : ∀ a ∈ built.filterMap (fun t => t.2.1), x a = 0 := fun a ha => by
+      simp only [x, ha, ↓reduceIte]
+    have hxA : ∀ v, v ∉ built.filterMap (fun t => t.2.1) → x v = xA v := fun v hv => by
+      simp only [x, hv, ↓reduceIte]
+    refine ⟨x, fun w dr hw => ?_, fun v _ => ?_, hx0, fun v hvs hva _ => ?_⟩
+    · obtain ⟨t, ht, rfl, rfl⟩ := (hlook w dr).mp hw
+      obtain ⟨e, he, k, k', hrow⟩ := hrowfacts t ht
+      refine (hrow_iff t ht e he k k' hrow x hx0).mpr ?_
+      refine (PolyConstraint.holds_congr fun w hw => ?_).mpr (hholds e he)
+      exact hxA w fun hm => absurd (hkeysE e he w hw) (Nat.not_le.mpr (hart_gt w hm))
+    · by_cases hva : v ∈ built.filterMap (fun t => t.2.1)
+      · rw [hx0 v hva]; exact Rat.le_refl
+      · rw [hxA v hva]
+        by_cases hsl : ∃ e ∈ eqs, e.1 = some v
+        · obtain ⟨e, he, hes⟩ := hsl
+          exact hnn e he v hes
+        · rw [hagree v fun e he hes => hsl ⟨e, he, hes⟩]
+          exact hy.1 v
+    · dsimp only at hvs hva
+      rw [hxA v hva]
+      exact hagree v fun e he hes => hvs ((hslack_mem v).mpr ⟨e, he, hes⟩)
+  · -- restrict
+    dsimp only at hs hn hart
+    refine (S.variableConstraints_holds_iff hcs x).mp (fun c hc => ?_) c hc
+    rw [hV] at hc
+    obtain ⟨e, he, hstd, hgt⟩ := hfwd c hc
+    obtain ⟨t, ht, k, k', hrow⟩ := hfwdB e he
+    have hrowD := (hlook t.1 _).mpr ⟨t, ht, rfl, rfl⟩
+    have heq := (hrow_iff t ht e he k k' hrow x hart).mp (hs t.1 _ hrowD)
+    refine hstd.holds_of_holds heq fun s hes => ⟨fun hm => ?_, hn s fun hz => ?_⟩
+    · exact absurd (hkeysV c hc s hm) (Nat.not_le.mpr (hgt s hes))
+    · have hle := Nat.le_trans (hslack_le s ((hslack_mem s).mpr ⟨e, he, hes⟩)) hn₁z
+      rw [hz] at hle
+      exact absurd hle (Nat.not_succ_le_self zp)
+
+/-- Part A, proved: `StartFacts` follows from the simplify-system facts. -/
+theorem startFacts (S : SimplifyFacts) : StartFacts :=
+  ⟨phaseOneStart_ok S, fun hcs h => phaseOneStart_spec S hcs h⟩
+
+end Spec
+
+/-! ## The three main theorems, from the simplify-system facts alone -/
+
+section Main
+
+variable {fuel : Nat} {reserved : TreeSet Var} {cs : List PolyConstraint}
+
+theorem main_none (S : SimplifyFacts)
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok none) (y : Assignment) :
+    ¬ NonnegSolution cs y :=
+  findFeasibleSolutionReserving_none S (startFacts S) h y
+
+theorem main_some (S : SimplifyFacts) {fs : FeasibleSystem}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) :
+    fs.Represents reserved cs :=
+  findFeasibleSolutionReserving_some (startFacts S) h
+
+theorem main_error (S : SimplifyFacts) {err : SolverError}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .error err) : err = .outOfFuel :=
+  findFeasibleSolutionReserving_error (startFacts S) h
+
+end Main
+
+end Linear.Simplex
+
+open Linear.Simplex in
+#print axioms main_none
+open Linear.Simplex in
+#print axioms main_some
+open Linear.Simplex in
+#print axioms main_error
+open Linear.Simplex in
+#print axioms FeasibleSystem.Represents.exists_nonnegSolution
+open Linear.Simplex in
+#print axioms runPhaseOne_eq

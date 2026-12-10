@@ -1,0 +1,14 @@
+'Linear.Simplex.main_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.main_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.main_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.FeasibleSystem.Represents.exists_nonnegSolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.runPhaseOne_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplifyFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.real_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.real_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.real_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseShape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_dict_findFeasibleSolutionReserving_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseOne_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]

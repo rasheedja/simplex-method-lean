@@ -1,0 +1,294 @@
+/-! # Part 4: the first half of `runPhaseOne`, the lists -/
+
+namespace Linear.Simplex
+
+open Std
+
+/-! ## `systemInStandardForm`: the invariant through `mapAccumL` -/
+
+section StandardForm
+
+/-- Neither equation's slack variable is a key of the other equation. -/
+def SlackCompat (e e' : Option Var × PolyConstraint) : Prop :=
+  (∀ s, e.1 = some s → s ∉ e'.2.lhs) ∧ (∀ s, e'.1 = some s → s ∉ e.2.lhs)
+
+/-- **The run of `toStandardEquation` over a list**, from state `n` above every key: every
+equation comes from a constraint and every constraint has its equation; slack ids are above
+`n` and at most the final state; no equation mentions another equation's slack variable. -/
+theorem stdForm_facts (n : Var) (V : List PolyConstraint)
+    (hkeys : ∀ c ∈ V, ∀ w, w ∈ c.lhs → w ≤ n) :
+    n ≤ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).1 ∧
+    (∀ e ∈ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2,
+      (∃ c ∈ V, IsStd c e) ∧ ∀ s, e.1 = some s →
+        n < s ∧ s ≤ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).1) ∧
+    (∀ c ∈ V, ∃ e ∈ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2,
+      IsStd c e ∧ ∀ s, e.1 = some s → n < s) ∧
+    (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2.Pairwise SlackCompat := by
+  induction V generalizing n with
+  | nil => exact ⟨Nat.le_refl _, fun _ h => (nomatch h), fun _ h => (nomatch h), List.Pairwise.nil⟩
+  | cons c V ih =>
+    rw [mapAccumL_cons]
+    obtain ⟨hle, hslack⟩ := toStandardEquation_state n c
+    have hkeys' : ∀ c' ∈ V, ∀ w, w ∈ c'.lhs →
+        w ≤ (runPhaseOne.systemInStandardForm.toStandardEquation n c).1 :=
+      fun c' hc' w hw => Nat.le_trans (hkeys c' (List.mem_cons_of_mem _ hc') w hw) hle
+    obtain ⟨hle', hback, hfwd, hpair⟩ := ih _ hkeys'
+    have hstd : IsStd c (runPhaseOne.systemInStandardForm.toStandardEquation n c).2 := ⟨n, rfl⟩
+    refine ⟨Nat.le_trans hle hle', fun e he => ?_, fun c' hc' => ?_, ?_⟩
+    · rcases List.mem_cons.mp he with rfl | he
+      · refine ⟨⟨c, List.mem_cons_self, hstd⟩, fun s hs => ?_⟩
+        obtain ⟨rfl, h1⟩ := hslack s hs
+        exact ⟨Nat.lt_succ_self n, h1 ▸ hle'⟩
+      · obtain ⟨⟨c', hc', hstd'⟩, hb⟩ := hback e he
+        exact ⟨⟨c', List.mem_cons_of_mem _ hc', hstd'⟩,
+          fun s hs => ⟨Nat.lt_of_le_of_lt hle (hb s hs).1, (hb s hs).2⟩⟩
+    · rcases List.mem_cons.mp hc' with rfl | hc'
+      · exact ⟨_, List.mem_cons_self, hstd, fun s hs => (hslack s hs).1 ▸ Nat.lt_succ_self n⟩
+      · obtain ⟨e, he, hstd', hb⟩ := hfwd c' hc'
+        exact ⟨e, List.mem_cons_of_mem _ he, hstd', fun s hs => Nat.lt_of_le_of_lt hle (hb s hs)⟩
+    · refine List.pairwise_cons.mpr ⟨fun e' he' => ?_, hpair⟩
+      obtain ⟨⟨c', hc', hstd'⟩, hb⟩ := hback e' he'
+      refine ⟨fun s hs hmem => ?_, fun s' hs' hmem => ?_⟩
+      · -- the head's slack variable is the tail's start state
+        obtain ⟨rfl, h1⟩ := hslack s hs
+        rcases hstd'.shape.2.1 _ hmem with h | h
+        · exact absurd (hkeys c' (List.mem_cons_of_mem _ hc') _ h) (Nat.not_succ_le_self n)
+        · exact absurd (hb _ h).1 (by rw [h1]; exact Nat.lt_irrefl _)
+      · have hgt := (hb s' hs').1
+        rcases hstd.shape.2.1 _ hmem with h | h
+        · exact absurd (Nat.le_trans (hkeys c List.mem_cons_self _ h) hle) (Nat.not_le.mpr hgt)
+        · obtain ⟨-, h1⟩ := hslack s' h
+          rw [h1] at hgt
+          exact absurd (hslack s' h).1 (Nat.ne_of_gt hgt)
+
+/-- **From the constraints to the equations**: slack values that make every equation hold. -/
+theorem stdForm_extend (n : Var) (V : List PolyConstraint)
+    (hkeys : ∀ c ∈ V, ∀ w, w ∈ c.lhs → w ≤ n) {y : Assignment} (hy : ∀ c ∈ V, c.Holds y) :
+    ∃ x : Assignment,
+      (∀ w, (∀ e ∈ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2,
+          e.1 ≠ some w) → x w = y w) ∧
+      (∀ e ∈ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2,
+          ∀ s, e.1 = some s → 0 ≤ x s) ∧
+      ∀ e ∈ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation n V).2,
+        e.2.Holds x := by
+  induction V generalizing n y with
+  | nil => exact ⟨y, fun _ _ => rfl, fun _ h => (nomatch h), fun _ h => (nomatch h)⟩
+  | cons c V ih =>
+    rw [mapAccumL_cons]
+    obtain ⟨hle, hslack⟩ := toStandardEquation_state n c
+    have hfresh : n + 1 ∉ c.lhs := fun h =>
+      absurd (hkeys c List.mem_cons_self _ h) (Nat.not_succ_le_self n)
+    obtain ⟨t, ht, hhead⟩ := toStandardEquation_holds n c (hy c List.mem_cons_self) hfresh
+    -- the assignment with the head's slack value
+    have hkeys' : ∀ c' ∈ V, ∀ w, w ∈ c'.lhs →
+        w ≤ (runPhaseOne.systemInStandardForm.toStandardEquation n c).1 :=
+      fun c' hc' w hw => Nat.le_trans (hkeys c' (List.mem_cons_of_mem _ hc') w hw) hle
+    have hy' : ∀ c' ∈ V, c'.Holds
+        (fun w => if (runPhaseOne.systemInStandardForm.toStandardEquation n c).2.1 = some w
+          then t else y w) := by
+      intro c' hc'
+      refine (PolyConstraint.holds_congr fun w hw => ?_).mpr (hy c' (List.mem_cons_of_mem _ hc'))
+      have hne : (runPhaseOne.systemInStandardForm.toStandardEquation n c).2.1 ≠ some w := by
+        intro h
+        obtain ⟨rfl, -⟩ := hslack w h
+        exact absurd (hkeys c' (List.mem_cons_of_mem _ hc') _ hw) (Nat.not_succ_le_self n)
+      simp only [hne, ↓reduceIte]
+    obtain ⟨x, hagree, hnn, hholds⟩ := ih _ hkeys' hy'
+    obtain ⟨-, hback, -, -⟩ := stdForm_facts _ V hkeys'
+    -- a variable at or below the tail's start state is not a slack variable of the tail
+    have hnot : ∀ w, w ≤ (runPhaseOne.systemInStandardForm.toStandardEquation n c).1 →
+        ∀ e ∈ (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation
+          (runPhaseOne.systemInStandardForm.toStandardEquation n c).1 V).2, e.1 ≠ some w :=
+      fun w hw e he h => absurd hw (Nat.not_le.mpr ((hback e he).2 w h).1)
+    refine ⟨x, fun w hw => ?_, fun e he s hs => ?_, fun e he => ?_⟩
+    · rw [hagree w fun e he => hw e (List.mem_cons_of_mem _ he)]
+      simp only [hw _ List.mem_cons_self, ↓reduceIte]
+    · rcases List.mem_cons.mp he with rfl | he
+      · obtain ⟨rfl, h1⟩ := hslack s hs
+        rw [hagree _ (hnot _ (by rw [h1]; exact Nat.le_refl _))]
+        simp only [hs, ↓reduceIte]
+        exact ht
+      · exact hnn e he s hs
+    · rcases List.mem_cons.mp he with rfl | he
+      · refine (PolyConstraint.holds_congr fun w hw => ?_).mpr hhead
+        refine hagree w (hnot w ?_)
+        have hstd : IsStd c (runPhaseOne.systemInStandardForm.toStandardEquation n c).2 := ⟨n, rfl⟩
+        rcases hstd.shape.2.1 w hw with h | h
+        · exact Nat.le_trans (hkeys c List.mem_cons_self w h) hle
+        · obtain ⟨rfl, h1⟩ := hslack w h
+          rw [h1]; exact Nat.le_refl _
+      · exact hholds e he
+
+end StandardForm
+
+/-! ## `systemWithArtificialVars`: the invariant through `mapAccumLM` -/
+
+section ArtificialVars
+
+/-- Neither row's basic variable is a key of the other row. -/
+def RowCompat (t t' : Var × Option Var × TableauRow) : Prop :=
+  t.1 ∉ t'.2.2.lhs ∧ t'.1 ∉ t.2.2.lhs
+
+/-- **The run of `toTableauRow` over a list of well-shaped equations** answers. -/
+theorem tableauRows_ok (m : Var) (eqs : List (Option Var × PolyConstraint))
+    (hshape : ∀ e ∈ eqs, WellShaped e) :
+    ∃ m' built, mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow m eqs
+      = .ok (m', built) := by
+  obtain ⟨m', built, h, -⟩ := mapAccumLM_eq_ok_of_forall (fun _ => True) (s := m) trivial
+    (fun s e he _ => by
+      rcases toTableauRow_cases s (hshape e he) with ⟨b, κ, -, -, -, -, h⟩ | h
+      · exact ⟨_, _, h, trivial⟩
+      · exact ⟨_, _, h, trivial⟩)
+  exact ⟨m', built, h⟩
+
+/-- **The rows it builds**: every row comes from an equation and every equation has its row;
+artificial ids are above the start state and at most the final state. -/
+theorem tableauRows_facts {m m' : Var} {eqs : List (Option Var × PolyConstraint)}
+    {built : List (Var × Option Var × TableauRow)} (hshape : ∀ e ∈ eqs, WellShaped e)
+    (h : mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow m eqs = .ok (m', built)) :
+    m ≤ m' ∧
+    (∀ t ∈ built, (∃ e ∈ eqs, ∃ k k', IsRow k k' e t) ∧
+      ∀ a, t.2.1 = some a → m < a ∧ a ≤ m') ∧
+    (∀ e ∈ eqs, ∃ t ∈ built, ∃ k k', IsRow k k' e t) := by
+  induction eqs generalizing m built with
+  | nil =>
+    obtain ⟨rfl, rfl⟩ := (mapAccumLM_nil_eq_ok _ _ _ _).mp h
+    exact ⟨Nat.le_refl _, fun _ h => (nomatch h), fun _ h => (nomatch h)⟩
+  | cons e eqs ih =>
+    obtain ⟨m₁, t, built', ht, hrest, rfl⟩ := (mapAccumLM_cons_eq_ok _ _ _ _ _ _).mp h
+    have hrow : IsRow m m₁ e t := ⟨hshape e List.mem_cons_self, ht⟩
+    obtain ⟨hle, -, -, -, hart, -, -⟩ := hrow.facts
+    obtain ⟨hle', hback, hfwd⟩ := ih (fun e' he' => hshape e' (List.mem_cons_of_mem _ he')) hrest
+    refine ⟨Nat.le_trans hle hle', fun t' ht' => ?_, fun e' he' => ?_⟩
+    · rcases List.mem_cons.mp ht' with rfl | ht'
+      · refine ⟨⟨e, List.mem_cons_self, m, m₁, hrow⟩, fun a ha => ?_⟩
+        obtain ⟨-, rfl, h1⟩ := hart a ha
+        exact ⟨Nat.lt_succ_self m, h1 ▸ hle'⟩
+      · obtain ⟨⟨e', he', hr⟩, hb⟩ := hback t' ht'
+        exact ⟨⟨e', List.mem_cons_of_mem _ he', hr⟩,
+          fun a ha => ⟨Nat.lt_of_le_of_lt hle (hb a ha).1, (hb a ha).2⟩⟩
+    · rcases List.mem_cons.mp he' with rfl | he'
+      · exact ⟨t, List.mem_cons_self, m, m₁, hrow⟩
+      · obtain ⟨t', ht', hr⟩ := hfwd e' he'
+        exact ⟨t', List.mem_cons_of_mem _ ht', hr⟩
+
+/-- **No row mentions another row's basic variable.** -/
+theorem tableauRows_pairwise {m m' : Var} {eqs : List (Option Var × PolyConstraint)}
+    {built : List (Var × Option Var × TableauRow)} (hshape : ∀ e ∈ eqs, WellShaped e)
+    (hkeys : ∀ e ∈ eqs, ∀ w, w ∈ e.2.lhs → w ≤ m) (hcompat : eqs.Pairwise SlackCompat)
+    (h : mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow m eqs = .ok (m', built)) :
+    built.Pairwise RowCompat := by
+  induction eqs generalizing m built with
+  | nil =>
+    obtain ⟨-, rfl⟩ := (mapAccumLM_nil_eq_ok _ _ _ _).mp h
+    exact List.Pairwise.nil
+  | cons e eqs ih =>
+    obtain ⟨m₁, t, built', ht, hrest, rfl⟩ := (mapAccumLM_cons_eq_ok _ _ _ _ _ _).mp h
+    have hrow : IsRow m m₁ e t := ⟨hshape e List.mem_cons_self, ht⟩
+    obtain ⟨hle, -, -, hkeyt, hart, hnone, -⟩ := hrow.facts
+    have hshape' := fun e' he' => hshape e' (List.mem_cons_of_mem _ he')
+    obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp hcompat
+    obtain ⟨-, hback, -⟩ := tableauRows_facts hshape' hrest
+    refine List.pairwise_cons.mpr ⟨fun t' ht' => ?_,
+      ih hshape' (fun e' he' w hw => Nat.le_trans (hkeys e' (List.mem_cons_of_mem _ he') w hw) hle)
+        htail hrest⟩
+    obtain ⟨⟨e', he', k, k', hrow'⟩, hb'⟩ := hback t' ht'
+    obtain ⟨-, -, -, hkeyt', hart', hnone', -⟩ := hrow'.facts
+    obtain ⟨hc1, hc2⟩ := hhead e' he'
+    -- the slack variable of an equation is one of its keys, so it is at most `m`
+    have hslack_le : ∀ (e₀ : Option Var × PolyConstraint), e₀ ∈ e :: eqs → ∀ s, e₀.1 = some s →
+        s ≤ m := fun e₀ he₀ s hs => by
+      obtain ⟨κ, hκ, -⟩ := (hshape e₀ he₀).2 s hs
+      exact hkeys e₀ he₀ s (mem_of_getElem?_eq_some hκ)
+    refine ⟨fun hmem => ?_, fun hmem => ?_⟩
+    · -- the head's basic variable in a tail row
+      cases hma : t.2.1 with
+      | some a =>
+        obtain ⟨hta, rfl, h1⟩ := hart a hma
+        rw [hta] at hmem
+        rcases hkeyt' _ hmem with hk | hk
+        · exact absurd (hkeys e' (List.mem_cons_of_mem _ he') _ hk) (Nat.not_succ_le_self m)
+        · exact absurd (hb' _ hk).1 (by rw [h1]; exact Nat.lt_irrefl _)
+      | none =>
+        have hs := hnone hma
+        rcases hkeyt' _ hmem with hk | hk
+        · exact hc1 _ hs hk
+        · exact absurd (Nat.lt_of_le_of_lt hle (hb' _ hk).1)
+            (Nat.not_lt.mpr (hslack_le e List.mem_cons_self _ hs))
+    · -- a tail row's basic variable in the head row
+      cases hma' : t'.2.1 with
+      | some a' =>
+        obtain ⟨hta', -, -⟩ := hart' a' hma'
+        have hgt := (hb' a' hma').1
+        rw [hta'] at hmem
+        rcases hkeyt _ hmem with hk | hk
+        · exact absurd (Nat.le_trans (hkeys e List.mem_cons_self _ hk) hle) (Nat.not_le.mpr hgt)
+        · obtain ⟨-, rfl, h1⟩ := hart a' hk
+          rw [h1] at hgt
+          exact Nat.lt_irrefl _ hgt
+      | none =>
+        have hs' := hnone' hma'
+        rcases hkeyt _ hmem with hk | hk
+        · exact hc2 _ hs' hk
+        · obtain ⟨-, h2, -⟩ := hart _ hk
+          exact absurd (hslack_le e' (List.mem_cons_of_mem _ he') _ hs')
+            (by rw [h2]; exact Nat.not_succ_le_self m)
+
+end ArtificialVars
+
+/-! ## Lookups in the tableau built from the rows -/
+
+section Lookup
+
+/-- A symmetric relation that holds pairwise holds between any two different elements. -/
+theorem pairwise_forall_mem {α : Type} {R : α → α → Prop} (hsymm : ∀ a b, R a b → R b a)
+    {l : List α} (h : l.Pairwise R) {a b : α} (ha : a ∈ l) (hb : b ∈ l) : a = b ∨ R a b := by
+  induction l with
+  | nil => cases ha
+  | cons x xs ih =>
+    obtain ⟨hx, hxs⟩ := List.pairwise_cons.mp h
+    rcases List.mem_cons.mp ha with hax | ha'
+    · rcases List.mem_cons.mp hb with hbx | hb'
+      · exact Or.inl (hax.trans hbx.symm)
+      · exact Or.inr (hax ▸ hx b hb')
+    · rcases List.mem_cons.mp hb with hbx | hb'
+      · exact Or.inr (hsymm _ _ (hbx ▸ hx a ha'))
+      · exact ih hxs ha' hb'
+
+theorem RowCompat.symm {t t' : Var × Option Var × TableauRow} (h : RowCompat t t') :
+    RowCompat t' t := ⟨h.2, h.1⟩
+
+/-- The tableau `systemWithArtificialVars` returns, as a function of the built rows. -/
+abbrev tableauOf (built : List (Var × Option Var × TableauRow)) : Tableau :=
+  TreeMap.ofList (built.map (fun t => (t.1, t.2.2)))
+
+/-- **The rows of the tableau are the built rows**, when every row has its basic variable as a
+key and no row mentions another row's basic variable. -/
+theorem getElem?_tableauOf {built : List (Var × Option Var × TableauRow)}
+    (hself : ∀ t ∈ built, t.1 ∈ t.2.2.lhs) (hpair : built.Pairwise RowCompat) (b : Var)
+    (row : TableauRow) :
+    (tableauOf built)[b]? = some row ↔ ∃ t ∈ built, t.1 = b ∧ t.2.2 = row := by
+  have hdistinct : (built.map (fun t => (t.1, t.2.2))).Pairwise
+      (fun p q => ¬ compare p.1 q.1 = .eq) := by
+    rw [List.pairwise_map]
+    refine hpair.imp_of_mem ?_
+    intro t t' ht ht' hc heq
+    exact hc.1 ((compare_eq_iff_eq.mp heq) ▸ hself t' ht')
+  constructor
+  · intro h
+    have hmem : b ∈ tableauOf built := mem_of_getElem?_eq_some h
+    rw [TreeMap.mem_ofList, List.contains_iff_mem, List.map_map] at hmem
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hmem
+    refine ⟨t, ht, rfl, ?_⟩
+    have := TreeMap.getElem?_ofList_of_mem (k := t.1) (k' := t.1) (v := t.2.2)
+      (compare_eq_iff_eq.mpr rfl) hdistinct (List.mem_map.mpr ⟨t, ht, rfl⟩)
+    dsimp only [Function.comp_apply] at h
+    rw [this] at h
+    exact Option.some.inj h
+  · rintro ⟨t, ht, rfl, rfl⟩
+    exact TreeMap.getElem?_ofList_of_mem (compare_eq_iff_eq.mpr rfl) hdistinct
+      (List.mem_map.mpr ⟨t, ht, rfl⟩)
+
+end Lookup
+
+end Linear.Simplex

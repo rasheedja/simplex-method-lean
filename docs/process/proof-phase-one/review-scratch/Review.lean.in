@@ -1,0 +1,451 @@
+
+/-! # Plan review, round 1 (`proof/phase-one`): the reviewer's checks
+
+Everything above this line is the planner's `scratch/All.lean`, unchanged. Scratch style.
+
+* R1: the three assumed statements are the library's, exactly; the three main theorems with no
+  hypothesis.
+* R2: the three facts about the phase-two objective row that Part 6 assumed, proved of the real
+  `phase2ObjectiveRow`.
+* R3: phase two's "optimal" and "unbounded" on the real `optimizeFeasibleSystem` and
+  `displayResults`, from `Represents`.
+* R4: the assembly's `PhaseShape` (transforms plan review, point 2), all six fields.
+* R5: the error theorem in the form termination needs.
+-/
+
+namespace Linear.Simplex
+
+open Std
+
+/-! ## R1. The assumptions are now real -/
+
+section R1
+
+-- Each assumed statement, as the plan's "What is assumed" prints it, closed by the library
+-- theorem with `@` and nothing else: the forms match exactly.
+example : ∀ {constraints : List PolyConstraint},
+    contradictingConstantConstraints constraints ≠ [] →
+      ∀ x : Assignment, ¬ ∀ c ∈ constraints, c.Holds x :=
+  @not_holds_of_contradictingConstantConstraints_ne_nil
+
+example : ∀ {constraints : List PolyConstraint},
+    contradictingConstantConstraints constraints = [] →
+      ∀ x : Assignment,
+        (∀ c ∈ (simplifySystem constraints).filter (fun c => !isConstantConstraint c), c.Holds x)
+          ↔ (∀ c ∈ constraints, c.Holds x) :=
+  @variableConstraints_holds_iff
+
+example : ∀ {constraints : List PolyConstraint} {c : PolyConstraint} {v : Var},
+    c ∈ (simplifySystem constraints).filter (fun c => !isConstantConstraint c) → v ∈ c.lhs →
+      ∃ c' ∈ constraints, v ∈ c'.lhs :=
+  @mem_lhs_of_mem_variableConstraints
+
+/-- The planner's hypothesis, discharged. -/
+theorem simplifyFacts : SimplifyFacts :=
+  ⟨@not_holds_of_contradictingConstantConstraints_ne_nil, @variableConstraints_holds_iff,
+    @mem_lhs_of_mem_variableConstraints⟩
+
+variable {fuel : Nat} {reserved : TreeSet Var} {cs : List PolyConstraint}
+
+theorem real_none (h : findFeasibleSolutionReserving fuel reserved cs = .ok none) (y : Assignment) :
+    ¬ NonnegSolution cs y := main_none simplifyFacts h y
+
+theorem real_some {fs : FeasibleSystem}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) :
+    fs.Represents reserved cs := main_some simplifyFacts h
+
+theorem real_error {err : SolverError}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .error err) : err = .outOfFuel :=
+  main_error simplifyFacts h
+
+end R1
+
+/-! ## R2. The phase-two objective row
+
+`phase2ObjectiveRow obj d` is a `foldr` of `substitute d` over the sign-normalised objective.
+One step adds `c * (the value of v read through d)` to the value of the row, and
+`c * (the coefficient of b in what v contributes)` to its coefficient at `b`. -/
+
+section R2
+
+variable {d : Dict} {z : Var} {obj : ObjectiveFunction}
+
+theorem value_phase2_substitute (d : Dict) (x : Assignment) (v : Var) (c : SimplexNum)
+    (acc : DictValue) :
+    (optimizeFeasibleSystem.phase2ObjectiveRow.substitute d v c acc).value x
+      = acc.value x + c * d.extend x v := by
+  unfold optimizeFeasibleSystem.phase2ObjectiveRow.substitute
+  cases h : d[v]? with
+  | none =>
+    simp only [DictValue.value, d.extend_of_getElem?_eq_none x h]
+    rw [show (fun new old : SimplexNum => new + old) = (· + ·) from rfl, evalLinear_insertWith_add]
+    grind
+  | some row =>
+    simp only [DictValue.value, d.extend_of_getElem?_eq_some x h, evalLinear_combineVarLitMapSums,
+      evalLinear_map_mul_right]
+    grind
+
+/-- The value of the phase-two objective row at any assignment: the signed objective, with every
+basic variable read off its row. No hypothesis. -/
+theorem value_phase2ObjectiveRow (obj : ObjectiveFunction) (d : Dict) (x : Assignment) :
+    (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x
+      = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) (d.extend x) := by
+  have := foldr_eq_add_evalLinear
+    (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj)
+    (optimizeFeasibleSystem.phase2ObjectiveRow.substitute d) { varMapSum := ∅, constant := 0 }
+    (fun row => row.value x) (d.extend x) (value_phase2_substitute d x)
+  simpa [optimizeFeasibleSystem.phase2ObjectiveRow, DictValue.value, Rat.zero_add] using this
+
+/-- What the variable `v` of the objective contributes to the coefficient of `b`. -/
+def contrib (d : Dict) (b : Var) : Assignment := fun v =>
+  match d[v]? with
+  | some row => coeff row.varMapSum b
+  | none => if v = b then 1 else 0
+
+theorem coeff_phase2_substitute (d : Dict) (b v : Var) (c : SimplexNum) (acc : DictValue) :
+    coeff (optimizeFeasibleSystem.phase2ObjectiveRow.substitute d v c acc).varMapSum b
+      = coeff acc.varMapSum b + c * contrib d b v := by
+  unfold optimizeFeasibleSystem.phase2ObjectiveRow.substitute contrib
+  cases h : d[v]? with
+  | none =>
+    simp only
+    rw [show (fun new old : SimplexNum => new + old) = (· + ·) from rfl, coeff_insertWith_add]
+    split <;> grind
+  | some row =>
+    simp only
+    rw [coeff_combineVarLitMapSums, coeff_map _ (fun c' => c' * c) (by grind)]
+    grind
+
+theorem coeff_phase2ObjectiveRow (obj : ObjectiveFunction) (d : Dict) (b : Var) :
+    coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj d).varMapSum b
+      = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) (contrib d b) := by
+  have := foldr_eq_add_evalLinear
+    (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj)
+    (optimizeFeasibleSystem.phase2ObjectiveRow.substitute d) { varMapSum := ∅, constant := 0 }
+    (fun row => coeff row.varMapSum b) (contrib d b) (coeff_phase2_substitute d b)
+  simpa [optimizeFeasibleSystem.phase2ObjectiveRow, Rat.zero_add] using this
+
+theorem mem_signedObjective (obj : ObjectiveFunction) (v : Var) :
+    v ∈ optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj ↔ v ∈ obj.objective := by
+  unfold optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective
+  split
+  · exact Iff.rfl
+  · exact TreeMap.mem_map
+
+theorem evalLinear_signedObjective (obj : ObjectiveFunction) (x : Assignment) :
+    evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x
+      = if isMax obj then obj.value x else -obj.value x := by
+  unfold optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective ObjectiveFunction.value
+  split
+  · rfl
+  · exact evalLinear_map_neg _ _
+
+/-- **Fact 1 of Part 6** (`hbasic`): coefficient 0 at every basic variable. Needs `WellFormed`
+only. -/
+theorem phase2Row_coeff_basic (obj : ObjectiveFunction) (hwf : d.WellFormed) {b : Var}
+    (hb : b ∈ d) : coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj d).varMapSum b = 0 := by
+  have hg : ∀ v, contrib d b v = 0 := fun v => by
+    unfold contrib
+    cases h : d[v]? with
+    | some row => exact hwf v row h b hb
+    | none =>
+      have : v ≠ b := fun e => not_mem_of_getElem?_eq_none h (e ▸ hb)
+      simp [this]
+  rw [coeff_phase2ObjectiveRow, evalLinear_congr_of_mem _ (contrib d b) (fun _ => 0)
+    (fun v _ => hg v), evalLinear_zero]
+
+/-- **Fact 2 of Part 6** (`hself`): coefficient 0 at the objective variable. Needs that no row
+reads it and that the objective does not have it as a key. -/
+theorem phase2Row_coeff_objective (obj : ObjectiveFunction)
+    (hkey : ∀ (v : Var) (row : DictValue), d[v]? = some row → coeff row.varMapSum z = 0)
+    (hz : z ∉ obj.objective) :
+    coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj d).varMapSum z = 0 := by
+  rw [coeff_phase2ObjectiveRow, evalLinear_congr_of_mem _ (contrib d z) (fun _ => 0)
+    (fun v hv => ?_), evalLinear_zero]
+  have hvz : v ≠ z := fun e => hz (e ▸ (mem_signedObjective obj v).mp hv)
+  unfold contrib
+  cases h : d[v]? with
+  | some row => exact hkey v row h
+  | none => simp [hvz]
+
+/-- **Fact 3 of Part 6** (`hvalue`): at a solution of the dictionary without its objective row,
+the row has the value of the signed objective. Needs only that the objective does not have the
+objective variable as a key. -/
+theorem phase2Row_value (obj : ObjectiveFunction) (hz : z ∉ obj.objective) {x : Assignment}
+    (hs : Dict.Sat (d.erase z) x) :
+    (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x
+      = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x := by
+  rw [value_phase2ObjectiveRow]
+  refine evalLinear_congr_of_mem _ _ _ fun v hv => ?_
+  have hvz : v ≠ z := fun e => hz (e ▸ (mem_signedObjective obj v).mp hv)
+  cases h : d[v]? with
+  | none => exact d.extend_of_getElem?_eq_none x h
+  | some row =>
+    rw [d.extend_of_getElem?_eq_some x h]
+    exact ((Dict.sat_erase_iff d z x).mp hs v row h hvz).symm
+
+end R2
+
+/-! ## R3. Phase two on the real code, from `Represents` -/
+
+section R3
+
+variable {fs : FeasibleSystem} {reserved : TreeSet Var} {cs : List PolyConstraint}
+  {obj : ObjectiveFunction} {fuel : Nat}
+
+/-- The reported map, read as an assignment, off the objective variable: 0 at a slack or
+artificial variable, the basic solution elsewhere. -/
+theorem assignmentOf_displayed (obj : ObjectiveFunction) (slack art : List Var) {z v : Var}
+    (hvz : v ≠ z) (d' : Dict) :
+    assignmentOf ((withoutKeys d' (TreeSet.ofList (slack ++ art))).map
+        (optimizeFeasibleSystem.displayResults.valueOf obj z)) v
+      = if v ∈ slack ++ art then 0 else d'.extend (fun _ => 0) v := by
+  rw [show assignmentOf _ v = _ from coeff_eq_getElem?_getD _ v, TreeMap.getElem?_map,
+    getElem?_withoutKeys]
+  by_cases hS : v ∈ slack ++ art
+  · have : v ∈ (TreeSet.ofList (slack ++ art) : TreeSet Var) := mem_ofList_iff.mpr hS
+    simp [this, hS]
+  · have : v ∉ (TreeSet.ofList (slack ++ art) : TreeSet Var) := fun hm => hS (mem_ofList_iff.mp hm)
+    simp only [this, hS, ↓reduceIte, Dict.extend_zero]
+    cases d'[v]? with
+    | none => rfl
+    | some row => simp [optimizeFeasibleSystem.displayResults.valueOf, hvz]
+
+/-- What `Represents` and "the objective's keys are reserved" give about the real row. -/
+theorem rowFacts (h : fs.Represents reserved cs) (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved) :
+    (∀ v, v ∈ optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj →
+        v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) ∧
+    (∀ b, b ∈ fs.dict →
+        coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict).varMapSum b = 0) ∧
+    coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict).varMapSum fs.objectiveVar = 0 ∧
+    ∀ x, Dict.Sat (fs.dict.erase fs.objectiveVar) x →
+      (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict).value x
+        = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x := by
+  have hz : fs.objectiveVar ∉ obj.objective := fun hm =>
+    (h.fresh _ (Or.inl (hkeys _ hm))).2.2 rfl
+  exact ⟨fun v hv => Or.inl (hkeys v ((mem_signedObjective obj v).mp hv)),
+    fun b hb => phase2Row_coeff_basic obj h.feasible.wellFormed hb,
+    phase2Row_coeff_objective obj h.objective_not_key hz,
+    fun x hs => phase2Row_value obj hz hs⟩
+
+/-- **Phase two, "optimal"**, in the shape the assembly asks for (`PhaseShape.optimal`). -/
+theorem phaseTwo_optimal (h : fs.Represents reserved cs)
+    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved) {m : VarLitMap}
+    (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
+    (∀ c ∈ cs, c.Holds (assignmentOf m)) ∧ (∀ v, v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
+      ∀ y : Assignment, (∀ v, 0 ≤ y v) → (∀ c ∈ cs, c.Holds y) → obj.NoWorse (assignmentOf m) y := by
+  obtain ⟨hkeys', hbasic, hself, hvalue⟩ := rowFacts h hkeys
+  unfold optimizeFeasibleSystem at hrun
+  obtain ⟨mres, hsp, hrest⟩ := bind_eq_ok.mp hrun
+  cases mres with
+  | none => simp at hrest
+  | some d' =>
+    have hm : m = (withoutKeys d' (TreeSet.ofList (fs.slackVars ++ fs.artificialVars))).map
+        (optimizeFeasibleSystem.displayResults.valueOf obj fs.objectiveVar) := by
+      simp only [optimizeFeasibleSystem.displayResults, pure_eq_ok,
+        OptimisationOutcome.optimal.injEq] at hrest
+      exact hrest.symm
+    obtain ⟨hcs, hnn, hbest⟩ := consumer_optimal h hkeys' hbasic hself hvalue hsp
+    have hagree : ∀ v, v ∉ fs.slackVars → v ∉ fs.artificialVars → v ≠ fs.objectiveVar →
+        assignmentOf m v = d'.extend (fun _ => 0) v := fun v h1 h2 h3 => by
+      rw [hm, assignmentOf_displayed obj _ _ h3]
+      simp [h1, h2]
+    refine ⟨fun c hc => ?_, fun v hv => ?_, fun y hy0 hyc => ?_⟩
+    · refine (PolyConstraint.holds_congr fun v hv => ?_).mpr (hcs c hc)
+      obtain ⟨h1, h2, h3⟩ := h.fresh v (Or.inr ⟨c, hc, hv⟩)
+      exact hagree v h1 h2 h3
+    · rw [hm, assignmentOf_displayed obj _ _ hv]
+      split
+      · exact Rat.le_refl
+      · exact hnn v hv
+    · have hval : obj.value (assignmentOf m) = obj.value (d'.extend (fun _ => 0)) :=
+        evalLinear_congr_of_mem _ _ _ fun v hv => by
+          obtain ⟨h1, h2, h3⟩ := h.fresh v (Or.inl (hkeys v hv))
+          exact hagree v h1 h2 h3
+      have hb := hbest y ⟨hy0, hyc⟩
+      rw [evalLinear_signedObjective, evalLinear_signedObjective, ← hval] at hb
+      cases obj <;> simp [ObjectiveFunction.NoWorse, isMax] at hb ⊢ <;> grind
+
+/-- **Phase two, "unbounded"**, in the shape the assembly asks for (`PhaseShape.unbounded`). -/
+theorem phaseTwo_unbounded (h : fs.Represents reserved cs)
+    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved)
+    (hrun : optimizeFeasibleSystem fuel obj fs = .ok .unbounded) (bound : SimplexNum) :
+    ∃ y : Assignment, (∀ v, 0 ≤ y v) ∧ (∀ c ∈ cs, c.Holds y) ∧ obj.Beats y bound := by
+  obtain ⟨hkeys', hbasic, hself, hvalue⟩ := rowFacts h hkeys
+  unfold optimizeFeasibleSystem at hrun
+  obtain ⟨mres, hsp, hrest⟩ := bind_eq_ok.mp hrun
+  cases mres with
+  | some d' => simp [optimizeFeasibleSystem.displayResults] at hrest
+  | none =>
+    obtain ⟨y, hcs, hnn, hlt⟩ :=
+      consumer_unbounded h hbasic hself hvalue hsp (if isMax obj then bound else -bound)
+    -- the objective variable has no sign condition in `y`; set it to 0
+    refine ⟨fun v => if v = fs.objectiveVar then 0 else y v, fun v => ?_, fun c hc => ?_, ?_⟩
+    · by_cases hv : v = fs.objectiveVar
+      · simp [hv]
+      · simp only [hv, ↓reduceIte]; exact hnn v hv
+    · refine (PolyConstraint.holds_congr fun v hv => ?_).mpr (hcs c hc)
+      have h3 := (h.fresh v (Or.inr ⟨c, hc, hv⟩)).2.2
+      simp [h3]
+    · have hval : obj.value (fun v => if v = fs.objectiveVar then 0 else y v) = obj.value y :=
+        evalLinear_congr_of_mem _ _ _ fun v hv => by
+          have h3 := (h.fresh v (Or.inl (hkeys v hv))).2.2
+          simp [h3]
+      rw [evalLinear_signedObjective] at hlt
+      cases obj <;> simp [ObjectiveFunction.Beats, isMax, hval] at hlt ⊢ <;> grind
+
+end R3
+
+/-! ## R4. The assembly's `PhaseShape`
+
+Copied from `lean-transforms/docs/process/proof-transforms/review-scratch/Bridge.lean`. -/
+
+structure PhaseShape (Good : TreeSet Var → List PolyConstraint → FeasibleSystem → Prop) : Prop where
+  none : ∀ fuel reserved cs, findFeasibleSolutionReserving fuel reserved cs = .ok none →
+    ∀ y : Assignment, (∀ v, 0 ≤ y v) → ¬ ∀ c ∈ cs, c.Holds y
+  some : ∀ fuel reserved cs fs, findFeasibleSolutionReserving fuel reserved cs = .ok (some fs) →
+    Good reserved cs fs
+  fresh : ∀ reserved cs fs, Good reserved cs fs →
+    ∀ v, (v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) → v ≠ fs.objectiveVar
+  feasible : ∀ reserved cs fs, Good reserved cs fs →
+    ∃ y : Assignment, (∀ v, 0 ≤ y v) ∧ ∀ c ∈ cs, c.Holds y
+  optimal : ∀ fuel reserved cs fs obj m, Good reserved cs fs →
+    (∀ v ∈ obj.objective, v ∈ reserved) →
+    optimizeFeasibleSystem fuel obj fs = .ok (.optimal m) →
+    (∀ c ∈ cs, c.Holds (assignmentOf m)) ∧ (∀ v, v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
+      ∀ y : Assignment, (∀ v, 0 ≤ y v) → (∀ c ∈ cs, c.Holds y) → obj.NoWorse (assignmentOf m) y
+  unbounded : ∀ fuel reserved cs fs obj, Good reserved cs fs →
+    (∀ v ∈ obj.objective, v ∈ reserved) →
+    optimizeFeasibleSystem fuel obj fs = .ok .unbounded →
+    ∀ bound, ∃ y : Assignment, (∀ v, 0 ≤ y v) ∧ (∀ c ∈ cs, c.Holds y) ∧ obj.Beats y bound
+
+/-- **All six fields**, with `Good := fun r cs fs => fs.Represents r cs`: the first four from
+the plan's main theorems, the last two from `Represents` and the real phase-two code. -/
+theorem phaseShape : PhaseShape (fun r cs fs => fs.Represents r cs) where
+  none := fun _ _ _ h y hy0 hyc => real_none h y ⟨hy0, hyc⟩
+  some := fun _ _ _ _ h => real_some h
+  fresh := fun _ _ _ hg v hv => (hg.fresh v hv).2.2
+  feasible := fun _ _ _ hg => hg.exists_nonnegSolution
+  optimal := fun _ _ _ _ _ _ hg hkeys hrun => phaseTwo_optimal hg hkeys hrun
+  unbounded := fun _ _ _ _ _ hg hkeys hrun => phaseTwo_unbounded hg hkeys hrun
+
+/-! ## R5. The error theorem, for termination
+
+`Terminates` asks for one amount of fuel with which the solver answers. Phase one spends fuel
+in one call of `simplexPivot`. "The only error is `.outOfFuel`" does not say that phase one
+answers when that call does; these do. -/
+
+section R5
+
+variable {fuel : Nat} {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem}
+
+/-- The plan's `phaseOneFinish_error` with what its proof already has: the error is the error of
+the one call of `simplexPivot`. Same proof, one more line. -/
+theorem phaseOneFinish_error' (h : IsPhaseOneStart reserved cs start) {err : SolverError}
+    (hrun : phaseOneFinish fuel start = .error err) :
+    err = .outOfFuel ∧
+      simplexPivot fuel start.objectiveVar (phase1System start) = .error .outOfFuel := by
+  cases he : start.artificialVars.isEmpty with
+  | true =>
+    unfold phaseOneFinish at hrun
+    simp only [he, ↓reduceIte] at hrun
+    cases hrun
+  | false =>
+    cases hsp : simplexPivot fuel start.objectiveVar (phase1System start) with
+    | error e =>
+      unfold phaseOneFinish at hrun
+      simp only [he, Bool.false_eq_true, ↓reduceIte] at hrun
+      rw [show start.dict.insert start.objectiveVar
+          (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars)
+          = phase1System start from rfl, hsp] at hrun
+      cases hrun
+      have := simplexPivot_error h.feasible_phase1System TreeMap.mem_insert_self hsp
+      exact ⟨this, this ▸ rfl⟩
+    | ok m =>
+      exact absurd (phaseOneFinish_error h hrun ▸ hrun) (by
+        intro hrun'
+        -- with the call answering, `phaseOneFinish` does not report `.outOfFuel`: redo the cases
+        cases m with
+        | none => exact (h.not_unbounded hsp).elim
+        | some d₂ =>
+          obtain ⟨rowz, hz, hsat₂, hle, hneg, hzero⟩ := h.verdict hsp
+          rw [phaseOneFinish_of_some he hsp hz] at hrun'
+          by_cases hc : rowz.constant = 0
+          · rw [ite_eq_left hc, removeArtificialBasics_eq] at hrun'
+            obtain ⟨d₃, hd₃, -, -⟩ := foldlM_removeBasic h.objective_not_artificial (hzero hc)
+            rw [hd₃, ok_bind, pure_eq, ok_bind] at hrun'
+            cases hrun'
+          · rw [ite_eq_right hc, ite_eq_left (Rat.lt_of_le_of_ne hle hc)] at hrun'
+            cases hrun')
+
+/-- A dictionary that is feasible and has its objective row, for the cases where phase one
+makes no call of `simplexPivot`. -/
+theorem feasible_dummy : Dict.Feasible 0 ((∅ : Dict).insert 0 { varMapSum := ∅, constant := 0 }) ∧
+    0 ∈ ((∅ : Dict).insert 0 { varMapSum := ∅, constant := 0 }) := by
+  refine ⟨⟨fun v row hrow b _ => ?_, fun v row hrow hv => ?_⟩, TreeMap.mem_insert_self⟩
+  · rw [TreeMap.getElem?_insert] at hrow
+    by_cases h0 : 0 = v
+    · simp [h0] at hrow; rw [← hrow]; exact coeff_empty b
+    · simp [h0] at hrow
+  · rw [TreeMap.getElem?_insert] at hrow
+    by_cases h0 : 0 = v
+    · exact absurd h0.symm hv
+    · simp [h0] at hrow
+
+/-- **The form termination needs, with no helper definition in the statement.** For every
+problem there is one feasible dictionary with its objective row, fixed before the fuel is
+chosen, such that phase one answers with every fuel with which `simplexPivot` answers on it. -/
+theorem exists_dict_findFeasibleSolutionReserving_ok (reserved : TreeSet Var)
+    (cs : List PolyConstraint) :
+    ∃ (z : Var) (d : Dict), d.Feasible z ∧ z ∈ d ∧
+      ∀ fuel, (∃ r, simplexPivot fuel z d = .ok r) →
+        ∃ o, findFeasibleSolutionReserving fuel reserved cs = .ok o := by
+  by_cases hcs : contradictingConstantConstraints cs = []
+  · obtain ⟨start, hstart⟩ := phaseOneStart_ok simplifyFacts reserved cs
+    have hspec := phaseOneStart_spec simplifyFacts hcs hstart
+    refine ⟨start.objectiveVar, phase1System start, hspec.feasible_phase1System,
+      TreeMap.mem_insert_self, fun fuel ⟨r, hr⟩ => ?_⟩
+    rw [findFeasibleSolutionReserving_eq_of_nil hcs, runPhaseOne_eq, hstart, ok_bind]
+    cases hfin : phaseOneFinish fuel start with
+    | ok o => exact ⟨o, rfl⟩
+    | error err =>
+      have := (phaseOneFinish_error' hspec hfin).2
+      rw [hr] at this
+      cases this
+  · exact ⟨0, _, feasible_dummy.1, feasible_dummy.2, fun fuel _ =>
+      ⟨none, findFeasibleSolutionReserving_eq_of_ne_nil hcs⟩⟩
+
+/-- The use: from "`simplexPivot` stops on a feasible dictionary that has its objective row"
+(Bland; not proved by anyone yet, a hypothesis here) phase one answers with some fuel. -/
+theorem phaseOne_terminates
+    (hBland : ∀ (z : Var) (d : Dict), d.Feasible z → z ∈ d → ∃ fuel r, simplexPivot fuel z d = .ok r)
+    (reserved : TreeSet Var) (cs : List PolyConstraint) :
+    ∃ fuel o, findFeasibleSolutionReserving fuel reserved cs = .ok o := by
+  obtain ⟨z, d, hf, hz, hok⟩ := exists_dict_findFeasibleSolutionReserving_ok reserved cs
+  obtain ⟨fuel, r, hr⟩ := hBland z d hf hz
+  exact ⟨fuel, hok fuel ⟨r, hr⟩⟩
+
+/-- Why the plan's form is not enough on its own: a fueled function that never answers
+satisfies "the only error is `.outOfFuel`". -/
+example : ∃ f : Nat → Except SolverError (Option FeasibleSystem),
+    (∀ fuel err, f fuel = .error err → err = .outOfFuel) ∧ ∀ fuel o, f fuel ≠ .ok o :=
+  ⟨fun _ => .error .outOfFuel, fun _ _ h => (Except.error.inj h).symm, fun _ _ h => nomatch h⟩
+
+end R5
+
+end Linear.Simplex
+
+open Linear.Simplex in
+#print axioms simplifyFacts
+open Linear.Simplex in
+#print axioms real_none
+open Linear.Simplex in
+#print axioms real_some
+open Linear.Simplex in
+#print axioms real_error
+open Linear.Simplex in
+#print axioms phaseShape
+open Linear.Simplex in
+#print axioms exists_dict_findFeasibleSolutionReserving_ok
+open Linear.Simplex in
+#print axioms phaseOne_terminates

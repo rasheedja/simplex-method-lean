@@ -1,0 +1,96 @@
+/-! # Part 6: consumer check (not a deliverable): is `Represents` enough for phase two?
+
+Phase two starts `simplexPivot` on `fs.dict.insert z row₂`, where `row₂` is its objective row.
+What phase two will prove about `row₂` is taken as hypotheses here; everything else comes from
+`fs.Represents reserved cs`. -/
+
+namespace Linear.Simplex
+
+open Std
+
+section PhaseTwo
+
+variable {fs : FeasibleSystem} {reserved : TreeSet Var} {cs : List PolyConstraint}
+  {obj : VarLitMapSum} {row₂ : DictValue} {fuel : Nat}
+
+/-- The phase-two start dictionary is feasible. -/
+theorem consumer_feasible (h : fs.Represents reserved cs)
+    (hbasic : ∀ b, b ∈ fs.dict → coeff row₂.varMapSum b = 0)
+    (hself : coeff row₂.varMapSum fs.objectiveVar = 0) :
+    Dict.Feasible fs.objectiveVar (fs.dict.insert fs.objectiveVar row₂) :=
+  h.feasible.insert_objective hbasic hself h.objective_not_key
+
+/-- A feasible point of the phase-two start dictionary satisfies the constraints, and its
+objective variable has the objective's value. -/
+theorem consumer_of_feasiblePoint (h : fs.Represents reserved cs)
+    (hvalue : ∀ x, Dict.Sat (fs.dict.erase fs.objectiveVar) x → row₂.value x = evalLinear obj x)
+    {x : Assignment}
+    (hx : Dict.FeasiblePoint fs.objectiveVar (fs.dict.insert fs.objectiveVar row₂) x) :
+    (∀ c ∈ cs, c.Holds x) ∧ x fs.objectiveVar = evalLinear obj x := by
+  obtain ⟨hz, hs⟩ := (Dict.sat_insert_iff _ _ _ _).mp hx.sat
+  exact ⟨h.restrict x ⟨hs, fun v hv => hx.nonneg hv⟩, hz.trans (hvalue x hs)⟩
+
+/-- A non-negative solution of the constraints is a feasible point of the phase-two start
+dictionary, with the objective's value at the objective variable. -/
+theorem consumer_of_nonnegSolution (h : fs.Represents reserved cs)
+    (hkeys : ∀ v, v ∈ obj → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs)
+    (hself : coeff row₂.varMapSum fs.objectiveVar = 0)
+    (hvalue : ∀ x, Dict.Sat (fs.dict.erase fs.objectiveVar) x → row₂.value x = evalLinear obj x)
+    {y : Assignment} (hy : NonnegSolution cs y) :
+    ∃ x, Dict.FeasiblePoint fs.objectiveVar (fs.dict.insert fs.objectiveVar row₂) x ∧
+      x fs.objectiveVar = evalLinear obj y := by
+  obtain ⟨x₀, hx₀, hagree⟩ := h.extend y hy
+  have hobj : evalLinear obj x₀ = evalLinear obj y :=
+    evalLinear_congr_of_mem obj x₀ y fun v hv => by
+      obtain ⟨h1, h2, h3⟩ := h.fresh v (hkeys v hv)
+      exact hagree v h1 h2 h3
+  refine ⟨fun v => if v = fs.objectiveVar then row₂.value x₀ else x₀ v, ⟨?_, fun v hv => ?_⟩, ?_⟩
+  · rw [Dict.sat_insert_iff]
+    refine ⟨?_, (Dict.sat_erase_iff _ _ _).mpr fun w r hw hwz => ?_⟩
+    · rw [DictValue.value_update_of_coeff_eq_zero row₂ x₀ _ _ hself]
+      simp only [↓reduceIte]
+    · rw [DictValue.value_update_of_coeff_eq_zero r x₀ _ _ (h.objective_not_key w r hw)]
+      simp only [hwz, ↓reduceIte]
+      exact (Dict.sat_erase_iff _ _ _).mp hx₀.sat w r hw hwz
+  · simp only [hv, ↓reduceIte]
+    exact hx₀.nonneg hv
+  · simp only [↓reduceIte]
+    rw [hvalue x₀ hx₀.sat, hobj]
+
+/-- **"Optimal" transports.** -/
+theorem consumer_optimal (h : fs.Represents reserved cs)
+    (hkeys : ∀ v, v ∈ obj → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs)
+    (hbasic : ∀ b, b ∈ fs.dict → coeff row₂.varMapSum b = 0)
+    (hself : coeff row₂.varMapSum fs.objectiveVar = 0)
+    (hvalue : ∀ x, Dict.Sat (fs.dict.erase fs.objectiveVar) x → row₂.value x = evalLinear obj x)
+    {d' : Dict}
+    (hrun : simplexPivot fuel fs.objectiveVar (fs.dict.insert fs.objectiveVar row₂)
+      = .ok (some d')) :
+    (∀ c ∈ cs, c.Holds (d'.extend (fun _ => 0))) ∧
+      (∀ v, v ≠ fs.objectiveVar → 0 ≤ d'.extend (fun _ => 0) v) ∧
+      ∀ y, NonnegSolution cs y → evalLinear obj y ≤ evalLinear obj (d'.extend (fun _ => 0)) := by
+  obtain ⟨rowz', -, -, -, hpoint, hval, hbound⟩ :=
+    simplexPivot_optimal (consumer_feasible h hbasic hself) hrun
+  obtain ⟨hcs, hz⟩ := consumer_of_feasiblePoint h hvalue hpoint
+  refine ⟨hcs, fun v hv => hpoint.nonneg hv, fun y hy => ?_⟩
+  obtain ⟨x, hx, hxz⟩ := consumer_of_nonnegSolution h hkeys hself hvalue hy
+  rw [← hxz, ← hz, hval]
+  exact hbound x hx
+
+/-- **"Unbounded" transports.** -/
+theorem consumer_unbounded (h : fs.Represents reserved cs)
+    (hbasic : ∀ b, b ∈ fs.dict → coeff row₂.varMapSum b = 0)
+    (hself : coeff row₂.varMapSum fs.objectiveVar = 0)
+    (hvalue : ∀ x, Dict.Sat (fs.dict.erase fs.objectiveVar) x → row₂.value x = evalLinear obj x)
+    (hrun : simplexPivot fuel fs.objectiveVar (fs.dict.insert fs.objectiveVar row₂) = .ok none)
+    (bound : SimplexNum) :
+    ∃ y, (∀ c ∈ cs, c.Holds y) ∧ (∀ v, v ≠ fs.objectiveVar → 0 ≤ y v) ∧
+      bound < evalLinear obj y := by
+  obtain ⟨y, hy, hlt⟩ :=
+    simplexPivot_unbounded (consumer_feasible h hbasic hself) hrun bound
+  obtain ⟨hcs, hz⟩ := consumer_of_feasiblePoint h hvalue hy
+  exact ⟨y, hcs, fun v hv => hy.nonneg hv, hz ▸ hlt⟩
+
+end PhaseTwo
+
+end Linear.Simplex

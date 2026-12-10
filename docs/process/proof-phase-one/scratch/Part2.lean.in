@@ -1,0 +1,409 @@
+/-! # Part 2: the second half of `runPhaseOne`, from the interface -/
+
+namespace Linear.Simplex
+
+open Std
+
+section Finish
+
+variable {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem} {fuel : Nat}
+
+/-- No artificial variables: the start state is the result. -/
+theorem IsPhaseOneStart.represents_of_isEmpty (h : IsPhaseOneStart reserved cs start)
+    (he : start.artificialVars.isEmpty = true) : start.Represents reserved cs := by
+  have hnil : start.artificialVars = [] := List.isEmpty_iff.mp he
+  refine ⟨h.feasible, h.objective_not_key, h.fresh, fun a ha => ?_, fun v row _ a ha => ?_,
+    fun y hy => ?_, fun x hx => ?_⟩
+  · rw [hnil] at ha; cases ha
+  · rw [hnil] at ha; cases ha
+  · obtain ⟨x, hs, hn, -, hagree⟩ := h.extend y hy
+    exact ⟨x, ⟨hs.erase _, hn⟩, hagree⟩
+  · refine h.restrict x ((Dict.sat_erase_of_not_mem h.objective_not_mem x).mp hx.sat)
+      (fun v hv => hx.nonneg hv) fun a ha => ?_
+    rw [hnil] at ha; cases ha
+
+/-- **The verdict of phase one**, read off the constant of the objective row of the dictionary
+`simplexPivot` returned. -/
+theorem IsPhaseOneStart.verdict (h : IsPhaseOneStart reserved cs start) {d₂ : Dict}
+    (hrun : simplexPivot fuel start.objectiveVar (phase1System start) = .ok (some d₂)) :
+    ∃ rowz, d₂[start.objectiveVar]? = some rowz ∧
+      (∀ x, d₂.Sat x ↔ (phase1System start).Sat x) ∧ rowz.constant ≤ 0 ∧
+      (rowz.constant < 0 → ∀ y, ¬ NonnegSolution cs y) ∧
+      (rowz.constant = 0 → RemoveInv start.objectiveVar start.artificialVars d₂ d₂) := by
+  obtain ⟨rowz, hz, hf, hsat, hpoint, hval, hbound⟩ :=
+    simplexPivot_optimal h.feasible_phase1System hrun
+  refine ⟨rowz, hz, hsat, hval ▸ h.objective_nonpos hpoint, fun hneg y hy => ?_, fun hzero => ?_⟩
+  · obtain ⟨x, hx, hart, -⟩ := h.exists_feasiblePoint hy
+    have h0 := h.objective_eq_zero hx.sat hart
+    have hb := hbound x hx
+    grind
+  · refine ⟨hf, mem_of_getElem?_eq_some hz, fun _ _ => Iff.rfl, fun a ha row hrow => ?_⟩
+    rw [← d₂.extend_zero_of_getElem?_eq_some hrow]
+    exact h.artificial_eq_zero hpoint (hval.trans hzero) a ha
+
+/-- **Phase one cannot be unbounded.** -/
+theorem IsPhaseOneStart.not_unbounded (h : IsPhaseOneStart reserved cs start)
+    (hrun : simplexPivot fuel start.objectiveVar (phase1System start) = .ok none) : False := by
+  obtain ⟨x, hx, hlt⟩ := simplexPivot_unbounded h.feasible_phase1System hrun 0
+  exact absurd (h.objective_nonpos hx) (Rat.not_le.mpr hlt)
+
+/-- **The returned system**, after `removeArtificialBasics`: the fold's last state with the
+artificial keys stripped from its rows. -/
+theorem IsPhaseOneStart.represents_of_removeInv (h : IsPhaseOneStart reserved cs start) {d₂ d₃ : Dict}
+    (hsat₂ : ∀ x, d₂.Sat x ↔ (phase1System start).Sat x)
+    (hinv : RemoveInv start.objectiveVar start.artificialVars d₂ d₃)
+    (hnot : ∀ a ∈ start.artificialVars, a ∉ d₃) :
+    FeasibleSystem.Represents
+      { dict := stripRows (TreeSet.ofList start.artificialVars) d₃
+        slackVars := start.slackVars
+        artificialVars := start.artificialVars
+        objectiveVar := start.objectiveVar } reserved cs := by
+  have hS : ∀ {x : Assignment}, (∀ a ∈ start.artificialVars, x a = 0) →
+      ∀ v ∈ (TreeSet.ofList start.artificialVars : TreeSet Var), x v = 0 :=
+    fun hx v hv => hx v (mem_ofList_iff.mp hv)
+  refine ⟨hinv.feasible.stripRows _, fun v row hrow => ?_, h.fresh, fun a ha hm => ?_,
+    fun v row hrow a ha hm => ?_, fun y hy => ?_, fun x hx => ?_⟩
+  · exact (hinv.feasible.stripRows _).wellFormed v row hrow _
+      ((mem_stripRows _ _ _).mpr hinv.objective_mem)
+  · exact hnot a ha ((mem_stripRows _ _ _).mp hm)
+  · dsimp only at hrow
+    rw [getElem?_stripRows] at hrow
+    cases hr : d₃[v]? with
+    | none => rw [hr] at hrow; cases hrow
+    | some r₀ =>
+      rw [hr, Option.map_some, Option.some.injEq] at hrow
+      rw [← hrow] at hm
+      exact ((mem_withoutKeys _ _ _).mp hm).2 (mem_ofList_iff.mpr ha)
+  · obtain ⟨x, hx, hart, hagree⟩ := h.exists_feasiblePoint hy
+    refine ⟨x, ⟨Dict.Sat.erase ?_ _, fun v hv => hx.nonneg hv⟩, hagree⟩
+    exact (sat_stripRows_iff _ _ x (hS hart)).mpr
+      ((hinv.sat_iff x hart).mpr ((hsat₂ x).mpr hx.sat))
+  · -- set the artificial variables to 0 and the objective variable to the value of its row
+    dsimp only at hx
+    obtain ⟨rz, hrz⟩ : ∃ rz, d₃[start.objectiveVar]? = some rz := by
+      have := hinv.objective_mem
+      rw [TreeMap.mem_iff_isSome_getElem?] at this
+      exact Option.isSome_iff_exists.mp this
+    let x₀ : Assignment := fun v => if v ∈ start.artificialVars then 0 else x v
+    let x₁ : Assignment := fun v => if v = start.objectiveVar then rz.value x₀ else x₀ v
+    have hart₀ : ∀ a ∈ start.artificialVars, x₀ a = 0 := fun a ha => by
+      simp only [x₀, ha, ↓reduceIte]
+    have hart₁ : ∀ a ∈ start.artificialVars, x₁ a = 0 := fun a ha => by
+      have : a ≠ start.objectiveVar := fun e => h.objective_not_artificial (e ▸ ha)
+      simp only [x₁, this, ↓reduceIte]
+      exact hart₀ a ha
+    have hs₃ : d₃.Sat x₁ := by
+      intro w r hw
+      have hcz : coeff r.varMapSum start.objectiveVar = 0 :=
+        hinv.feasible.wellFormed w r hw _ hinv.objective_mem
+      rw [show x₁ = (fun v => if v = start.objectiveVar then rz.value x₀ else x₀ v) from rfl,
+        DictValue.value_update_of_coeff_eq_zero r x₀ _ _ hcz]
+      by_cases hwz : w = start.objectiveVar
+      · subst hwz
+        rw [hrz] at hw
+        cases hw
+        simp only [↓reduceIte]
+      · have hwart : w ∉ start.artificialVars := fun hm =>
+          hnot w hm (mem_of_getElem?_eq_some hw)
+        simp only [hwz, ↓reduceIte, x₀, hwart]
+        have hrow : ((stripRows (TreeSet.ofList start.artificialVars) d₃).erase
+            start.objectiveVar)[w]?
+            = some { r with varMapSum := withoutKeys r.varMapSum (TreeSet.ofList start.artificialVars) } := by
+          rw [TreeMap.getElem?_erase, getElem?_stripRows, hw]
+          simp only [compare_eq_iff_eq, Ne.symm hwz, ↓reduceIte, Option.map_some]
+        rw [hx.sat w _ hrow, DictValue.value, DictValue.value]
+        dsimp only
+        rw [← evalLinear_withoutKeys_of_assignment_eq_zero r.varMapSum _ x₀ (hS hart₀)]
+        congr 1
+        apply evalLinear_congr
+        intro v hv
+        rw [coeff_withoutKeys] at hv
+        have hvS : v ∉ (TreeSet.ofList start.artificialVars : TreeSet Var) := fun hm => by
+          simp only [hm, ↓reduceIte] at hv; exact hv rfl
+        have : v ∉ start.artificialVars := fun hm => hvS (mem_ofList_iff.mpr hm)
+        simp [x₀, this]
+    have hs₀ : start.dict.Sat x₁ :=
+      ((h.sat_phase1System_iff x₁).mp ((hsat₂ x₁).mp ((hinv.sat_iff x₁ hart₁).mp hs₃))).2
+    have hnn : ∀ v, v ≠ start.objectiveVar → 0 ≤ x₁ v := fun v hv => by
+      simp only [x₁, hv, ↓reduceIte, x₀]
+      split
+      · exact Rat.le_refl
+      · exact hx.nonneg hv
+    intro c hc
+    refine (PolyConstraint.holds_congr fun v hv => ?_).mp (h.restrict x₁ hs₀ hnn hart₁ c hc)
+    obtain ⟨-, hvart, hvz⟩ := h.fresh v (Or.inr ⟨c, hc, hv⟩)
+    simp only [x₁, hvz, ↓reduceIte, x₀, hvart]
+
+/-! ### `phaseOneFinish`, evaluated -/
+
+/-- `removeArtificialBasics` is the fold followed by the strip. -/
+theorem removeArtificialBasics_eq (arts : List Var) (S : TreeSet Var) (d : Dict) :
+    runPhaseOne.removeArtificialBasics arts S d
+      = arts.foldlM (runPhaseOne.removeArtificialBasics.removeBasic S) d >>=
+          fun w => pure (stripRows S w) := rfl
+
+/-- `phaseOneFinish` when `simplexPivot` answered with a dictionary whose objective row is
+known: the three branches on the constant of that row. -/
+theorem phaseOneFinish_of_some (hne : start.artificialVars.isEmpty = false) {d₂ : Dict}
+    {rowz : DictValue}
+    (hrun : simplexPivot fuel start.objectiveVar (phase1System start) = .ok (some d₂))
+    (hz : d₂[start.objectiveVar]? = some rowz) :
+    phaseOneFinish fuel start
+      = if rowz.constant = 0 then
+          runPhaseOne.removeArtificialBasics start.artificialVars
+              (TreeSet.ofList start.artificialVars) d₂ >>= fun dict =>
+            pure (some { dict := dict, slackVars := start.slackVars,
+                         artificialVars := start.artificialVars,
+                         objectiveVar := start.objectiveVar })
+        else if rowz.constant < 0 then pure none
+        else throw (.impossible
+          "findFeasibleSolution: Objective RHS is positive after pivoting. This should be impossible. System without artificial vars (in Dict form)") := by
+  unfold phaseOneFinish
+  simp only [hne, Bool.false_eq_true, ↓reduceIte]
+  rw [show start.dict.insert start.objectiveVar
+      (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars)
+      = phase1System start from rfl, hrun, ok_bind]
+  simp only [TreeMap.getElem?_map, hz, Option.map_some]
+
+/-- A successful second half that answers "feasible", taken apart: either there were no
+artificial variables and the start state is returned, or `simplexPivot` and the fold of
+`removeBasic` answered and the last state is returned with the artificial keys stripped. -/
+theorem phaseOneFinish_eq_some (h : IsPhaseOneStart reserved cs start) {fs : FeasibleSystem}
+    (hrun : phaseOneFinish fuel start = .ok (some fs)) :
+    (start.artificialVars = [] ∧ fs = start) ∨
+      (start.artificialVars ≠ [] ∧ ∃ d₂ d₃,
+        (∀ x, d₂.Sat x ↔ (phase1System start).Sat x) ∧
+        RemoveInv start.objectiveVar start.artificialVars d₂ d₃ ∧
+        (∀ a ∈ start.artificialVars, a ∉ d₃) ∧
+        fs = { dict := stripRows (TreeSet.ofList start.artificialVars) d₃
+               slackVars := start.slackVars
+               artificialVars := start.artificialVars
+               objectiveVar := start.objectiveVar }) := by
+  cases he : start.artificialVars.isEmpty with
+  | true =>
+    unfold phaseOneFinish at hrun
+    simp only [he, ↓reduceIte, pure_eq_ok, Option.some.injEq] at hrun
+    exact Or.inl ⟨List.isEmpty_iff.mp he, hrun.symm⟩
+  | false =>
+    have hne : start.artificialVars ≠ [] := fun hnil => by
+      rw [hnil] at he; cases he
+    cases hsp : simplexPivot fuel start.objectiveVar (phase1System start) with
+    | error e =>
+      unfold phaseOneFinish at hrun
+      simp only [he, Bool.false_eq_true, ↓reduceIte] at hrun
+      rw [show start.dict.insert start.objectiveVar
+          (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars)
+          = phase1System start from rfl, hsp] at hrun
+      cases hrun
+    | ok m =>
+      cases m with
+      | none =>
+        unfold phaseOneFinish at hrun
+        simp only [he, Bool.false_eq_true, ↓reduceIte] at hrun
+        rw [show start.dict.insert start.objectiveVar
+            (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars)
+            = phase1System start from rfl, hsp] at hrun
+        cases hrun
+      | some d₂ =>
+        obtain ⟨rowz, hz, hsat₂, hle, -, hzero⟩ := h.verdict hsp
+        rw [phaseOneFinish_of_some he hsp hz] at hrun
+        by_cases hc : rowz.constant = 0
+        · rw [ite_eq_left hc, removeArtificialBasics_eq] at hrun
+          obtain ⟨d₃, hd₃, hinv, hnot⟩ := foldlM_removeBasic h.objective_not_artificial (hzero hc)
+          rw [hd₃, ok_bind, pure_eq, ok_bind] at hrun
+          simp only [pure_eq_ok, Option.some.injEq] at hrun
+          exact Or.inr ⟨hne, d₂, d₃, hsat₂, hinv, hnot, hrun.symm⟩
+        · rw [ite_eq_right hc] at hrun
+          split at hrun
+          · cases hrun
+          · cases hrun
+
+/-- **Feasible.** -/
+theorem phaseOneFinish_some (h : IsPhaseOneStart reserved cs start) {fs : FeasibleSystem}
+    (hrun : phaseOneFinish fuel start = .ok (some fs)) : fs.Represents reserved cs := by
+  rcases phaseOneFinish_eq_some h hrun with ⟨hnil, rfl⟩ | ⟨-, d₂, d₃, hsat₂, hinv, hnot, rfl⟩
+  · exact h.represents_of_isEmpty (List.isEmpty_iff.mpr hnil)
+  · exact h.represents_of_removeInv hsat₂ hinv hnot
+
+/-- **The row of the objective variable in the returned dictionary**: there is one exactly when
+there are artificial variables. -/
+theorem phaseOneFinish_objective_mem_iff (h : IsPhaseOneStart reserved cs start)
+    {fs : FeasibleSystem} (hrun : phaseOneFinish fuel start = .ok (some fs)) :
+    fs.objectiveVar ∈ fs.dict ↔ fs.artificialVars ≠ [] := by
+  rcases phaseOneFinish_eq_some h hrun with ⟨hnil, rfl⟩ | ⟨hne, d₂, d₃, -, hinv, -, rfl⟩
+  · exact ⟨fun hm => absurd hm h.objective_not_mem, fun hne => absurd hnil hne⟩
+  · exact ⟨fun _ => hne, fun _ => (mem_stripRows _ _ _).mpr hinv.objective_mem⟩
+
+/-- **Infeasible.** -/
+theorem phaseOneFinish_none (h : IsPhaseOneStart reserved cs start)
+    (hrun : phaseOneFinish fuel start = .ok none) (y : Assignment) : ¬ NonnegSolution cs y := by
+  cases he : start.artificialVars.isEmpty with
+  | true =>
+    unfold phaseOneFinish at hrun
+    simp only [he, ↓reduceIte] at hrun
+    cases hrun
+  | false =>
+    cases hsp : simplexPivot fuel start.objectiveVar (phase1System start) with
+    | error e =>
+      unfold phaseOneFinish at hrun
+      simp only [he, Bool.false_eq_true, ↓reduceIte] at hrun
+      rw [show start.dict.insert start.objectiveVar
+          (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars)
+          = phase1System start from rfl, hsp] at hrun
+      cases hrun
+    | ok m =>
+      cases m with
+      | none => exact (h.not_unbounded hsp).elim
+      | some d₂ =>
+        obtain ⟨rowz, hz, hsat₂, hle, hneg, hzero⟩ := h.verdict hsp
+        rw [phaseOneFinish_of_some he hsp hz] at hrun
+        by_cases hc : rowz.constant = 0
+        · rw [ite_eq_left hc, removeArtificialBasics_eq] at hrun
+          obtain ⟨d₃, hd₃, -, -⟩ := foldlM_removeBasic h.objective_not_artificial (hzero hc)
+          rw [hd₃, ok_bind, pure_eq, ok_bind] at hrun
+          cases hrun
+        · exact hneg (Rat.lt_of_le_of_ne hle hc) y
+
+/-- **Errors.** The second half of phase one reports no "impossible" error. -/
+theorem phaseOneFinish_error (h : IsPhaseOneStart reserved cs start) {err : SolverError}
+    (hrun : phaseOneFinish fuel start = .error err) : err = .outOfFuel := by
+  cases he : start.artificialVars.isEmpty with
+  | true =>
+    unfold phaseOneFinish at hrun
+    simp only [he, ↓reduceIte] at hrun
+    cases hrun
+  | false =>
+    cases hsp : simplexPivot fuel start.objectiveVar (phase1System start) with
+    | error e =>
+      unfold phaseOneFinish at hrun
+      simp only [he, Bool.false_eq_true, ↓reduceIte] at hrun
+      rw [show start.dict.insert start.objectiveVar
+          (runPhaseOne.createArtificialObjectiveRow start.dict start.artificialVars)
+          = phase1System start from rfl, hsp] at hrun
+      cases hrun
+      exact simplexPivot_error h.feasible_phase1System TreeMap.mem_insert_self hsp
+    | ok m =>
+      cases m with
+      | none => exact (h.not_unbounded hsp).elim
+      | some d₂ =>
+        obtain ⟨rowz, hz, hsat₂, hle, hneg, hzero⟩ := h.verdict hsp
+        rw [phaseOneFinish_of_some he hsp hz] at hrun
+        by_cases hc : rowz.constant = 0
+        · rw [ite_eq_left hc, removeArtificialBasics_eq] at hrun
+          obtain ⟨d₃, hd₃, -, -⟩ := foldlM_removeBasic h.objective_not_artificial (hzero hc)
+          rw [hd₃, ok_bind, pure_eq, ok_bind] at hrun
+          cases hrun
+        · rw [ite_eq_right hc, ite_eq_left (Rat.lt_of_le_of_ne hle hc)] at hrun
+          cases hrun
+
+end Finish
+
+/-! ## The whole of phase one, given the first half
+
+`SimplifyFacts` is what `proof/simplify-system` proves (its plan, Revision 2). `StartFacts` is
+Part A of this plan, proved in the next part of the scratch. Both are hypotheses here, so that
+this file checks the route from them to the three main theorems. -/
+
+/-- The three statements of `proof/simplify-system` this branch uses. -/
+structure SimplifyFacts : Prop where
+  not_holds_of_contradictingConstantConstraints_ne_nil :
+    ∀ {constraints : List PolyConstraint}, contradictingConstantConstraints constraints ≠ [] →
+      ∀ x : Assignment, ¬ ∀ c ∈ constraints, c.Holds x
+  variableConstraints_holds_iff :
+    ∀ {constraints : List PolyConstraint}, contradictingConstantConstraints constraints = [] →
+      ∀ x : Assignment,
+        (∀ c ∈ (simplifySystem constraints).filter (fun c => !isConstantConstraint c), c.Holds x)
+          ↔ (∀ c ∈ constraints, c.Holds x)
+  mem_lhs_of_mem_variableConstraints :
+    ∀ {constraints : List PolyConstraint} {c : PolyConstraint} {v : Var},
+      c ∈ (simplifySystem constraints).filter (fun c => !isConstantConstraint c) → v ∈ c.lhs →
+      ∃ c' ∈ constraints, v ∈ c'.lhs
+
+/-- Part A: the first half of `runPhaseOne` answers, and its answer is a start state. -/
+structure StartFacts : Prop where
+  exists_ok : ∀ (reserved : TreeSet Var) (cs : List PolyConstraint),
+    ∃ start, phaseOneStart reserved cs = .ok start
+  spec : ∀ {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem},
+    contradictingConstantConstraints cs = [] → phaseOneStart reserved cs = .ok start →
+    IsPhaseOneStart reserved cs start
+
+section Whole
+
+variable {fuel : Nat} {reserved : TreeSet Var} {cs : List PolyConstraint}
+
+theorem runPhaseOne_some (A : StartFacts) (hcs : contradictingConstantConstraints cs = [])
+    {fs : FeasibleSystem} (h : runPhaseOne fuel reserved cs = .ok (some fs)) :
+    fs.Represents reserved cs := by
+  rw [runPhaseOne_eq] at h
+  obtain ⟨start, hstart, hfin⟩ := bind_eq_ok.mp h
+  exact phaseOneFinish_some (A.spec hcs hstart) hfin
+
+theorem runPhaseOne_none (A : StartFacts) (hcs : contradictingConstantConstraints cs = [])
+    (h : runPhaseOne fuel reserved cs = .ok none) (y : Assignment) : ¬ NonnegSolution cs y := by
+  rw [runPhaseOne_eq] at h
+  obtain ⟨start, hstart, hfin⟩ := bind_eq_ok.mp h
+  exact phaseOneFinish_none (A.spec hcs hstart) hfin y
+
+theorem runPhaseOne_error (A : StartFacts) (hcs : contradictingConstantConstraints cs = [])
+    {err : SolverError} (h : runPhaseOne fuel reserved cs = .error err) : err = .outOfFuel := by
+  rw [runPhaseOne_eq] at h
+  obtain ⟨start, hstart⟩ := A.exists_ok reserved cs
+  rw [hstart, ok_bind] at h
+  exact phaseOneFinish_error (A.spec hcs hstart) h
+
+/-- `findFeasibleSolutionReserving`, by cases on the constant contradictions. -/
+theorem findFeasibleSolutionReserving_eq_of_nil (hcs : contradictingConstantConstraints cs = []) :
+    findFeasibleSolutionReserving fuel reserved cs = runPhaseOne fuel reserved cs := by
+  unfold findFeasibleSolutionReserving
+  rw [hcs]
+
+theorem findFeasibleSolutionReserving_eq_of_ne_nil
+    (hcs : contradictingConstantConstraints cs ≠ []) :
+    findFeasibleSolutionReserving fuel reserved cs = .ok none := by
+  unfold findFeasibleSolutionReserving
+  split
+  · rfl
+  · rename_i h; exact absurd h hcs
+
+/-- **Main theorem 1: "infeasible" is true.** -/
+theorem findFeasibleSolutionReserving_none (S : SimplifyFacts) (A : StartFacts)
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok none) (y : Assignment) :
+    ¬ NonnegSolution cs y := by
+  by_cases hcs : contradictingConstantConstraints cs = []
+  · rw [findFeasibleSolutionReserving_eq_of_nil hcs] at h
+    exact runPhaseOne_none A hcs h y
+  · exact fun hy => S.not_holds_of_contradictingConstantConstraints_ne_nil hcs y hy.2
+
+/-- **Main theorem 2: "feasible" comes with a represented system.** -/
+theorem findFeasibleSolutionReserving_some (A : StartFacts) {fs : FeasibleSystem}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) :
+    fs.Represents reserved cs := by
+  by_cases hcs : contradictingConstantConstraints cs = []
+  · rw [findFeasibleSolutionReserving_eq_of_nil hcs] at h
+    exact runPhaseOne_some A hcs h
+  · rw [findFeasibleSolutionReserving_eq_of_ne_nil hcs] at h
+    cases h
+
+/-- The row of the objective variable in the returned dictionary. -/
+theorem findFeasibleSolutionReserving_objective_mem_iff (A : StartFacts) {fs : FeasibleSystem}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) :
+    fs.objectiveVar ∈ fs.dict ↔ fs.artificialVars ≠ [] := by
+  by_cases hcs : contradictingConstantConstraints cs = []
+  · rw [findFeasibleSolutionReserving_eq_of_nil hcs, runPhaseOne_eq] at h
+    obtain ⟨start, hstart, hfin⟩ := bind_eq_ok.mp h
+    exact phaseOneFinish_objective_mem_iff (A.spec hcs hstart) hfin
+  · rw [findFeasibleSolutionReserving_eq_of_ne_nil hcs] at h
+    cases h
+
+/-- **Main theorem 3: the only error of phase one is running out of fuel.** -/
+theorem findFeasibleSolutionReserving_error (A : StartFacts) {err : SolverError}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .error err) : err = .outOfFuel := by
+  by_cases hcs : contradictingConstantConstraints cs = []
+  · rw [findFeasibleSolutionReserving_eq_of_nil hcs] at h
+    exact runPhaseOne_error A hcs h
+  · rw [findFeasibleSolutionReserving_eq_of_ne_nil hcs] at h
+    cases h
+
+end Whole
+
+end Linear.Simplex

@@ -1,0 +1,31 @@
+ok        control (no mutant): 0 guard(s) fail: 
+ok        control (unchanged copy of the simplifySystem chain): 0 guard(s) fail: 
+killed    insertWith: f old new: 3 guard(s) fail: util-insertWith-1, util-insertWith-3, util-insertWith-4
+killed    insertWith: absent key not inserted: 2 guard(s) fail: util-insertWith-2, util-insertWith-3
+killed    withoutKeys and restrictKeys exchanged: 5 guard(s) fail: util-withoutKeys-1, util-withoutKeys-2, util-withoutKeys-3, util-restrictKeys-1, util-restrictKeys-2
+killed    keysSet: drops the smallest key: 2 guard(s) fail: util-keysSet-1, util-keysSet-3
+killed    unions: last set only: 1 guard(s) fail: util-unions-1
+killed    signum: no zero case: 1 guard(s) fail: util-signum-2
+killed    minimumBy: last minimum wins: 1 guard(s) fail: util-minimumBy-2
+killed    mapAccumL: right to left: 2 guard(s) fail: util-mapAccumL-1, util-mapAccumL-3
+killed    mapAccumLM: right to left: 2 guard(s) fail: util-mapAccumLM-1, util-mapAccumLM-2
+killed    mergeRelationSummary: keeps the newer kind: 3 guard(s) fail: util-summary-4, util-summary-5, util-summary-8
+killed    mergeRelationSummary: count not capped: 1 guard(s) fail: util-summary-7
+killed    tableauInDictionaryForm: no negation: 3 guard(s) fail: step0-2, util-tableau-1, util-tableau-3
+killed    tableauInDictionaryForm: missing coefficient read as 2: 1 guard(s) fail: step0-2
+killed    tableauInDictionaryForm: basic variable not erased: 3 guard(s) fail: step0-2, util-tableau-1, util-tableau-3
+killed    tableauInDictionaryForm: constant not divided: 2 guard(s) fail: step0-2, util-tableau-3
+killed    combineVarLitMapSums: old - v: 2 guard(s) fail: util-combine-2, util-combine-6
+killed    combineVarLitMapSums: zero sums dropped: 1 guard(s) fail: util-combine-6
+killed    foldVarLitMap: first map only: 3 guard(s) fail: util-fold-2, util-fold-3, util-fold-5
+killed    simplifySystem: key ignores rhs: 5 guard(s) fail: util-simplify-07, util-simplify-16, util-simplify-19, util-simplify-20, util-summary-1
+killed    simplifySystem: key drops zero coefficients: 2 guard(s) fail: util-simplify-18, util-summary-1
+killed    simplifySystem: summaries folded right to left: 1 guard(s) fail: util-simplify-20
+killed    simplifySystem: every repeat of the first kind survives: 2 guard(s) fail: util-simplify-14, util-simplify-16
+killed    simplifySystem: repeatsFirstKind allows an eq first kind: 2 guard(s) fail: util-simplify-15, util-simplify-16
+killed    simplifySystem: repeatsFirstKind ignores otherKindPresent: 3 guard(s) fail: util-simplify-08, util-simplify-16, util-simplify-19
+SURVIVED  simplifySystem: repeatsFirstKind ignores firstKindCount: 0 guard(s) fail: 
+killed    simplifySystem: seen never updated: 8 guard(s) fail: step0-1, util-simplify-08, util-simplify-13, util-simplify-14, util-simplify-15, util-simplify-16, util-simplify-19, util-simplify-20
+killed    simplifySystem: firstOccurrence never turns into eq: 12 guard(s) fail: step0-1, util-simplify-05, util-simplify-06, util-simplify-09, util-simplify-10, util-simplify-12, util-simplify-13, util-simplify-14, util-simplify-16, util-simplify-17, util-simplify-19, util-simplify-20
+killed    simplifySystem: other kinds are emitted too: 5 guard(s) fail: step0-1, util-simplify-13, util-simplify-14, util-simplify-16, util-simplify-20
+killed    simplifySystem: default summary used for every key: 12 guard(s) fail: step0-1, util-simplify-05, util-simplify-06, util-simplify-09, util-simplify-10, util-simplify-12, util-simplify-13, util-simplify-14, util-simplify-16, util-simplify-17, util-simplify-19, util-simplify-20

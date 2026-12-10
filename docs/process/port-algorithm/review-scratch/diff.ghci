@@ -1,0 +1,133 @@
+:set -XOverloadedRecordDot
+:set -Wno-type-defaults
+import qualified Data.Map as M
+import qualified Data.Set as Set
+import Data.List (mapAccumL, intercalate)
+import Data.Ratio (numerator, denominator)
+import Linear.Simplex.Types hiding (EQ)
+import qualified Linear.Simplex.Types as T
+import Linear.Simplex.Util
+:{
+showQ :: Rational -> String
+showQ q = show (numerator q) ++ "/" ++ show (denominator q)
+
+showM :: M.Map Int Rational -> String
+showM m = "[" ++ intercalate "," [show k ++ ":" ++ showQ v | (k, v) <- M.toList m] ++ "]"
+
+showS :: Set.Set Int -> String
+showS s = "{" ++ intercalate "," (map show (Set.toList s)) ++ "}"
+
+showC :: PolyConstraint -> String
+showC (LEQ l r) = "L" ++ showM l ++ "=" ++ showQ r
+showC (GEQ l r) = "G" ++ showM l ++ "=" ++ showQ r
+showC (T.EQ l r) = "E" ++ showM l ++ "=" ++ showQ r
+
+showCs :: [PolyConstraint] -> String
+showCs cs = intercalate " " (map showC cs)
+
+showD :: Dict -> String
+showD d = "{" ++ intercalate ";" [show k ++ "=>" ++ showM vm ++ "|" ++ showQ c | (k, DictValue vm c) <- M.toList d] ++ "}"
+
+mkC :: Integer -> VarLitMapSum -> Rational -> PolyConstraint
+mkC 0 l r = LEQ l r
+mkC 1 l r = GEQ l r
+mkC _ l r = T.EQ l r
+
+listsOf :: [a] -> Int -> [[a]]
+listsOf _ 0 = [[]]
+listsOf pool n = [x : xs | x <- pool, xs <- listsOf pool (n - 1)]
+
+runCase :: [PolyConstraint] -> String
+runCase cs = showCs cs ++ " -> " ++ showCs (simplifySystem cs)
+
+lcg :: Integer -> Integer
+lcg s = (s * 1103515245 + 12345) `mod` 2147483648
+
+raws :: Int -> Integer -> [Integer]
+raws n seed = map (`div` 65536) (take n (tail (iterate lcg seed)))
+
+at :: [a] -> Integer -> a
+at xs i = xs !! fromIntegral i
+
+lhsU :: [VarLitMapSum]
+lhsU = [M.empty, M.fromList [(1, 1)], M.fromList [(1, 1), (2, 0)], M.fromList [(2, 1)], M.fromList [(1, -1 / 2), (3, 2)]]
+
+rhsU :: [Rational]
+rhsU = [0, 5, -3 / 4]
+
+coeffU :: [Rational]
+coeffU = [-2, -1 / 3, 0, 1 / 2, 1, 3]
+
+randomSystem :: Integer -> [PolyConstraint]
+randomSystem i =
+  let rs = raws 36 (i * 7919 + 1)
+      p = (rs `at` 0) `mod` 5 + 1
+      keys = [(lhsU `at` ((rs `at` (1 + 2 * j)) `mod` 5), rhsU `at` ((rs `at` (2 + 2 * j)) `mod` 3)) | j <- [0 .. 4]]
+      n = (rs `at` 11) `mod` 13
+  in  [let (l, r) = keys `at` ((rs `at` (12 + 2 * t)) `mod` p) in mkC ((rs `at` (13 + 2 * t)) `mod` 3) l r | t <- [0 .. n - 1]]
+
+randMap :: [Integer] -> Integer -> VarLitMap
+randMap rs off = M.fromList [(fromIntegral k, coeffU `at` ((r `div` 3) `mod` 6)) | k <- [0 .. 4], let r = rs `at` (off + k), r `mod` 3 /= 0]
+
+randSet :: [Integer] -> Integer -> Set.Set Int
+randSet rs off = Set.fromList [fromIntegral k | k <- [0 .. 4], (rs `at` (off + k)) `mod` 2 == 0]
+
+fixBasic :: Int -> VarLitMap -> VarLitMap
+fixBasic bv m = if M.lookup bv m == Just 0 then M.insert bv 5 m else m
+
+otherCase :: Integer -> String
+otherCase i =
+  let rs = raws 80 (i * 104729 + 7)
+      mA = randMap rs 0
+      mB = randMap rs 5
+      mC = randMap rs 10
+      s1 = randSet rs 17
+      s2 = randSet rs 22
+      t = M.fromList [(fromIntegral bv, TableauRow (fixBasic (fromIntegral bv) (randMap rs (32 + 5 * bv))) (coeffU `at` ((rs `at` (57 + bv)) `mod` 6))) | bv <- [0 .. 4], (rs `at` (27 + bv)) `mod` 2 == 0] :: Tableau
+      len = (rs `at` 62) `mod` 7
+      pairs = [(coeffU `at` ((rs `at` (63 + 2 * j)) `mod` 6), fromIntegral ((rs `at` (64 + 2 * j)) `mod` 3)) | j <- [0 .. len - 1]] :: [(Rational, Int)]
+      ints = [fromIntegral ((rs `at` (63 + j)) `mod` 11) - 5 | j <- [0 .. len - 1]] :: [Int]
+      (acc, outs) = mapAccumL (\s x -> (s * 2 + x, s - x)) 1 ints
+  in  intercalate " ; "
+        [ showM mA
+        , showM mB
+        , showM mC
+        , showS s1
+        , showS s2
+        , showM (combineVarLitMapSums mA mB)
+        , showM (foldVarLitMap [mA, mB, mC])
+        , showM (foldVarLitMap [mC, mA])
+        , showM (M.insertWith (-) (fromIntegral ((rs `at` 15) `mod` 5)) (coeffU `at` ((rs `at` 16) `mod` 6)) mA)
+        , showM (M.withoutKeys mA s1)
+        , showM (M.restrictKeys mA s1)
+        , showS (M.keysSet mB)
+        , showS (Set.unions [s1, s2, M.keysSet mC])
+        , showD (tableauInDictionaryForm t)
+        , case pairs of { [] -> "N"; _ -> let (q, v) = minimum pairs in showQ q ++ "," ++ show v }
+        , show acc ++ "|" ++ intercalate "," (map show outs)
+        ]
+
+a :: VarLitMapSum
+a = M.fromList [(1, 1)]
+
+pool1 :: [PolyConstraint]
+pool1 = [mkC k a 5 | k <- [0, 1, 2]]
+
+pool2 :: [PolyConstraint]
+pool2 = [mkC k l r | (l, r) <- [(a, 5), (M.fromList [(1, 1), (2, 0)], 5)], k <- [0, 1, 2]]
+
+pool3 :: [PolyConstraint]
+pool3 = [mkC k l r | l <- take 4 lhsU, r <- take 2 rhsU, k <- [0, 1, 2]]
+:}
+putStrLn "# E1"
+mapM_ (\n -> mapM_ (putStrLn . runCase) (listsOf pool1 n)) [0 .. 8]
+putStrLn "# E2"
+mapM_ (\n -> mapM_ (putStrLn . runCase) (listsOf pool2 n)) [0 .. 6]
+putStrLn "# E3"
+mapM_ (\n -> mapM_ (putStrLn . runCase) (listsOf pool3 n)) [0 .. 3]
+putStrLn "# R"
+mapM_ (putStrLn . runCase . randomSystem) [0 .. 19999]
+putStrLn "# O"
+mapM_ (putStrLn . otherCase) [0 .. 4999]
+putStrLn "# S"
+putStrLn (intercalate "," (map (showQ . signum) coeffU))

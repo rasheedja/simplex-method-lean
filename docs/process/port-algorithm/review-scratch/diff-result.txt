@@ -1,0 +1,26 @@
+Differential comparison, reviewer round 1 (Lean at afd5430, Haskell at 4acd749)
+
+Haskell: cd hs-fix && nix develop -c cabal repl -v0 lib:simplex-method < review-scratch/diff.ghci > hs.out
+Lean:    nix develop -c lake env lean --run docs/process/port-algorithm/review-scratch/Diff.lean > lean.out
+
+lines:  hs.out 105260  lean.out 105260
+sha256: hs.out   f2dba5a706f02b4bb075c7eab57fd05f98b13518346c642e492a7ad141c46bb0
+sha256: lean.out f2dba5a706f02b4bb075c7eab57fd05f98b13518346c642e492a7ad141c46bb0
+cmp: identical
+
+cases per section (each line is one case, input and output printed):
+  E1 9841
+  E2 55987
+  E3 14425
+  O 5000
+  R 20000
+  S 1
+
+E1: every list of length 0..8 over {LEQ,GEQ,EQ} at one key
+E2: every list of length 0..6 over 3 relations x 2 keys ({1:1},5) and ({1:1,2:0},5)
+E3: every list of length 0..3 over 3 relations x 8 keys (4 lhs x 2 rhs)
+R:  20000 pseudo-random systems, length 0..12, 1..5 keys drawn from 5 lhs x 3 rhs
+O:  5000 pseudo-random cases of combineVarLitMapSums, foldVarLitMap, insertWith (-),
+    withoutKeys, restrictKeys, keysSet, unions, tableauInDictionaryForm (basic
+    coefficient never zero), minimumBy with the ratioTest order, mapAccumL
+S:  signum on -2, -1/3, 0, 1/2, 1, 3

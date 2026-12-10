@@ -1,0 +1,4 @@
+import qualified Data.Map as M
+import Linear.Simplex.Types hiding (EQ)
+import Linear.Simplex.Util
+print (tableauInDictionaryForm (M.fromList [(1, TableauRow (M.fromList [(1, 0), (2, 1)]) 3)]))

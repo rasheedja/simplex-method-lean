@@ -1,0 +1,25 @@
+Linear.Simplex.phaseOneStart_ok : ∀ (reserved : Std.TreeSet Linear.Simplex.Var compare)
+  (cs : List Linear.Simplex.PolyConstraint), ∃ start, Linear.Simplex.phaseOneStart reserved cs = Except.ok start
+@Linear.Simplex.phaseOneStart_spec : ∀ {reserved : Std.TreeSet Linear.Simplex.Var compare}
+  {cs : List Linear.Simplex.PolyConstraint} {start : Linear.Simplex.FeasibleSystem},
+  Linear.Simplex.contradictingConstantConstraints cs = [] →
+    Linear.Simplex.phaseOneStart reserved cs = Except.ok start → Linear.Simplex.IsPhaseOneStart reserved cs start
+'Linear.Simplex.stdForm_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.stdForm_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.RowCompat.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.tableauRows_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.tableauRows_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.tableauRows_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.pairwise_forall_mem' depends on axioms: [propext]
+'Linear.Simplex.getElem?_tableauOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.getElem?_tableauInDictionaryForm_tableauOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_of_mem_tableauInDictionaryForm_tableauOf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.le_maxVar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.max?_getD_bounds' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.systemInStandardForm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.systemWithArtificialVars_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseOneStart_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseOneStart_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseOneStart_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

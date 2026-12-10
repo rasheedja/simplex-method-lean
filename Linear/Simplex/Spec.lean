@@ -5,7 +5,9 @@ import Linear.Simplex.Types
 
 What it means for a solver to be *sound*. This file contains no algorithm and
 no proofs: it is the part of the development a human has to read and agree
-with. Everything else is checked by Lean against it.
+with. Everything else is checked by Lean against it. The machine-checked facts
+about these definitions (what each one means, what `Sound` implies and which
+wrong solvers it rejects) are in `SpecSanity.lean`.
 -/
 
 namespace Linear.Simplex
@@ -42,8 +44,15 @@ def Mentions (objs : List ObjectiveFunction) (constraints : List PolyConstraint)
   (∃ obj ∈ objs, var ∈ obj.objective) ∨ (∃ c ∈ constraints, var ∈ c.lhs)
 
 /-- `x` is a feasible point of the problem: every constraint holds and every
-mentioned variable is within its domain. The domain of a variable that the
-problem never mentions is ignored. -/
+mentioned variable is within its domain.
+
+"Mentioned" means a key of some constraint or of any objective passed in the
+same call (see `Mentions`). So all objectives of a call share one feasible set,
+and a bound on a variable that only an objective mentions is enforced.
+
+The domain of a variable that the problem never mentions is ignored, even an
+empty one (lower bound above upper bound). That case aside, this is textbook
+feasibility: `feasiblePlain_of_feasible` in `SpecSanity.lean`. -/
 def Feasible (domainMap : VarDomainMap) (objs : List ObjectiveFunction)
     (constraints : List PolyConstraint) (x : Assignment) : Prop :=
   (∀ c ∈ constraints, c.Holds x) ∧
@@ -76,12 +85,18 @@ def IsUnbounded (domainMap : VarDomainMap) (objs : List ObjectiveFunction)
     (constraints : List PolyConstraint) (obj : ObjectiveFunction) : Prop :=
   ∀ bound, ∃ y, Feasible domainMap objs constraints y ∧ obj.Beats y bound
 
-/-- The shape of `twoPhaseSimplex`, without logging. `none` means the solver
-gave up (ran out of fuel); a solver proved terminating never returns it. -/
+/-- The shape of `twoPhaseSimplex`, without logging. `none` means no answer: the
+solver ran out of fuel, or reached a state the Haskell treats as impossible (an
+`error` call). A solver proved terminating never returns it. -/
 abbrev Solver :=
   VarDomainMap → List ObjectiveFunction → List PolyConstraint → Option SimplexResult
 
-/-- Every answer the solver gives is true. -/
+/-- Every answer the solver gives is true.
+
+Not claimed: that the solver answers at all (`none` is always allowed); which
+optimal point is reported when several exist; anything about the contents of
+`feasibleSystem` beyond `none`/`some` (it describes the solver's internal,
+transformed problem, not the caller's). -/
 structure Sound (solve : Solver) : Prop where
   /-- "Infeasible" means there is no feasible point. -/
   infeasible : ∀ domainMap objs constraints result,
@@ -103,6 +118,11 @@ structure Sound (solve : Solver) : Prop where
     solve domainMap objs constraints = some result →
     ∀ r ∈ result.objectiveResults, ∀ varValMap, r.outcome = .optimal varValMap →
     IsOptimal domainMap objs constraints r.objectiveFunction (assignmentOf varValMap)
+  /-- An optimal answer assigns values only to variables the problem mentions. -/
+  keys : ∀ domainMap objs constraints result,
+    solve domainMap objs constraints = some result →
+    ∀ r ∈ result.objectiveResults, ∀ varValMap, r.outcome = .optimal varValMap →
+    ∀ var ∈ varValMap, Mentions objs constraints var
   /-- "Unbounded" means feasible points reach arbitrarily good objective values. -/
   unbounded : ∀ domainMap objs constraints result,
     solve domainMap objs constraints = some result →

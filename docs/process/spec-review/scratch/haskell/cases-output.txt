@@ -1,0 +1,60 @@
+A1. empty domain on a variable nobody mentions is ignored
+    domains:     [(7,Bounded {lowerBound = Just (1 % 1), upperBound = Just (0 % 1)})]
+    objectives:  []
+    constraints: []
+    answer:      feasible; []
+A2. the same domain map, but an objective now mentions variable 7 (coefficient 0)
+    domains:     [(7,Bounded {lowerBound = Just (1 % 1), upperBound = Just (0 % 1)})]
+    objectives:  [Max {objective = fromList [(7,0 % 1)]}]
+    constraints: []
+    answer:      infeasible, 0 objective results
+A3. two objectives; the second one alone brings in variable 7 and its empty domain
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (5 % 1)}),(7,Bounded {lowerBound = Just (1 % 1), upperBound = Just (0 % 1)})]
+    objectives:  [Max {objective = fromList [(1,1 % 1)]},Max {objective = fromList [(7,1 % 1)]}]
+    constraints: []
+    answer:      infeasible, 0 objective results
+A4. variable 9 is never mentioned, so it gets no value, although its domain excludes 0
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(9,Bounded {lowerBound = Just (3 % 1), upperBound = Nothing})]
+    objectives:  [Max {objective = fromList [(1,1 % 1)]}]
+    constraints: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1}]
+    answer:      feasible; ["optimal at [(1,3 % 1)]"]
+B1. a non-basic variable is absent from the result map (x2 = 0)
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]
+    objectives:  [Max {objective = fromList [(1,1 % 1),(2,(-1) % 1)]}]
+    constraints: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1}]
+    answer:      feasible; ["optimal at [(1,3 % 1)]"]
+B2. a variable mentioned only with coefficient 0 still gets a value inside its domain
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (4 % 1), upperBound = Nothing})]
+    objectives:  [Max {objective = fromList [(1,1 % 1)]}]
+    constraints: [LEQ {lhs = fromList [(1,1 % 1),(2,0 % 1)], rhs = 3 % 1}]
+    answer:      feasible; ["optimal at [(1,3 % 1),(2,4 % 1)]"]
+B3. a variable missing from the domain map is unbounded
+    domains:     []
+    objectives:  [Min {objective = fromList [(1,1 % 1)]}]
+    constraints: []
+    answer:      feasible; ["unbounded"]
+B4. a domain bound on a variable that only an objective mentions is enforced
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (5 % 1)})]
+    objectives:  [Max {objective = fromList [(1,1 % 1)]}]
+    constraints: []
+    answer:      feasible; ["optimal at [(1,5 % 1)]"]
+C1. constant contradiction: 0 <= -1
+    domains:     []
+    objectives:  [Max {objective = fromList []}]
+    constraints: [LEQ {lhs = fromList [], rhs = (-1) % 1}]
+    answer:      infeasible, 0 objective results
+C2. constant tautology with a key: 0 * x1 <= 1
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]
+    objectives:  [Max {objective = fromList []}]
+    constraints: [LEQ {lhs = fromList [(1,0 % 1)], rhs = 1 % 1}]
+    answer:      feasible; ["optimal at []"]
+D1. the fixed id collision: variable 4 only occurs in a dropped constant constraint
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]
+    objectives:  [Max {objective = fromList [(1,(-1) % 1)]}]
+    constraints: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1},LEQ {lhs = fromList [(4,0 % 1)], rhs = 1 % 1}]
+    answer:      feasible; ["optimal at [(1,2 % 1)]"]
+E1. no objectives: phase one only
+    domains:     [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]
+    objectives:  []
+    constraints: [EQ {lhs = fromList [(1,2 % 1)], rhs = 3 % 1}]
+    answer:      feasible; []

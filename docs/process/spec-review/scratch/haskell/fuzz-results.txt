@@ -1,0 +1,102 @@
+# Fuzz.hs results (review round 1)
+
+## fixed solver (src of fix/objective-var-id-collision, 7e29aee; unchanged in 4acd749)
+
+### final-fix-1
+cases: 1000000, seed: 1, profile: default
+  answer:feasible: 696300
+  answer:infeasible: 303700
+  answer:optimal: 696002
+  answer:unbounded: 345541
+
+### hsbuild-run-2
+cases: 1000000, seed: 2
+  answer:feasible: 696998
+  answer:infeasible: 303002
+  answer:optimal: 697119
+  answer:unbounded: 346795
+
+### hsbuild-run-3
+cases: 1000000, seed: 3
+  answer:feasible: 695921
+  answer:infeasible: 304079
+  answer:optimal: 697155
+  answer:unbounded: 345320
+
+### hsbuild-run-4
+cases: 1000000, seed: 4
+  answer:feasible: 696519
+  answer:infeasible: 303481
+  answer:optimal: 695640
+  answer:unbounded: 346557
+
+### hsbuild-run-5
+cases: 1000000, seed: 5
+  answer:feasible: 695780
+  answer:infeasible: 304220
+  answer:optimal: 696240
+  answer:unbounded: 345355
+
+### hsbuild-run-6
+cases: 1000000, seed: 6
+  answer:feasible: 695486
+  answer:infeasible: 304514
+  answer:optimal: 695094
+  answer:unbounded: 344363
+
+### final-fix-7
+cases: 2000000, seed: 7, profile: default
+  answer:feasible: 1391105
+  answer:infeasible: 608895
+  answer:optimal: 1390810
+  answer:unbounded: 691385
+
+### negative ids (profile: negative)
+cases: 500000, seed: 1, profile: negative
+  answer:feasible: 348640
+  answer:infeasible: 151360
+  answer:optimal: 347584
+  answer:unbounded: 174504
+
+### larger systems (profile: large); oracle-timeout = the oracle gave up, not a solver failure
+cases: 4000, seed: 1, profile: large
+  FAIL:oracle-timeout: 3
+  answer:feasible: 2492
+  answer:infeasible: 1508
+  answer:optimal: 2182
+  answer:unbounded: 1577
+
+## unfixed solver (master, 03b1e35)
+
+cases: 1000000, seed: 1, profile: default
+  FAIL:optimal-point-infeasible: 26
+  answer:feasible: 696300
+  answer:infeasible: 303700
+  answer:optimal: 696002
+  answer:unbounded: 345541
+
+first failures reported on master:
+[optimal-point-infeasible] case 26437
+    domains: fromList [(0,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (1 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Nothing, upperBound = Just ((-5) % 2)}),(8,Bounded {lowerBound = Nothing, upperBound = Just (0 % 1)})]
+    objectives: [Max {objective = fromList [(0,(-2) % 1)]},Max {objective = fromList [(0,0 % 1)]},Max {objective = fromList []}]
+    constraints: [LEQ {lhs = fromList [], rhs = 0 % 1},LEQ {lhs = fromList [(0,2 % 1)], rhs = 4 % 1},EQ {lhs = fromList [], rhs = 0 % 1},EQ {lhs = fromList [(0,(-1) % 2)], rhs = (-1) % 2},GEQ {lhs = fromList [(0,(-1) % 1)], rhs = (-3) % 1},GEQ {lhs = fromList [(0,0 % 1),(3,0 % 1)], rhs = (-1) % 1}]
+    Max {objective = fromList [(0,(-2) % 1)]}: reported point fromList [(0,1 % 1),(3,(-1) % 1)]
+[optimal-point-infeasible] case 117806
+    domains: fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (4 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]
+    objectives: [Min {objective = fromList [(1,(-2) % 1)]},Min {objective = fromList [(1,3 % 1)]},Min {objective = fromList [(1,5 % 2)]}]
+    constraints: [EQ {lhs = fromList [(3,0 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(3,0 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,0 % 1)], rhs = 5 % 2},LEQ {lhs = fromList [(1,0 % 1)], rhs = 0 % 1},GEQ {lhs = fromList [(1,(-2) % 1)], rhs = (-8) % 1},EQ {lhs = fromList [(1,0 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,0 % 1)], rhs = 0 % 1}]
+    Min {objective = fromList [(1,(-2) % 1)]}: reported point fromList [(1,4 % 1),(3,(-8) % 1)]
+[optimal-point-infeasible] case 138939
+    domains: fromList [(0,Bounded {lowerBound = Nothing, upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (3 % 1), upperBound = Nothing})]
+    objectives: [Min {objective = fromList [(3,0 % 1)]},Min {objective = fromList [(3,(-3) % 1)]},Max {objective = fromList [(3,0 % 1)]}]
+    constraints: [LEQ {lhs = fromList [(4,0 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(4,0 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(3,0 % 1)], rhs = 3 % 1},LEQ {lhs = fromList [(3,2 % 1)], rhs = 6 % 1},GEQ {lhs = fromList [(3,0 % 1)], rhs = (-1) % 1},GEQ {lhs = fromList [(3,0 % 1)], rhs = (-3) % 1}]
+    Min {objective = fromList [(3,(-3) % 1)]}: reported point fromList [(3,3 % 1),(4,(-6) % 1)]
+
+## experiment: fixed solver with the key filter of postprocess removed
+
+cases: 200000, seed: 1, profile: default
+  FAIL:keys-not-mentioned: 139481
+  answer:feasible: 139403
+  answer:infeasible: 60597
+  answer:optimal: 139481
+  answer:unbounded: 69171

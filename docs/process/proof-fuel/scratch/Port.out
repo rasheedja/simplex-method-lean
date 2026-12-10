@@ -1,0 +1,9 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-fuel'
+[some 1, some 2, some 3, some 4, some 5, some 6, some 7, some 8, some 9]
+true
+some 8
+some [[(1, 1), (3, 1)]]
+'TerminationReview.twoPhaseSimplex_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TerminationReview.solve_fuelMonotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TerminationReview.only_error_is_outOfFuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+nix develop -c lake env lean docs/process/termination-spec/scratch/Port.lean  0.64s user 0.29s system 78% cpu 1.188 total

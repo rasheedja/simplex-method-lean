@@ -18,7 +18,8 @@ Contents, one section per stand-in:
   `unions (l.map f)` that `collectAllVars` needs.
 * `combineVarLitMapSums`, `foldVarLitMap`: lookup and membership.
 * `mapAccumL`, `mapAccumLM`: the defining equations, the length of the output,
-  and for `mapAccumLM` in `Except` the inversion form a proof by induction uses.
+  and for `mapAccumLM` in `Except` the inversion form a proof by induction uses
+  and the introduction form that shows a run answers.
 * `minimumBy`: when it is `none`, that its result is a member, and that nothing
   is below its result.
 * `signum`: the three values, and what equal signs say about a quotient.
@@ -419,6 +420,24 @@ theorem length_of_mapAccumLM_eq_ok (f : σ → α → Except ε (σ × β)) (s s
   | cons x xs ih =>
     obtain ⟨t, y, ys', _, hrest, rfl⟩ := (mapAccumLM_cons_eq_ok f s s' x xs ys).mp h
     rw [List.length_cons, List.length_cons, ih t ys' hrest]
+
+/-- Introduction: if from every state that satisfies `P` the step answers on
+every input and keeps `P`, then `mapAccumLM` answers, and its final state
+satisfies `P`. This is how a proof shows that `systemWithArtificialVars` does
+not throw. When the step answers or not according to the input alone, as
+`toTableauRow` does, take `P` to be `fun _ => True` and use `x ∈ xs`. -/
+theorem mapAccumLM_eq_ok_of_forall {f : σ → α → Except ε (σ × β)} (P : σ → Prop)
+    {xs : List α} {s : σ} (h0 : P s)
+    (hstep : ∀ s x, x ∈ xs → P s → ∃ s' y, f s x = .ok (s', y) ∧ P s') :
+    ∃ s' ys, mapAccumLM f s xs = .ok (s', ys) ∧ P s' := by
+  induction xs generalizing s with
+  | nil => exact ⟨s, [], mapAccumLM_nil f s, h0⟩
+  | cons x xs ih =>
+    obtain ⟨s', y, hy, hP⟩ := hstep s x List.mem_cons_self h0
+    obtain ⟨s'', ys, hys, hP'⟩ :=
+      ih hP (fun s x' hx' => hstep s x' (List.mem_cons_of_mem _ hx'))
+    exact ⟨s'', y :: ys,
+      (mapAccumLM_cons_eq_ok f s s'' x xs (y :: ys)).mpr ⟨s', y, ys, hy, hys, rfl⟩, hP'⟩
 
 end MapAccumLM
 

@@ -1,0 +1,63 @@
+'Linear.Simplex.pure_eq' does not depend on any axioms
+'Linear.Simplex.throw_eq' does not depend on any axioms
+'Linear.Simplex.ok_bind' does not depend on any axioms
+'Linear.Simplex.error_bind' does not depend on any axioms
+'Linear.Simplex.bind_eq_ok' does not depend on any axioms
+'Linear.Simplex.bind_eq_error' does not depend on any axioms
+'Linear.Simplex.pure_eq_ok' depends on axioms: [propext]
+'Linear.Simplex.throw_ne_ok' does not depend on any axioms
+'Linear.Simplex.pure_ne_error' does not depend on any axioms
+'Linear.Simplex.throw_eq_error' depends on axioms: [propext]
+'Linear.Simplex.eq_ok_or_eq_error' does not depend on any axioms
+'Linear.Simplex.toOption_eq_some' does not depend on any axioms
+'Linear.Simplex.toOption_eq_none' does not depend on any axioms
+'Linear.Simplex.mapM_nil_eq_ok' depends on axioms: [propext]
+'Linear.Simplex.mapM_cons_eq_ok' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.length_of_mapM_eq_ok' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.getElem_of_mapM_eq_ok' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.exists_of_mem_of_mapM_eq_ok' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.map_of_mapM_eq_ok' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.mapM_eq_ok_of_forall' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.exists_of_mapM_eq_error' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.foldlM_nil_eq_ok' depends on axioms: [propext]
+'Linear.Simplex.foldlM_cons_eq_ok' depends on axioms: [propext]
+'Linear.Simplex.foldlM_eq_ok_induction' depends on axioms: [propext]
+'Linear.Simplex.foldlM_eq_ok_of_forall' depends on axioms: [propext]
+'Linear.Simplex.Refines' does not depend on any axioms
+'Linear.Simplex.Refines.refl' does not depend on any axioms
+'Linear.Simplex.Refines.bind' does not depend on any axioms
+'Linear.Simplex.mapM_refines' depends on axioms: [propext, Quot.sound]
+'Linear.Simplex.Refines.eq_ok' does not depend on any axioms
+'Linear.Simplex.Refines.eq_impossible' does not depend on any axioms
+'Linear.Simplex.Refines.eq_outOfFuel' does not depend on any axioms
+'Linear.Simplex.Refines.trans' does not depend on any axioms
+'Linear.Simplex.simplexPivot_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_succ_of_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_succ_of_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_succ_of_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_succ_of_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.runPhaseOne_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolutionReserving_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolution_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeOne_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeAllObjectives_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.runPhaseOne_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolutionReserving_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolution_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeOne_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeAllObjectives_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_eq_ok_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.impossible_persists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_eq_some_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_fuelMonotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_ok_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.only_error_is_outOfFuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.mapAccumLM_eq_ok_of_forall' does not depend on any axioms
+checked 181 theorems and 19 other declarations of the three modules
+all depend on at most propext, Classical.choice, Quot.sound

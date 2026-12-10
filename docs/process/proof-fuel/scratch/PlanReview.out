@@ -1,0 +1,6 @@
+'Linear.Simplex.solve_fuelMonotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.only_error_is_outOfFuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeAllObjectives_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_succ_of_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.mapAccumLM_eq_ok_of_forall' does not depend on any axioms
+'Linear.Simplex.foldlM_eq_ok_of_forall' depends on axioms: [propext, Quot.sound]

@@ -621,3 +621,185 @@ all depend on at most propext, Classical.choice, Quot.sound
 ```
 
 Nothing is staged or committed.
+
+---
+
+# Fix round 1
+
+Carries out `fix-brief-round1.md`: all six findings of `review-round1.md`
+(reviewed commit a7cfde0) are applied as the review proposes. 13 lemmas are
+added, 5 of them `@[simp]`; both files set `autoImplicit false`; no existing
+statement changed. Everything above this line describes the library as it was
+at a7cfde0; the counts are now:
+
+| File | Theorems | `@[simp]` |
+|---|---|---|
+| `MapLemmas.lean` | 42 (was 39) | 24 (was 21) |
+| `LinearExpr.lean` | 83 (was 73), and the 2 definitions | 29 (was 27) |
+
+No git writes were made.
+
+## Added lemmas
+
+Statements are copied from the source and are the review's, word for word.
+Each has a doc comment in the style of its section.
+
+### Finding 1: the `m[k]` companions (`MapLemmas.lean`)
+
+In the sections `insertWith` and `withoutKeys` and `restrictKeys`, each after
+the lookup lemma it accompanies. All three are `@[simp]`.
+
+```lean
+@[simp] theorem getElem_insertWith_self (f : β → β → β) (k : α) (new : β) (m : TreeMap α β cmp)
+    (h : k ∈ insertWith f k new m) : (insertWith f k new m)[k] = m[k]?.elim new (f new)
+@[simp] theorem getElem_withoutKeys (m : TreeMap α β cmp) (ks : TreeSet α cmp) (k : α)
+    (h : k ∈ withoutKeys m ks) :
+    (withoutKeys m ks)[k] = m[k]'((mem_withoutKeys m ks k).mp h).1
+@[simp] theorem getElem_restrictKeys (m : TreeMap α β cmp) (ks : TreeSet α cmp) (k : α)
+    (h : k ∈ restrictKeys m ks) :
+    (restrictKeys m ks)[k] = m[k]'((mem_restrictKeys m ks k).mp h).1
+```
+
+The module doc's `simp` rule said "no hypothesis". It now says why these three
+are `simp` all the same: the hypothesis is the membership proof that `m[k]`
+carries, not a side condition.
+
+### Finding 2: signs (`LinearExpr.lean`)
+
+The three list-sum lemmas are in "Sums of rationals over a list".
+
+```lean
+theorem sum_map_neg (l : List α) (f : α → SimplexNum) :
+    (l.map (fun a => -f a)).sum = -(l.map f).sum
+theorem sum_map_nonneg (l : List α) (f : α → SimplexNum) (h : ∀ a ∈ l, 0 ≤ f a) :
+    0 ≤ (l.map f).sum
+theorem sum_map_eq_zero_iff_of_nonneg (l : List α) (f : α → SimplexNum)
+    (h : ∀ a ∈ l, 0 ≤ f a) : (l.map f).sum = 0 ↔ ∀ a ∈ l, f a = 0
+```
+
+The two about a value are at the end of "The coefficientwise lemmas", next to
+`evalLinear_eq_zero_of_coeff`: that section is where a pointwise fact becomes
+a fact about the value, and its introduction now says so for signs.
+
+```lean
+theorem evalLinear_nonneg (expr : VarLitMapSum) (x : Assignment)
+    (h : ∀ v, 0 ≤ coeff expr v * x v) : 0 ≤ evalLinear expr x
+theorem evalLinear_nonpos (expr : VarLitMapSum) (x : Assignment)
+    (h : ∀ v, coeff expr v * x v ≤ 0) : evalLinear expr x ≤ 0
+```
+
+### Finding 3: the `coeff` forms of the `minKey?` lemmas (`LinearExpr.lean`)
+
+After the two existing lemmas, which are kept.
+
+```lean
+theorem minKey?_filter_eq_some_coeff (expr : VarLitMapSum) (p : Var → SimplexNum → Bool) (k : Var)
+    (h : (expr.filter p).minKey? = some k) : k ∈ expr ∧ p k (coeff expr k) = true
+theorem coeff_eq_zero_of_minKey?_filter_eq_none (expr : VarLitMapSum)
+    (p : Var → SimplexNum → Bool) (h : (expr.filter p).minKey? = none) (v : Var)
+    (hp : p v (coeff expr v) = true) : coeff expr v = 0
+```
+
+### Finding 4: `map` lambdas that `simp` has already simplified (`LinearExpr.lean`)
+
+After `evalLinear_map_neg_div`. Both are `@[simp]`.
+
+```lean
+@[simp] theorem evalLinear_map_id (expr : VarLitMapSum) (x : Assignment) :
+    evalLinear (expr.map (fun _ c => c)) x = evalLinear expr x
+@[simp] theorem evalLinear_map_zero (expr : VarLitMapSum) (x : Assignment) :
+    evalLinear (expr.map (fun _ _ => 0)) x = 0
+```
+
+The module doc's last convention is reworded as the review gives it: "`simp`
+has only `mul_one`, `one_mul`, `mul_zero`, `zero_mul` and `neg_neg` for `Rat`;
+it does not close `c + 0 = c`. `decide` does not evaluate `Rat` arithmetic."
+The same claim in this report ("`simp` has no `Rat` arithmetic", under "Which
+lemmas are `simp`") is corrected by that sentence.
+
+### Finding 5: `getD _ 0` and `assignmentOf` (`LinearExpr.lean`)
+
+In the `assignmentOf` section, after `assignmentOf_eq_coeff`. Not `@[simp]`,
+as the review says: as a `simp` lemma it would also rewrite the `getD` of an
+expression, where `coeff` is meant.
+
+```lean
+theorem getD_zero_eq_assignmentOf (m : VarLitMap) (v : Var) : m.getD v 0 = assignmentOf m v
+```
+
+### Finding 6: `autoImplicit false`
+
+After `namespace Linear.Simplex` in both files:
+
+```lean
+set_option autoImplicit false
+
+universe u v w x
+```
+
+Both files compiled with it unchanged; the universes were the only auto-bound
+names.
+
+## Where this differs from the review's text
+
+Nothing in a statement. Three things in how it was done:
+
+- **`evalLinear_nonpos` is proved from the spine**, with `sum_map_nonneg` and
+  `sum_map_neg`, not through `evalLinear_map_neg` as in `Proposals.lean`. That
+  lets it sit beside `evalLinear_nonneg` instead of after the `map` lemmas.
+  The statement is the review's.
+- **`sum_map_neg`** is the review's optional lemma; the brief lists it, so it
+  is in.
+- **`impl-check/Axioms.lean` was edited**, although the brief says nothing
+  outside the two library files is to be edited. Its list of `#print axioms`
+  lines is generated from the `theorem` and `def` lines of the two files, and
+  regenerating `axioms.out` with a line for each new lemma needs the 13 new
+  lines there. Only that generated list changed (13 lines added). No other
+  file outside the two library files was touched, apart from `axioms.out`,
+  this report and `fix-round1.done`.
+
+## Checks
+
+- The goals the review recorded as stuck now close with bare `simp`: the three
+  lookups of finding 1, the three `map` goals of finding 4, and the
+  `unapplyTransformToVarMap` goal of finding 5 with
+  `getD_zero_eq_assignmentOf`. Optimality (`evalLinear expr y ≤ 0` for
+  `y ≥ 0` when no variable can enter) is five lines from `evalLinear_nonpos`
+  and `coeff_eq_zero_of_minKey?_filter_eq_none`. These were run as a scratch
+  file outside the repository, with the reviewer's own examples.
+- `review-scratch/Statements.lean` and `Consumers.lean` still give no errors
+  and no warnings.
+- `review-scratch/SimpSet.lean` now reports 7 errors, all "the tactic provided
+  to `fail_if_success` succeeded": lines 92, 99, 104 (finding 1) and 140, 144,
+  148, 152 (finding 4). Those are the reviewer's recorded negative results,
+  which the fix removes. The file was not edited.
+- `impl-check/Usage.lean`: exit 0, no output.
+
+## Verification
+
+Same commands and order as in "Verification" above, after the last edit to a
+file under `Linear/`.
+
+| Check | Result |
+|---|---|
+| 1. Clean build directory (`rm -rf .lake/build`) | done |
+| 2. `nix develop -c lake build` | `Build completed successfully (18 jobs)`; no errors, no warnings |
+| 3. `nix develop -c lake build Test` | `Build completed successfully (18 jobs)`; no errors, no warnings |
+| 4. Forbidden words, whole-word, in `Linear/` and `Linear.lean` | no hits (grep exit 1) |
+| 5. `axioms.out` regenerated | exit 0; see below |
+
+`axioms.out` now has 127 results, one for each of the 125 theorems and the 2
+definitions:
+
+| Axioms | Declarations |
+|---|---|
+| `propext`, `Classical.choice`, `Quot.sound` | 109 |
+| `propext` | 6 |
+| none | 12 |
+
+Its last two lines:
+
+```
+checked 243 theorems and 15 other declarations of the two modules
+all depend on at most propext, Classical.choice, Quot.sound
+```

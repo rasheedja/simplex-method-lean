@@ -26,11 +26,15 @@ Contents, one section per stand-in:
 Conventions:
 
 * Lookup lemmas are named `getElem?_<function>`, membership lemmas
-  `mem_<function>`, as in `Std`.
+  `mem_<function>`, as in `Std`. A `getElem_<function>` lemma is the same
+  lookup written `m[k]`, for a key known to be present.
 * A lemma is `@[simp]` when it has no hypothesis and rewrites an application
   of a stand-in into a statement about its arguments (for `unions`, about
   `unions` of smaller lists). Lemmas whose right-hand side is a `match` or
-  repeats a recursive call are not `simp`; name them.
+  repeats a recursive call are not `simp`; name them. The `getElem_*` lemmas
+  are `simp` too: their one hypothesis is the membership proof that `m[k]`
+  carries, not a side condition. They are needed because core's `getElem?_pos`
+  turns `m[k]?` into `some m[k]` as soon as `simp` can prove `k ∈ m`.
 * The bodies of `insertWith` and `combineVarLitMapSums` contain anonymous
   `fun | none => _ | some _ => _` matchers. Two such matchers that look the same
   are different terms, so `rw` with a statement that repeats the body does not
@@ -38,6 +42,10 @@ Conventions:
 -/
 
 namespace Linear.Simplex
+
+set_option autoImplicit false
+
+universe u v w x
 
 open Std
 
@@ -68,6 +76,14 @@ new value, or with `f new old` if it was present with value `old`. -/
 theorem getElem?_insertWith_of_ne (f : β → β → β) (k k' : α) (new : β) (m : TreeMap α β cmp)
     (h : cmp k k' ≠ .eq) : (insertWith f k new m)[k']? = m[k']? := by
   simp only [getElem?_insertWith, h, ↓reduceIte]
+
+/-- Lookup at the inserted key, written `m[k]`: the companion of
+`getElem?_insertWith_self` for a goal in which `simp` has already used that the
+inserted key is present. -/
+@[simp] theorem getElem_insertWith_self (f : β → β → β) (k : α) (new : β) (m : TreeMap α β cmp)
+    (h : k ∈ insertWith f k new m) : (insertWith f k new m)[k] = m[k]?.elim new (f new) := by
+  apply Option.some.inj
+  rw [← TreeMap.getElem?_eq_some_getElem h, getElem?_insertWith_self]
 
 /-- The keys after `insertWith` are the old keys and the inserted one. -/
 @[simp] theorem mem_insertWith (f : β → β → β) (k k' : α) (new : β) (m : TreeMap α β cmp) :
@@ -108,6 +124,17 @@ variable {α : Type u} {β : Type v} {cmp : α → α → Ordering} [TransCmp cm
   · simp only [h, ↓reduceIte, Option.isSome_none, Bool.false_eq_true, not_true_eq_false, and_false]
   · simp only [h, ↓reduceIte, not_false_eq_true, and_true]
 
+/-- Lookup of a key of `withoutKeys m ks`, written `m[k]`: the value it has in
+`m`. The companion of `getElem?_withoutKeys` for a goal in which `simp` has
+already used that the key is present. -/
+@[simp] theorem getElem_withoutKeys (m : TreeMap α β cmp) (ks : TreeSet α cmp) (k : α)
+    (h : k ∈ withoutKeys m ks) :
+    (withoutKeys m ks)[k] = m[k]'((mem_withoutKeys m ks k).mp h).1 := by
+  apply Option.some.inj
+  rw [← TreeMap.getElem?_eq_some_getElem h, getElem?_withoutKeys,
+    ← TreeMap.getElem?_eq_some_getElem]
+  simp only [((mem_withoutKeys m ks k).mp h).2, ↓reduceIte]
+
 /-- Lookup in `restrictKeys m ks`: unchanged if the key is in `ks`, gone otherwise. -/
 @[simp] theorem getElem?_restrictKeys (m : TreeMap α β cmp) (ks : TreeSet α cmp) (k : α) :
     (restrictKeys m ks)[k]? = if k ∈ ks then m[k]? else none := by
@@ -121,6 +148,17 @@ variable {α : Type u} {β : Type v} {cmp : α → α → Ordering} [TransCmp cm
   by_cases h : k ∈ ks
   · simp only [h, ↓reduceIte, and_true]
   · simp only [h, ↓reduceIte, Option.isSome_none, Bool.false_eq_true, and_false]
+
+/-- Lookup of a key of `restrictKeys m ks`, written `m[k]`: the value it has in
+`m`. The companion of `getElem?_restrictKeys` for a goal in which `simp` has
+already used that the key is present. -/
+@[simp] theorem getElem_restrictKeys (m : TreeMap α β cmp) (ks : TreeSet α cmp) (k : α)
+    (h : k ∈ restrictKeys m ks) :
+    (restrictKeys m ks)[k] = m[k]'((mem_restrictKeys m ks k).mp h).1 := by
+  apply Option.some.inj
+  rw [← TreeMap.getElem?_eq_some_getElem h, getElem?_restrictKeys,
+    ← TreeMap.getElem?_eq_some_getElem]
+  simp only [((mem_restrictKeys m ks k).mp h).2, ↓reduceIte]
 
 end Keys
 

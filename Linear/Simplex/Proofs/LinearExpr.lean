@@ -36,7 +36,8 @@ can be put over one common range.
 * Sums of rationals over a list (core has no such lemmas for `Rat`).
 * `coeff`, and how to get it from a lookup `expr[v]?`.
 * `coeff` of each edit.
-* The spine and the four coefficientwise lemmas.
+* The spine and the four coefficientwise lemmas, with the lemmas that give the
+  sign of a value from the signs of its terms.
 * The value under each edit.
 * The value under a change of assignment.
 * `assignmentOf`.
@@ -55,10 +56,16 @@ can be put over one common range.
   the spine, the coefficientwise lemmas and the lemmas about a change of
   assignment are not `simp`; name them.
 * Arithmetic on `Rat` is closed by `grind` or by a named `Rat.*` lemma. `simp`
-  and `decide` have no ring lemmas for `Rat` in core.
+  has only `mul_one`, `one_mul`, `mul_zero`, `zero_mul` and `neg_neg` for
+  `Rat`; it does not close `c + 0 = c`. `decide` does not evaluate `Rat`
+  arithmetic.
 -/
 
 namespace Linear.Simplex
+
+set_option autoImplicit false
+
+universe u v w x
 
 open Std
 
@@ -87,6 +94,27 @@ theorem sum_map_mul_left (l : List α) (k : SimplexNum) (f : α → SimplexNum) 
   | nil => exact (Rat.mul_zero k).symm
   | cons a l ih => simp only [List.map_cons, List.sum_cons, ih]; grind
 
+/-- A sign comes out of a sum. `createArtificialObjectiveRow` sums negated
+rows. -/
+theorem sum_map_neg (l : List α) (f : α → SimplexNum) :
+    (l.map (fun a => -f a)).sum = -(l.map f).sum := by
+  have hfun : (fun a => -f a) = (fun a => -1 * f a) := by
+    funext a
+    grind
+  rw [hfun, sum_map_mul_left]
+  grind
+
+/-- A sum of non-negative terms is non-negative. -/
+theorem sum_map_nonneg (l : List α) (f : α → SimplexNum) (h : ∀ a ∈ l, 0 ≤ f a) :
+    0 ≤ (l.map f).sum := by
+  induction l with
+  | nil => exact Rat.le_refl
+  | cons a l ih =>
+    have h1 := h a List.mem_cons_self
+    have h2 := ih (fun b hb => h b (List.mem_cons_of_mem _ hb))
+    simp only [List.map_cons, List.sum_cons]
+    grind
+
 /-- A sum of zeros is zero. -/
 theorem sum_map_eq_zero (l : List α) (f : α → SimplexNum) (h : ∀ a ∈ l, f a = 0) :
     (l.map f).sum = 0 := by
@@ -96,6 +124,25 @@ theorem sum_map_eq_zero (l : List α) (f : α → SimplexNum) (h : ∀ a ∈ l, 
     rw [List.map_cons, List.sum_cons, h a List.mem_cons_self,
       ih (fun b hb => h b (List.mem_cons_of_mem _ hb))]
     exact Rat.add_zero 0
+
+/-- A sum of non-negative terms is zero only when every term is. A zero
+phase-one objective forces every artificial variable to zero this way. -/
+theorem sum_map_eq_zero_iff_of_nonneg (l : List α) (f : α → SimplexNum)
+    (h : ∀ a ∈ l, 0 ≤ f a) : (l.map f).sum = 0 ↔ ∀ a ∈ l, f a = 0 := by
+  constructor
+  · induction l with
+    | nil =>
+      intro _ a ha
+      cases ha
+    | cons b l ih =>
+      intro hs a ha
+      have h1 := h b List.mem_cons_self
+      have h2 := sum_map_nonneg l f (fun c hc => h c (List.mem_cons_of_mem _ hc))
+      simp only [List.map_cons, List.sum_cons] at hs
+      rcases List.mem_cons.mp ha with rfl | ha
+      · grind
+      · exact ih (fun c hc => h c (List.mem_cons_of_mem _ hc)) (by grind) a ha
+  · exact sum_map_eq_zero l f
 
 /-- A sum with one nonzero term, over a list without duplicates, is that term. -/
 theorem sum_map_single [DecidableEq α] (l : List α) (hnd : l.Nodup) (w : α) (hw : w ∈ l)
@@ -364,7 +411,8 @@ theorem evalLinear_eq_sum_range (expr : VarLitMapSum) (x : Assignment) (n : Nat)
 
 `evalLinear` sees a map only through `coeff`. Each of these turns a pointwise
 fact about coefficients into a fact about values; together they prove every
-lemma of the next section. -/
+lemma of the next section. The last two do the same for signs: a pointwise
+fact about the terms `coeff expr v * x v` gives the sign of the value. -/
 
 /-- **The master lemma.** Expressions with the same coefficients have the same
 value. A key with coefficient 0 and an absent key are not told apart. -/
@@ -421,6 +469,23 @@ With `toList_all_eq_zero_iff` this is what `isConstantConstraint` means. -/
 theorem evalLinear_eq_zero_of_coeff (expr : VarLitMapSum) (x : Assignment)
     (h : ∀ v, coeff expr v = 0) : evalLinear expr x = 0 := by
   rw [evalLinear_congr_coeff expr ∅ x (fun v => by rw [h, coeff_empty]), evalLinear_empty]
+
+/-- The value is non-negative when every term `coeff expr v * x v` is. -/
+theorem evalLinear_nonneg (expr : VarLitMapSum) (x : Assignment)
+    (h : ∀ v, 0 ≤ coeff expr v * x v) : 0 ≤ evalLinear expr x := by
+  rw [evalLinear_eq_sum_range expr x _ (Nat.le_refl _)]
+  exact sum_map_nonneg _ _ (fun v _ => h v)
+
+/-- The value is non-positive when every term `coeff expr v * x v` is. This is
+optimality in `simplexPivot`: with no positive coefficient in the objective
+row, the row's value is at most 0 at every non-negative assignment. -/
+theorem evalLinear_nonpos (expr : VarLitMapSum) (x : Assignment)
+    (h : ∀ v, coeff expr v * x v ≤ 0) : evalLinear expr x ≤ 0 := by
+  rw [evalLinear_eq_sum_range expr x _ (Nat.le_refl _)]
+  have hneg := sum_map_nonneg (List.range (keyBound expr)) (fun v => -(coeff expr v * x v))
+    (fun v _ => by have := h v; grind)
+  rw [sum_map_neg] at hneg
+  grind
 
 /-! ## The value under each edit -/
 
@@ -513,6 +578,21 @@ There is no `k ≠ 0` hypothesis: in Lean `c / 0 = 0`, on both sides. -/
     evalLinear (expr.map (fun _ c => (-c) / k)) x = -evalLinear expr x / k := by
   rw [evalLinear_map_of_linear expr _ (-k⁻¹) (fun c => by rw [Rat.div_def]; grind) x,
     Rat.div_def]; grind
+
+/-- Mapping with the identity changes nothing. `simp` rewrites `c * 1` and
+`1 * c` inside a `map` lambda to `c` before the `map` lemmas above can match;
+this lemma takes over from there. -/
+@[simp] theorem evalLinear_map_id (expr : VarLitMapSum) (x : Assignment) :
+    evalLinear (expr.map (fun _ c => c)) x = evalLinear expr x := by
+  rw [evalLinear_map_of_linear expr (fun c => c) 1 (fun c => (Rat.one_mul c).symm) x, Rat.one_mul]
+
+/-- Mapping every coefficient to 0 gives value 0. `simp` rewrites `c * 0` and
+`0 * c` inside a `map` lambda to `0` before the `map` lemmas above can match;
+this lemma takes over from there. -/
+@[simp] theorem evalLinear_map_zero (expr : VarLitMapSum) (x : Assignment) :
+    evalLinear (expr.map (fun _ _ => 0)) x = 0 := by
+  rw [evalLinear_map_of_linear expr (fun _ => 0) 0 (fun c => (Rat.zero_mul c).symm) x,
+    Rat.zero_mul]
 
 /-- `combineVarLitMapSums` adds values. -/
 @[simp] theorem evalLinear_combineVarLitMapSums (a b : VarLitMapSum) (x : Assignment) :
@@ -660,6 +740,9 @@ the ones the solver's result maps need are restated here.
 a `coeff_*` lemma that is not restated below. -/
 theorem assignmentOf_eq_coeff (m : VarLitMap) : assignmentOf m = coeff m := rfl
 
+/-- The solver reads a result map with `getD _ 0`; that is `assignmentOf`. -/
+theorem getD_zero_eq_assignmentOf (m : VarLitMap) (v : Var) : m.getD v 0 = assignmentOf m v := rfl
+
 /-- The empty result map assigns 0 to every variable. -/
 @[simp] theorem assignmentOf_empty (v : Var) : assignmentOf ∅ v = 0 := coeff_empty v
 
@@ -773,5 +856,27 @@ theorem minKey?_filter_eq_none (expr : VarLitMapSum) (p : Var → SimplexNum →
   | false => rfl
   | true =>
     exact absurd (by simp only [Option.filter, hp, ↓reduceIte, Option.isSome_some]) hk
+
+/-- A selected variable is a key whose coefficient passes the test: the form of
+`minKey?_filter_eq_some` without the lookup. -/
+theorem minKey?_filter_eq_some_coeff (expr : VarLitMapSum) (p : Var → SimplexNum → Bool) (k : Var)
+    (h : (expr.filter p).minKey? = some k) : k ∈ expr ∧ p k (coeff expr k) = true := by
+  obtain ⟨c, hc, hp⟩ := minKey?_filter_eq_some expr p k h
+  refine ⟨TreeMap.mem_iff_isSome_getElem?.mpr (by rw [hc]; rfl), ?_⟩
+  rw [coeff_of_getElem?_eq_some hc]
+  exact hp
+
+/-- When the selection finds nothing, a variable whose coefficient passes the
+test has coefficient 0: the form of `minKey?_filter_eq_none` without the lookup.
+It needs no case split, and covers a variable that is not a key. -/
+theorem coeff_eq_zero_of_minKey?_filter_eq_none (expr : VarLitMapSum)
+    (p : Var → SimplexNum → Bool) (h : (expr.filter p).minKey? = none) (v : Var)
+    (hp : p v (coeff expr v) = true) : coeff expr v = 0 := by
+  cases hc : expr[v]? with
+  | none => exact coeff_of_getElem?_eq_none hc
+  | some c =>
+    rw [coeff_of_getElem?_eq_some hc] at hp
+    rw [minKey?_filter_eq_none expr p h v c hc] at hp
+    cases hp
 
 end Linear.Simplex

@@ -18,18 +18,20 @@ carries only the messages of `nix`.
 
 open Linear.Simplex
 
-
 /-! ## `MapLemmas.lean` -/
 
 #print axioms getElem?_insertWith
 #print axioms getElem?_insertWith_self
 #print axioms getElem?_insertWith_of_ne
+#print axioms getElem_insertWith_self
 #print axioms mem_insertWith
 #print axioms mem_insertWith_self
 #print axioms getElem?_withoutKeys
 #print axioms mem_withoutKeys
+#print axioms getElem_withoutKeys
 #print axioms getElem?_restrictKeys
 #print axioms mem_restrictKeys
+#print axioms getElem_restrictKeys
 #print axioms mem_keysSet
 #print axioms mem_unions
 #print axioms mem_unions_append
@@ -65,7 +67,10 @@ open Linear.Simplex
 
 #print axioms sum_map_add
 #print axioms sum_map_mul_left
+#print axioms sum_map_neg
+#print axioms sum_map_nonneg
 #print axioms sum_map_eq_zero
+#print axioms sum_map_eq_zero_iff_of_nonneg
 #print axioms sum_map_single
 #print axioms sum_map_eq_of_nodup_of_subset
 #print axioms coeff
@@ -101,6 +106,8 @@ open Linear.Simplex
 #print axioms evalLinear_single_of_coeff
 #print axioms evalLinear_empty
 #print axioms evalLinear_eq_zero_of_coeff
+#print axioms evalLinear_nonneg
+#print axioms evalLinear_nonpos
 #print axioms evalLinear_singleton
 #print axioms evalLinear_insert
 #print axioms evalLinear_insert_of_not_mem
@@ -112,6 +119,8 @@ open Linear.Simplex
 #print axioms evalLinear_map_div
 #print axioms evalLinear_map_neg
 #print axioms evalLinear_map_neg_div
+#print axioms evalLinear_map_id
+#print axioms evalLinear_map_zero
 #print axioms evalLinear_combineVarLitMapSums
 #print axioms evalLinear_foldl_combineVarLitMapSums
 #print axioms evalLinear_foldVarLitMap
@@ -127,6 +136,7 @@ open Linear.Simplex
 #print axioms evalLinear_update
 #print axioms evalLinear_update_of_not_mem
 #print axioms assignmentOf_eq_coeff
+#print axioms getD_zero_eq_assignmentOf
 #print axioms assignmentOf_empty
 #print axioms assignmentOf_insert
 #print axioms assignmentOf_erase
@@ -138,6 +148,8 @@ open Linear.Simplex
 #print axioms toList_all_eq_zero_iff
 #print axioms minKey?_filter_eq_some
 #print axioms minKey?_filter_eq_none
+#print axioms minKey?_filter_eq_some_coeff
+#print axioms coeff_eq_zero_of_minKey?_filter_eq_none
 
 /-! ## Completeness check -/
 

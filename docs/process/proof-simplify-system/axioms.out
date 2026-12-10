@@ -1,0 +1,62 @@
+'Linear.Simplex.RelationKind.Rel' does not depend on any axioms
+'Linear.Simplex.holds_iff_rel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.RelationKind.rel_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.RelationKind.eq_of_rel_of_rel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.rhs_eq_of_constraintKey_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.evalLinear_eq_of_constraintKey_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.holds_iff_of_constraintKey_eq_of_constraintKind_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.holds_of_constraintKey_eq_of_eq_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.eq_holds_of_constraintKey_eq_of_constraintKind_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.singleRelationSummary_otherKindPresent' does not depend on any axioms
+'Linear.Simplex.mergeRelationSummary_firstKind' does not depend on any axioms
+'Linear.Simplex.mergeRelationSummary_otherKindPresent' depends on axioms: [propext]
+'Linear.Simplex.SummaryOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.SummaryOf.append_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.summaryOf_singleRelationSummary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.SummaryOf.append_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.SummariesInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.summariesInv_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.summariesInv_foldl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.summariesInv_summaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_summaryOf_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.firstOccurrence_eq_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.firstOccurrence_eq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.of_mem_emitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.emitted_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.getD_summaries_of_getElem?_eq_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.emitAtKey_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.emitAtKey_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.emitAtKey_snd_of_getElem?_eq_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.emitAtKey_fst_of_constraintKind_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.getD_emitAtKey_fst_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.holds_of_mem_emitAtKey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_firstOccurrence_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.holds_of_mem_simplifySystem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.holds_of_simplifySystem_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplifySystem_holds_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.mem_simplifySystem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.lhs_rhs_of_mem_simplifySystem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isConstantConstraint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.evalLinear_lhs_of_isConstantConstraint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.holds_iff_of_isConstantConstraint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isContradiction_iff_not_rel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isContradiction_iff_not_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.holds_iff_isContradiction_eq_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.mem_contradictingConstantConstraints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.not_holds_of_contradictingConstantConstraints_ne_nil' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.mem_variableConstraints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.variableConstraints_holds_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_coeff_ne_zero_of_mem_variableConstraints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.mem_lhs_of_mem_variableConstraints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.mem_mapAccumL_snd' depends on axioms: [propext]
+SimplifySystem: checked 54 theorems and 9 other declarations
+MapLemmas: checked 111 theorems and 12 other declarations
+all depend on at most propext, Classical.choice, Quot.sound

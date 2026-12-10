@@ -1,0 +1,14 @@
+'Linear.Simplex.simplifySystem_holds_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.lhs_rhs_of_mem_simplifySystem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isConstantConstraint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isContradiction_iff_not_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.not_holds_of_contradictingConstantConstraints_ne_nil' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.variableConstraints_holds_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_coeff_ne_zero_of_mem_variableConstraints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.mem_collectAllVars_of_mem_variableConstraints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

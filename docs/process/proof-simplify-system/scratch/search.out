@@ -1,0 +1,72 @@
+(some 1, some 2)
+(true, Ordering.eq)
+["eq [(1, 1)] 5", "leq [(1, 1)] 5"]
+["eq [(1, 1), (2, 0)] 5", "eq [(1, 1)] 5"]
+["eq [] 0", "leq [(1, 0)] -1", "geq [] 1"]
+["leq [(1, 0)] -1", "geq [] 1"]
+["leq [(1, 1)] 5", "leq [(1, 1), (2, 0)] 5"]
+{ cases := 9841,
+  reduced := 9837,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 0,
+  firstFailure := none }
+{ cases := 3280,
+  reduced := 3276,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 0,
+  firstFailure := none }
+{ cases := 3280,
+  reduced := 3276,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 3272,
+  firstFailure := none }
+{ cases := 3280,
+  reduced := 3276,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 3272,
+  firstFailure := none }
+{ cases := 66430,
+  reduced := 66384,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 0,
+  firstFailure := none }
+{ cases := 5257,
+  reduced := 270,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 1596,
+  firstFailure := none }
+{ cases := 110592,
+  reduced := 24408,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 36504,
+  firstFailure := none }
+{ cases := 111151,
+  reduced := 78462,
+  fail1 := 0,
+  fail4 := 0,
+  fail5 := 0,
+  fail6 := 0,
+  withContradiction := 69780,
+  firstFailure := none }
+(true, 96)

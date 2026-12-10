@@ -190,7 +190,8 @@ def simplifySystem (constraints : List PolyConstraint) : List PolyConstraint :=
 
 /-- Converts a `Tableau` to a `Dict` by isolating the basic variable on the
 left-hand side. A row whose left-hand side does not hold its basic variable is
-read as having coefficient 1 there. -/
+read as having coefficient 1 there. A row whose basic variable has coefficient
+0 becomes a row of zeros here (in Lean `c / 0 = 0`), where the Haskell throws. -/
 def tableauInDictionaryForm (t : Tableau) : Dict :=
   t.map (fun basicVar row =>
     let basicVarCoeff := (row.lhs[basicVar]?).getD 1

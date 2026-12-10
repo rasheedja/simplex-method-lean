@@ -1,0 +1,14 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-transforms'
+{ total := 30000,
+  infeasible := 15430,
+  optimal := 13372,
+  unbounded := 8389,
+  withTransforms := 26937,
+  pointFailures := [],
+  interfaceFailures := [],
+  differentialFailures := [] }
+(829, 517, 407)
+real 17.49
+user 16.88
+sys 0.26
+exit Fuzz: 0

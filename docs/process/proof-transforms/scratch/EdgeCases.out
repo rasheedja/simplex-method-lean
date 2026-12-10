@@ -1,0 +1,129 @@
+{ transforms := [Linear.Simplex.VarTransform.split 1 2 3],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1), (3, -1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1), (3, -1)]) 5],
+  answer := "optimal [(1, 5)] value 5 check true" }
+{ transforms := [Linear.Simplex.VarTransform.split 1 2 3],
+  tObjs := [Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [(2, 1), (3, -1)])],
+  tCs := [Linear.Simplex.PolyConstraint.geq (Std.TreeMap.ofList [(2, 1), (3, -1)]) -3],
+  answer := "optimal [(1, -3)] value -3 check true" }
+{ transforms := [Linear.Simplex.VarTransform.split 1 2 3],
+  tObjs := [Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [(2, 1), (3, -1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1), (3, -1)]) 5],
+  answer := "unbounded" }
+{ transforms := [Linear.Simplex.VarTransform.split 1 5 6, Linear.Simplex.VarTransform.split 2 3 4],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(3, 1), (4, -1), (5, 1), (6, -1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(5, 1), (6, -1)]) 5,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(3, 1), (4, -1)]) -7,
+          Linear.Simplex.PolyConstraint.geq (Std.TreeMap.ofList [(3, 1), (4, -1), (5, 1), (6, -1)]) -100],
+  answer := "optimal [(1, 5), (2, -7)] value -2 check true" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 3 2, Linear.Simplex.VarTransform.addUpperBound 1 3],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(3, 1)]) 1,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1), (3, 0)]) 4],
+  answer := "optimal [(1, 2), (2, 4)] value 4 check true" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 3 3, Linear.Simplex.VarTransform.addUpperBound 1 2],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(3, 1)]) -1,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1), (3, 0)]) 4],
+  answer := "infeasible" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 2 1, Linear.Simplex.VarTransform.addUpperBound 1 0],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 0)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) -1],
+  answer := "infeasible" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 2 1, Linear.Simplex.VarTransform.addUpperBound 1 4],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 0)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 3],
+  answer := "optimal [(1, 1)] value 0 check true" }
+{ transforms := [Linear.Simplex.VarTransform.split 1 2 3, Linear.Simplex.VarTransform.addUpperBound 1 -2],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 0), (3, 0)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1), (3, -1)]) -2],
+  answer := "optimal [(1, -2)] value 0 check true" }
+{ transforms := [Linear.Simplex.VarTransform.fix 1 7],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList []) 3],
+  answer := "optimal [(1, 7)] value 0 check true" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 2 5, Linear.Simplex.VarTransform.addUpperBound 1 1],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) -4,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 5],
+  answer := "infeasible" }
+{ transforms := [Linear.Simplex.VarTransform.addUpperBound 1 -1],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(1, 1)]) -1,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(1, 1)]) 10],
+  answer := "infeasible" }
+{ transforms := [],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(1, 1)]) 10],
+  answer := "optimal [(1, 10)] value 10 check true" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 2 3],
+  tObjs := [Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 7],
+  answer := "optimal [(1, 3)] value 3 check true" }
+{ transforms := [Linear.Simplex.VarTransform.fix 1 3],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 4],
+  answer := "optimal [(1, 3), (2, 4)] value 7 check true" }
+{ transforms := [Linear.Simplex.VarTransform.fix 1 0],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 1],
+  answer := "optimal [(1, 0), (2, 1)] value 1 check true" }
+{ transforms := [Linear.Simplex.VarTransform.fix 1 5],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList []) -2],
+  answer := "infeasible" }
+{ transforms := [Linear.Simplex.VarTransform.fix 1 5, Linear.Simplex.VarTransform.fix 2 -2],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList []),
+            Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList []) 0],
+  answer := "optimal [(1, 5), (2, -2)] value -1 check true; optimal [(1, 5), (2, -2)] value 5 check true" }
+{ transforms := [Linear.Simplex.VarTransform.fix 1 5, Linear.Simplex.VarTransform.addUpperBound 2 9],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 9,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 3],
+  answer := "optimal [(1, 5)] value 5 check true" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 2 -4, Linear.Simplex.VarTransform.addUpperBound 1 6],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)]),
+            Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 10],
+  answer := "optimal [(1, 6)] value 6 check true; optimal [(1, -4)] value -4 check true" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 2 3],
+  tObjs := [Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [(2, 1)]),
+            Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)])],
+  tCs := [],
+  answer := "optimal [(1, 3)] value 3 check true; unbounded" }
+{ transforms := [Linear.Simplex.VarTransform.split 1 2 3, Linear.Simplex.VarTransform.addUpperBound 1 -2],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1), (3, -1)]),
+            Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [(2, 1), (3, -1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1), (3, -1)]) -2],
+  answer := "optimal [(1, -2)] value -2 check true; unbounded" }
+{ transforms := [Linear.Simplex.VarTransform.addUpperBound 1 8],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(1, 1)]) 8,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 3],
+  answer := "optimal [(1, 8)] value 8 check true" }
+{ transforms := [Linear.Simplex.VarTransform.shift 1 7 1,
+                 Linear.Simplex.VarTransform.addUpperBound 1 4,
+                 Linear.Simplex.VarTransform.split 2 5 6,
+                 Linear.Simplex.VarTransform.fix 3 2],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(4, 1), (5, 1), (6, -1), (7, 1)]),
+            Linear.Simplex.ObjectiveFunction.min (Std.TreeMap.ofList [(5, 1), (6, -1)])],
+  tCs := [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(7, 1)]) 3,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(5, 1), (6, -1), (7, 1)]) 9,
+          Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(4, 1)]) 3,
+          Linear.Simplex.PolyConstraint.geq (Std.TreeMap.ofList [(5, 1), (6, -1), (7, -1)]) -5],
+  answer := "optimal [(1, 1), (2, 9), (3, 2), (4, 3)] value 11 check true; optimal [(1, 1), (2, -5), (3, 2)] value -5 check true" }
+{ transforms := [],
+  tObjs := [Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [])],
+  tCs := [],
+  answer := "optimal [] value 0 check true" }
+{ transforms := [], tObjs := [], tCs := [], answer := "" }
+[Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 5]
+[Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 5]
+([Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)])],
+ [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(9, 1)]) -1,
+  Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(1, 1)]) 3],
+ [Linear.Simplex.VarTransform.addUpperBound 9 -1])
+([Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(2, 1)])],
+ [Linear.Simplex.PolyConstraint.leq (Std.TreeMap.ofList [(2, 1)]) 7],
+ [Linear.Simplex.VarTransform.shift 1 2 3])

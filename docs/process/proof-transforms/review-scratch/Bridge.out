@@ -1,0 +1,3 @@
+'Linear.Simplex.FeasibleNonneg.exists_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isOptimalNonneg_of_forall_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseSpec_of_phaseShape' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,45 @@
+'Linear.Simplex.feasible_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.value_decode_preprocess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_feasibleNonneg_decode_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.assignmentOf_unapplyTransformsToVarMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.mentions_of_mentions_preprocess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.lowerBound_of_mentions_preprocess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.feasible_iff_feasibleNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.not_feasible_of_preprocess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isOptimal_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isUnbounded_of_preprocess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.postprocess_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.sound_of_phaseSpec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.sound_of_phaseShape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Try this:
+  [apply] simp only [mentions_cons, transformObjectives_nil, transformConstraints_nil, ne_eq] at hw
+Try this:
+  [apply] simp only [mentions_cons, transformObjectives_nil, transformConstraints_nil] at hw
+Try this:
+  [apply] simp only [mentions_cons, transformObjectives_nil, transformConstraints_nil, ne_eq, or_true, and_true] at hw
+Try this:
+  [apply] simp only [transformObjectives_nil, transformConstraints_nil] at hw
+Try this:
+  [apply] simp only [mentions_cons, transformObjectives_nil, transformConstraints_nil, ne_eq] at hw
+Try this:
+  [apply] simp only [mentions_cons, transformObjectives_nil, transformConstraints_nil, ne_eq, or_true, and_true] at hw
+Try this:
+  [apply] simp only [mentions_cons, transformObjectives_nil, transformConstraints_nil, ne_eq] at hw
+Try this:
+  [apply] simp only [FreshFor, VarTransform.Fresh, and_self]
+Try this:
+  [apply] simp only [FreshFor, VarTransform.Fresh, and_self]
+Try this:
+  [apply] simp only [FreshFor, VarTransform.Fresh, and_self, mentions_cons, transformObjectives_nil,
+    transformConstraints_nil, h0, h2, or_self, not_false_eq_true]
+Try this:
+  [apply] simp only [FreshFor]
+Try this:
+  [apply] simp only [FreshFor, VarTransform.Fresh, transformObjectives_nil, transformConstraints_nil, h0,
+    not_false_eq_true, and_self]
+Try this:
+  [apply] simp only [FreshFor, VarTransform.Fresh, and_self, ne_eq, Nat.left_eq_add, Nat.succ_ne_self,
+    not_false_eq_true, mentions_cons, transformObjectives_nil, transformConstraints_nil, h0, h2, or_self, h1, h3]
+Try this:
+  [apply] simp only [FreshFor, VarTransform.Fresh, ne_eq, Nat.left_eq_add, Nat.succ_ne_self, not_false_eq_true,
+    transformObjectives_nil, transformConstraints_nil, h0, h1, and_self]

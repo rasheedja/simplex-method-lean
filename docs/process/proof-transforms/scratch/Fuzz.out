@@ -1,0 +1,9 @@
+{ total := 30000,
+  infeasible := 15430,
+  optimal := 13372,
+  unbounded := 8389,
+  withTransforms := 26937,
+  pointFailures := [],
+  interfaceFailures := [],
+  differentialFailures := [] }
+(829, 517, 407)

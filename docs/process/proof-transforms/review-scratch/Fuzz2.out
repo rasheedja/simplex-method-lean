@@ -1,0 +1,15 @@
+{ total := 20000,
+  errors := 0,
+  infeasible := 11556,
+  optimal := 9916,
+  unbounded := 6891,
+  shifts := 21045,
+  splits := 16276,
+  fixes := 2682,
+  upperBounds := 30042,
+  entryOnFreshId := 16819,
+  pointFailures := [],
+  translateFailures := [],
+  byHandFailures := [] }
+(253, 1225, 351)
+nix develop -c lake env lean   23.91s user 0.28s system 98% cpu 24.513 total

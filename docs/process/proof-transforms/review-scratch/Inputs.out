@@ -1,0 +1,33 @@
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"
+[Linear.Simplex.VarTransform.split 1 11 12,
+ Linear.Simplex.VarTransform.shift 2 10 -3,
+ Linear.Simplex.VarTransform.split 3 8 9,
+ Linear.Simplex.VarTransform.addUpperBound 3 4,
+ Linear.Simplex.VarTransform.shift 4 7 -2,
+ Linear.Simplex.VarTransform.addUpperBound 4 2,
+ Linear.Simplex.VarTransform.fix 5 1,
+ Linear.Simplex.VarTransform.addUpperBound 6 5]
+"ok"
+"ok"
+"ok"
+"ok"
+"ok"

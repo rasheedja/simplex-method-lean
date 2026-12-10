@@ -58,11 +58,15 @@ solver `pivot.pivotEnteringRow l e row c`.
 
 ## Conventions
 
-As in `Proofs/Dict.lean`: no lemma here is `@[simp]`; an argument that a
-hypothesis determines is implicit; `Rat` arithmetic is closed by `grind` or a
-named `Rat.*` lemma. On the result of a map operation write
-`Dict.Sat (d.insert v row) x`, not `(d.insert v row).Sat x`; see the module
-doc of `Proofs/Dict.lean`.
+* No lemma here is `@[simp]`. The lookups and the helper lemmas have no
+  hypothesis, but they are used by name: as `simp` lemmas, a lookup next to
+  `mem_updatedRows` is rewritten by core's `getElem?_pos` first and gets
+  stuck.
+* As in `Proofs/Dict.lean`: an argument that a hypothesis determines is
+  implicit, and `Rat` arithmetic is closed by `grind` or a named `Rat.*`
+  lemma.
+* On the result of a map operation write `Dict.Sat (d.insert v row) x`, not
+  `(d.insert v row).Sat x`; see the module doc of `Proofs/Dict.lean`.
 -/
 
 namespace Linear.Simplex
@@ -330,7 +334,7 @@ theorem coeff_substitute (e : Var) (p r : DictValue) (v : Var) :
 the old row other than the entering variable. Only this direction holds: in
 the `none` branch of `pivot.substitute` the keys of the pivot row are not
 added. -/
-theorem mem_substitute (e : Var) (p r : DictValue) (v : Var)
+theorem mem_substitute {e : Var} {p r : DictValue} {v : Var}
     (h : v ∈ (pivot.substitute e p r).varMapSum) :
     v ∈ p.varMapSum ∨ (v ∈ r.varMapSum ∧ v ≠ e) := by
   unfold pivot.substitute pivot.filterOutEnteringVarTerm at h
@@ -387,7 +391,7 @@ theorem value_pivotEnteringRow (l e : Var) (row : DictValue) (c : SimplexNum) (x
 variable in the leaving row and the leaving variable has coefficient 0 there:
 the leaving equation `x l = row.value x`, solved for `x e`. It does not need
 `c ≠ 0`: when `c = 0` both sides are 0. -/
-theorem value_pivotEnteringRow_of_coeff_eq_zero (l e : Var) (row : DictValue) (c : SimplexNum)
+theorem value_pivotEnteringRow_of_coeff_eq_zero {l e : Var} {row : DictValue} {c : SimplexNum}
     (x : Assignment) (hc : row.varMapSum[e]? = some c) (hl : coeff row.varMapSum l = 0) :
     (pivot.pivotEnteringRow l e row c).value x = (x l - (row.value x - c * x e)) / c := by
   rw [value_pivotEnteringRow, coeff_of_getElem?_eq_some hc, hl, ite_self]
@@ -396,11 +400,11 @@ theorem value_pivotEnteringRow_of_coeff_eq_zero (l e : Var) (row : DictValue) (c
 /-- **The pivot row is the leaving equation solved for the entering variable.**
 With a nonzero pivot coefficient, an assignment satisfies the leaving row
 exactly when it satisfies the pivot row. -/
-theorem value_pivotEnteringRow_iff (l e : Var) (row : DictValue) (c : SimplexNum)
+theorem value_pivotEnteringRow_iff {l e : Var} {row : DictValue} {c : SimplexNum}
     (x : Assignment) (hc : row.varMapSum[e]? = some c) (hc0 : c ≠ 0)
     (hl : coeff row.varMapSum l = 0) :
     x l = row.value x ↔ x e = (pivot.pivotEnteringRow l e row c).value x := by
-  rw [value_pivotEnteringRow_of_coeff_eq_zero l e row c x hc hl]
+  rw [value_pivotEnteringRow_of_coeff_eq_zero x hc hl]
   constructor
   · intro h
     have hnum : x l - (row.value x - c * x e) = x e * c := by grind
@@ -428,7 +432,7 @@ theorem value_substitute (e : Var) (p r : DictValue) (x : Assignment) :
 
 /-- At an assignment that satisfies the pivot equation, substitution does not
 change the value of a row. -/
-theorem value_substitute_of_eq (e : Var) (p r : DictValue) (x : Assignment)
+theorem value_substitute_of_eq {e : Var} {p : DictValue} (r : DictValue) {x : Assignment}
     (h : x e = p.value x) : (pivot.substitute e p r).value x = r.value x := by
   rw [value_substitute, ← h, Rat.sub_self, Rat.mul_zero, Rat.add_zero]
 
@@ -451,14 +455,14 @@ theorem sat_updatedRows_iff (l e : Var) (d : Dict) (p : DictValue) (x : Assignme
   · intro hs
     have hpe : x e = p.value x := hs e p (getElem?_updatedRows_self l e d p)
     refine ⟨hpe, fun v r hve hvl hv => ?_⟩
-    rw [← value_substitute_of_eq e p r x hpe]
+    rw [← value_substitute_of_eq r hpe]
     exact hs v _ ((getElem?_updatedRows_eq_some_iff l e d p v _).mpr
       (Or.inr ⟨hve, hvl, r, hv, rfl⟩))
   · rintro ⟨hpe, hrest⟩ v r hv
     rcases (getElem?_updatedRows_eq_some_iff l e d p v r).mp hv with
       ⟨rfl, rfl⟩ | ⟨hve, hvl, r₀, hr₀, rfl⟩
     · exact hpe
-    · rw [value_substitute_of_eq e p r₀ x hpe]
+    · rw [value_substitute_of_eq r₀ hpe]
       exact hrest v r₀ hve hvl hr₀
 
 /-- A solution of the dictionary is a solution of the pivoted one. This
@@ -468,7 +472,7 @@ theorem pivot_sat_of_sat {l e : Var} {d d' : Dict} {row : DictValue} {c : Simple
     (hl : coeff row.varMapSum l = 0)
     (h : pivot l e d = .ok d') (x : Assignment) (hs : d.Sat x) : d'.Sat x := by
   rw [eq_updatedRows_of_pivot_eq_ok hrow hc h, sat_updatedRows_iff]
-  exact ⟨(value_pivotEnteringRow_iff l e row c x hc hc0 hl).mp (hs l row hrow),
+  exact ⟨(value_pivotEnteringRow_iff x hc hc0 hl).mp (hs l row hrow),
     fun v r _ _ hv => hs v r hv⟩
 
 /-- A solution of the pivoted dictionary is a solution of the original one.
@@ -485,7 +489,7 @@ theorem sat_of_pivot_sat {l e : Var} {d d' : Dict} {row : DictValue} {c : Simple
   · rw [hvl] at hv ⊢
     rw [hrow] at hv
     cases hv
-    exact (value_pivotEnteringRow_iff l e row c x hc hc0 hl).mpr hpe
+    exact (value_pivotEnteringRow_iff x hc hc0 hl).mpr hpe
   · have hve : v ≠ e := fun heq => he (heq ▸ mem_of_getElem?_eq_some hv)
     exact hrest v r hve hvl hv
 
@@ -587,7 +591,7 @@ theorem pivot_wellFormedKeys {l e : Var} {d d' : Dict} (hwf : d.WellFormedKeys)
   rcases (getElem?_updatedRows_eq_some_iff l e d _ v r).mp hv with
     ⟨_, rfl⟩ | ⟨_, _, r₀, hr₀, rfl⟩
   · exact hp b hb hbr
-  · rcases mem_substitute e _ r₀ b hbr with hbp | ⟨hbr₀, hbe⟩
+  · rcases mem_substitute hbr with hbp | ⟨hbr₀, hbe⟩
     · exact hp b hb hbp
     · rcases (mem_updatedRows l e d _ b).mp hb with hb' | ⟨hbd, _⟩
       · exact hbe hb'

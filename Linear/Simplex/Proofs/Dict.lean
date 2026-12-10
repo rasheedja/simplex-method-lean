@@ -40,10 +40,9 @@ record that the solver maintains more than `WellFormed` asks.
 
 ## Contents
 
-* Lookups and membership: two small lemmas that turn a lookup into a
-  membership fact.
 * `DictValue.value`: at the zero assignment, along a direction, under a change
-  at one variable, and under a change of assignment (`value_congr`).
+  at one variable, under a change of assignment (`value_congr`), and its sign
+  against the row's constant (`value_le_constant`, `constant_le_value`).
 * `Dict.WellFormed`: what it says about the row's own variable and about a
   variable with a nonzero coefficient; `Dict.WellFormedKeys`.
 * `Dict.extend`: its two defining equations; under `WellFormed` it is a
@@ -73,8 +72,6 @@ record that the solver maintains more than `WellFormed` asks.
 namespace Linear.Simplex
 
 set_option autoImplicit false
-
-universe u
 
 open Std
 
@@ -107,27 +104,6 @@ needs more than `WellFormed`. -/
 def Dict.WellFormedKeys (dict : Dict) : Prop :=
   ∀ (var : Var) (row : DictValue), dict[var]? = some row →
     ∀ basic, basic ∈ dict → basic ∉ row.varMapSum
-
-/-! ## Lookups and membership
-
-The definitions above speak of a row through a lookup `dict[var]? = some row`
-and of a basic variable through membership `basic ∈ dict`. These two lemmas go
-from the first to the second, for a dictionary and for an expression alike. -/
-
-/-- A key whose lookup succeeds is a member. With `d[v]? = some row` this says
-`v` is basic; with `row.varMapSum[e]? = some c` it says `e` is a key of the
-row. -/
-theorem mem_of_getElem?_eq_some {β : Type u} {m : TreeMap Var β} {k : Var} {b : β}
-    (h : m[k]? = some b) : k ∈ m :=
-  TreeMap.mem_iff_isSome_getElem?.mpr (by rw [h]; rfl)
-
-/-- A key whose lookup fails is not a member: in the `none` branch of a match
-on `d[v]?`, the variable `v` is not basic. -/
-theorem not_mem_of_getElem?_eq_none {β : Type u} {m : TreeMap Var β} {k : Var}
-    (h : m[k]? = none) : k ∉ m := by
-  intro hm
-  rw [TreeMap.mem_iff_isSome_getElem?, h] at hm
-  exact Bool.false_ne_true hm
 
 /-! ## `DictValue.value`
 
@@ -169,6 +145,23 @@ of `e`. With `t = 0` this is `DictValue.value_zero`. -/
 theorem DictValue.value_single (row : DictValue) (e : Var) (t : SimplexNum) :
     row.value (fun v => if v = e then t else 0) = row.constant + coeff row.varMapSum e * t := by
   rw [DictValue.value_update row (fun _ => 0) e t, DictValue.value_zero]
+  grind
+
+/-- A row's value is at most its constant when every term of the row is
+non-positive. With "no positive objective coefficient" this is the optimality
+bound. -/
+theorem DictValue.value_le_constant (row : DictValue) (x : Assignment)
+    (h : ∀ v, coeff row.varMapSum v * x v ≤ 0) : row.value x ≤ row.constant := by
+  have hle := evalLinear_nonpos row.varMapSum x h
+  rw [DictValue.value]
+  grind
+
+/-- A row's value is at least its constant when every term of the row is
+non-negative. -/
+theorem DictValue.constant_le_value (row : DictValue) (x : Assignment)
+    (h : ∀ v, 0 ≤ coeff row.varMapSum v * x v) : row.constant ≤ row.value x := by
+  have hle := evalLinear_nonneg row.varMapSum x h
+  rw [DictValue.value]
   grind
 
 end Value

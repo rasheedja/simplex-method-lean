@@ -3,13 +3,13 @@
 'Linear.Simplex.Dict.WellFormed' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.Dict.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.Dict.WellFormedKeys' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Linear.Simplex.mem_of_getElem?_eq_some' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Linear.Simplex.not_mem_of_getElem?_eq_none' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.DictValue.value_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.DictValue.value_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.DictValue.value_add_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.DictValue.value_update' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.DictValue.value_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.DictValue.value_le_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.DictValue.constant_le_value' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.Dict.WellFormed.coeff_self' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.Dict.WellFormed.not_mem_of_coeff_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.Dict.WellFormed.not_mem_of_getElem?_eq_some' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -94,5 +94,9 @@
 'Linear.Simplex.PivotCounterexamples.rowE0_getElem?' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.PivotCounterexamples.rowE0_coeff_leaving' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Linear.Simplex.PivotCounterexamples.he_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
-checked 107 theorems and 14 other declarations of the two modules
+'Linear.Simplex.mem_of_getElem?_eq_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.not_mem_of_getElem?_eq_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.minKey?_filter_eq_some_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dict and Pivot: checked 109 theorems and 14 other declarations
+MapLemmas and LinearExpr: checked 245 theorems and 15 other declarations
 all depend on at most propext, Classical.choice, Quot.sound

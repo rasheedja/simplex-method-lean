@@ -9,8 +9,10 @@ file states what each of them does, so that no later proof has to unfold one.
 There is nothing about `evalLinear` here: the value of an expression is the
 subject of `Proofs/LinearExpr.lean`, which builds on this file.
 
-Contents, one section per stand-in:
+Contents, one section per stand-in, after one about lookups in any map:
 
+* Lookups and membership: from a lookup `m[k]?` that has been matched on to
+  `k ∈ m` or `k ∉ m`.
 * `insertWith`: lookup and membership.
 * `withoutKeys`, `restrictKeys`: lookup and membership, for any key and value
   type (the solver applies them to expressions and to dictionaries).
@@ -49,6 +51,36 @@ set_option autoImplicit false
 universe u v w x
 
 open Std
+
+/-! ## Lookups and membership
+
+Not about a stand-in. The solver matches on a lookup `m[k]?`, and the
+statements about its maps speak of membership `k ∈ m`. These two lemmas go
+from a branch of such a match to the membership fact, for any map: an
+expression, a dictionary or a result map. `Std` has the equivalence
+`TreeMap.mem_iff_isSome_getElem?` and, from `k ∉ m` to the lookup,
+`TreeMap.getElem?_eq_none`. -/
+
+section Lookups
+
+variable {α : Type u} {β : Type v} {cmp : α → α → Ordering} [TransCmp cmp]
+
+/-- A key whose lookup succeeds is a member: in the `some b` branch of a match
+on `m[k]?`, the key is present. For a dictionary `d[v]? = some row` this says
+`v` is basic; for an expression `expr[v]? = some c` it says `v` is a key. -/
+theorem mem_of_getElem?_eq_some {m : TreeMap α β cmp} {k : α} {b : β} (h : m[k]? = some b) :
+    k ∈ m :=
+  TreeMap.mem_iff_isSome_getElem?.mpr (by rw [h]; rfl)
+
+/-- A key whose lookup fails is not a member: in the `none` branch of a match
+on `m[k]?`, the key is absent. For a dictionary this says `k` is not basic. -/
+theorem not_mem_of_getElem?_eq_none {m : TreeMap α β cmp} {k : α} (h : m[k]? = none) :
+    k ∉ m := by
+  intro hm
+  rw [TreeMap.mem_iff_isSome_getElem?, h] at hm
+  exact Bool.false_ne_true hm
+
+end Lookups
 
 /-! ## `insertWith` -/
 

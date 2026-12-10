@@ -862,7 +862,7 @@ theorem minKey?_filter_eq_none (expr : VarLitMapSum) (p : Var → SimplexNum →
 theorem minKey?_filter_eq_some_coeff (expr : VarLitMapSum) (p : Var → SimplexNum → Bool) (k : Var)
     (h : (expr.filter p).minKey? = some k) : k ∈ expr ∧ p k (coeff expr k) = true := by
   obtain ⟨c, hc, hp⟩ := minKey?_filter_eq_some expr p k h
-  refine ⟨TreeMap.mem_iff_isSome_getElem?.mpr (by rw [hc]; rfl), ?_⟩
+  refine ⟨mem_of_getElem?_eq_some hc, ?_⟩
   rw [coeff_of_getElem?_eq_some hc]
   exact hp
 

@@ -472,3 +472,158 @@ Little. The scratch proofs were right, and the work was reorganising them.
 
 `.lake/build` was deleted and rebuilt for the verification. Nothing is
 committed or staged.
+
+---
+
+# Fix round 1
+
+All four findings of `review-round1.md` are applied as the review proposes.
+No existing statement changes meaning, and the verification passes again from
+a deleted build directory. Base: 478a784.
+
+Where this section and the text above differ, this section is the current
+state: the statements of the four lemmas of finding 3, the home of the two
+lookup lemmas, and the counts.
+
+## What changed
+
+| # | Finding | Change | Files |
+|---|---|---|---|
+| 1 | no lemma about the sign of a row's value | `DictValue.value_le_constant` and `DictValue.constant_le_value` added after `DictValue.value_single` | `Dict.lean` |
+| 2 | the two lookup lemmas belong in the library | `mem_of_getElem?_eq_some` and `not_mem_of_getElem?_eq_none` moved, stated for any `α β cmp` with `[TransCmp cmp]`; the first used at the inline proof in `minKey?_filter_eq_some_coeff` | `MapLemmas.lean`, `Dict.lean`, `LinearExpr.lean` |
+| 3 | explicit arguments that a hypothesis determines | made implicit in four lemmas; six uses updated | `Pivot.lean` |
+| 4 | the reason given for "no `@[simp]`" | the note reworded as the review gives it | `Pivot.lean` |
+
+### 1. The sign of a row's value
+
+```lean
+theorem DictValue.value_le_constant (row : DictValue) (x : Assignment)
+    (h : ∀ v, coeff row.varMapSum v * x v ≤ 0) : row.value x ≤ row.constant
+theorem DictValue.constant_le_value (row : DictValue) (x : Assignment)
+    (h : ∀ v, 0 ≤ coeff row.varMapSum v * x v) : row.constant ≤ row.value x
+```
+
+Statements, doc comments and proofs are the review's. Each is
+`evalLinear_nonpos` or `evalLinear_nonneg` and one `grind` on the resulting
+`Rat` inequality. The module doc's list of contents mentions them.
+
+### 2. The lookup lemmas, in `MapLemmas.lean`
+
+```lean
+theorem mem_of_getElem?_eq_some {m : TreeMap α β cmp} {k : α} {b : β} (h : m[k]? = some b) :
+    k ∈ m
+theorem not_mem_of_getElem?_eq_none {m : TreeMap α β cmp} {k : α} (h : m[k]? = none) :
+    k ∉ m
+```
+
+`MapLemmas.lean` had one section per stand-in and none for plain lookups, so
+they are in a new first section, "Lookups and membership", with their own
+`variable` line, and the module doc's contents list names it. Neither is
+`@[simp]`: each has a hypothesis.
+
+In `Dict.lean` the two lemmas, their section and the `universe u` line that
+only they used are gone. No call site in `Dict.lean` or `Pivot.lean` changed.
+
+`LinearExpr.lean:865` now reads `refine ⟨mem_of_getElem?_eq_some hc, ?_⟩`.
+That is the only edit to that file. `MapLemmas.lean:262` proves the same fact
+inline inside `getElem?_combineVarLitMapSums`; the review did not name it and
+I left it.
+
+### 3. Implicit arguments
+
+| Lemma | Now implicit | Still explicit |
+|---|---|---|
+| `value_pivotEnteringRow_of_coeff_eq_zero` | `l e row c` | `x`, `hc`, `hl` |
+| `value_pivotEnteringRow_iff` | `l e row c` | `x`, `hc`, `hc0`, `hl` |
+| `value_substitute_of_eq` | `e p x` | `r`, `h` |
+| `mem_substitute` | `e p r v` | `h` |
+
+```lean
+theorem value_pivotEnteringRow_of_coeff_eq_zero {l e : Var} {row : DictValue} {c : SimplexNum}
+    (x : Assignment) (hc : row.varMapSum[e]? = some c) (hl : coeff row.varMapSum l = 0) :
+    (pivot.pivotEnteringRow l e row c).value x = (x l - (row.value x - c * x e)) / c
+theorem value_pivotEnteringRow_iff {l e : Var} {row : DictValue} {c : SimplexNum}
+    (x : Assignment) (hc : row.varMapSum[e]? = some c) (hc0 : c ≠ 0)
+    (hl : coeff row.varMapSum l = 0) :
+    x l = row.value x ↔ x e = (pivot.pivotEnteringRow l e row c).value x
+theorem value_substitute_of_eq {e : Var} {p : DictValue} (r : DictValue) {x : Assignment}
+    (h : x e = p.value x) : (pivot.substitute e p r).value x = r.value x
+theorem mem_substitute {e : Var} {p r : DictValue} {v : Var}
+    (h : v ∈ (pivot.substitute e p r).varMapSum) :
+    v ∈ p.varMapSum ∨ (v ∈ r.varMapSum ∧ v ≠ e)
+```
+
+The uses now read `value_pivotEnteringRow_iff x hc hc0 hl`,
+`value_substitute_of_eq r hpe` and `mem_substitute hbr`.
+
+One note for callers of `value_substitute_of_eq`: Lean reads `x` and `e` off
+the hypothesis `x e = p.value x` when `x` is a variable, as at both uses here.
+For a literal assignment such as `fun _ => 0` the hypothesis no longer shows
+`x e`, and Lean takes them from the expected type instead; I checked that this
+works with the goal stated. Where there is no expected type I expect they need
+to be given by name, `(x := fun _ => 0) (e := e)`; that case I did not test.
+
+### 4. The `@[simp]` note
+
+The "Conventions" paragraph of `Pivot.lean` is now three bullets. The first is
+the review's text:
+
+> No lemma here is `@[simp]`. The lookups and the helper lemmas have no
+> hypothesis, but they are used by name: as `simp` lemmas, a lookup next to
+> `mem_updatedRows` is rewritten by core's `getElem?_pos` first and gets
+> stuck.
+
+## Verification
+
+Run after the last edit under `Linear/`.
+
+| Step | Result |
+|---|---|
+| `rm -rf .lake/build`, then `nix develop -c lake build` | exit 0, 26 jobs, no errors, no warnings |
+| `nix develop -c lake build Test` | exit 0, 18 jobs, no errors, no warnings |
+| whole-word grep for `sorry`, `axiom`, `native_decide`, `unsafe`, `partial` in `Linear/` and `Linear.lean` | no hits |
+| bare `simp` in `Dict.lean` and `Pivot.lean` | none |
+| `axioms.out`, regenerated | 97 named declarations, each `[propext, Classical.choice, Quot.sound]` |
+| completeness check | "Dict and Pivot: checked 109 theorems and 14 other declarations", "MapLemmas and LinearExpr: checked 245 theorems and 15 other declarations", "all depend on at most propext, Classical.choice, Quot.sound" |
+
+Two notes on these:
+
+- **The clean build was slow, and it was the machine, not the code.** Every
+  module compiled in under two seconds, but lake reported 898 s for the
+  import-only `Linear` and 257 s for `Test`. Compiled directly, `Linear.lean`
+  takes 0.5 s and `Test.lean` 0.7 s. The load average was 31 at the time.
+- **I regenerated `impl-check/Axioms.lean` as well as `axioms.out`.** The brief
+  lists four files to edit and asks for `axioms.out` to be regenerated; the
+  list in `Axioms.lean` is what produces it, so it had to follow the files. It
+  now also prints the two moved lemmas and `minKey?_filter_eq_some_coeff`, and
+  its completeness check walks the two library modules this round edited as
+  well as the two new ones.
+
+The counts: `Dict.lean` still has 5 definitions and 26 theorems (two moved
+out, two added), `Pivot.lean` is unchanged at 32 theorems plus the
+counterexample namespace. The walk finds 109 theorems where it found 107,
+because each of the two new lemmas brings one auxiliary theorem
+(`value_le_constant._proof_1_2`, `constant_le_value._proof_1_2`).
+The library walk finds 245 where `proof-linear-expr` recorded 243: the two
+moved lemmas.
+
+## The reviewer's scratch files
+
+Checked against the new tree, for whoever reruns them. I did not edit them.
+
+| File | Now | Why |
+|---|---|---|
+| `review-scratch/NextStep.lean` | no errors | |
+| `review-scratch/Axioms.lean` | no errors | |
+| `review-scratch/Statements.lean` | 3 errors, lines 114, 119, 254 | it applies three of the lemmas of finding 3 with the arguments that are now implicit |
+| `review-scratch/Proposals.lean` | 2 errors, lines 27, 35 | it declares the two lemmas of finding 1, which the library now has |
+
+All five are the expected effect of accepting findings 1 and 3.
+
+## Files changed in this round
+
+- `Linear/Simplex/Proofs/Dict.lean`, `Pivot.lean`, `MapLemmas.lean`, `LinearExpr.lean`
+- `docs/process/proof-pivot/impl-check/Axioms.lean`, `axioms.out`, `report.md`
+- `docs/process/proof-pivot/fix-round1.done`
+
+No git writes. Nothing is committed or staged.

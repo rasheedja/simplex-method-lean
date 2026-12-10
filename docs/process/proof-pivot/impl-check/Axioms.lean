@@ -3,11 +3,14 @@ import Linear
 
 /-!
 `#print axioms` for every theorem and definition of
-`Linear/Simplex/Proofs/Dict.lean` and `Linear/Simplex/Proofs/Pivot.lean`.
-The list below is generated from the `theorem`/`def` lines of the two files.
+`Linear/Simplex/Proofs/Dict.lean` and `Linear/Simplex/Proofs/Pivot.lean`, and
+for the three declarations fix round 1 added or changed in the lemma library.
+The lists for the two files are generated from their `theorem`/`def` lines.
 The command at the end is the completeness check: it walks every declaration
-Lean recorded for the two modules (auxiliary ones included) and fails if any
+Lean recorded for the modules (auxiliary ones included) and fails if any
 depends on an axiom other than `propext`, `Classical.choice`, `Quot.sound`.
+It walks the two new modules, and then the two library modules that fix
+round 1 edited.
 
     nix develop -c lake env lean docs/process/proof-pivot/impl-check/Axioms.lean \
       > docs/process/proof-pivot/axioms.out 2>/dev/null
@@ -26,13 +29,13 @@ open Linear.Simplex
 #print axioms Dict.WellFormed
 #print axioms Dict.extend
 #print axioms Dict.WellFormedKeys
-#print axioms mem_of_getElem?_eq_some
-#print axioms not_mem_of_getElem?_eq_none
 #print axioms DictValue.value_congr
 #print axioms DictValue.value_zero
 #print axioms DictValue.value_add_mul
 #print axioms DictValue.value_update
 #print axioms DictValue.value_single
+#print axioms DictValue.value_le_constant
+#print axioms DictValue.constant_le_value
 #print axioms Dict.WellFormed.coeff_self
 #print axioms Dict.WellFormed.not_mem_of_coeff_ne_zero
 #print axioms Dict.WellFormed.not_mem_of_getElem?_eq_some
@@ -119,23 +122,33 @@ open Linear.Simplex
 #print axioms PivotCounterexamples.rowE0_coeff_leaving
 #print axioms PivotCounterexamples.he_needed
 
+/-! ## Fix round 1: moved to `MapLemmas.lean`, and the use in `LinearExpr.lean` -/
+
+#print axioms mem_of_getElem?_eq_some
+#print axioms not_mem_of_getElem?_eq_none
+#print axioms minKey?_filter_eq_some_coeff
+
 /-! ## Completeness check -/
 
 open Lean in
 #eval show CoreM Unit from do
   let env ← getEnv
-  let modules := [`Linear.Simplex.Proofs.Dict, `Linear.Simplex.Proofs.Pivot]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut theorems := 0
-  let mut others := 0
+  let groups : List (String × List Name) :=
+    [("Dict and Pivot", [`Linear.Simplex.Proofs.Dict, `Linear.Simplex.Proofs.Pivot]),
+     ("MapLemmas and LinearExpr",
+      [`Linear.Simplex.Proofs.MapLemmas, `Linear.Simplex.Proofs.LinearExpr])]
   let mut bad : Array (Name × Array Name) := #[]
-  for (name, info) in env.constants.toList do
-    let some idx := env.getModuleIdxFor? name | continue
-    unless modules.contains env.header.moduleNames[idx.toNat]! do continue
-    if info matches .thmInfo _ then theorems := theorems + 1 else others := others + 1
-    let axioms ← collectAxioms name
-    unless axioms.all (allowed.contains ·) do bad := bad.push (name, axioms)
-  IO.println s!"checked {theorems} theorems and {others} other declarations of the two modules"
+  for (label, modules) in groups do
+    let mut theorems := 0
+    let mut others := 0
+    for (name, info) in env.constants.toList do
+      let some idx := env.getModuleIdxFor? name | continue
+      unless modules.contains env.header.moduleNames[idx.toNat]! do continue
+      if info matches .thmInfo _ then theorems := theorems + 1 else others := others + 1
+      let axioms ← collectAxioms name
+      unless axioms.all (allowed.contains ·) do bad := bad.push (name, axioms)
+    IO.println s!"{label}: checked {theorems} theorems and {others} other declarations"
   if bad.isEmpty then
     IO.println "all depend on at most propext, Classical.choice, Quot.sound"
   else

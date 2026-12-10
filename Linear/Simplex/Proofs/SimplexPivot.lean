@@ -75,7 +75,9 @@ constant of one step (the last conjunct of `simplexPivot_step`).
 
 ## Conventions
 
-* No lemma here is `@[simp]`: each has a hypothesis and is used by name.
+* No lemma here is `@[simp]`: each is used by name. `mem_ratios` and
+  `ratioLt_irrefl` have no hypothesis, but the first rewrites into an `∃` and
+  the second is about one expression of the solver.
 * As in `Proofs/Pivot.lean`: an argument that a hypothesis determines is
   implicit, and `Rat` arithmetic is closed by `grind` or a named `Rat.*`
   lemma.

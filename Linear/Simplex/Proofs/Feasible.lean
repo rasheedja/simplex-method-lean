@@ -34,9 +34,9 @@ part of what a reader of those theorems has to trust.
 * **`Feasible` does not say that `z` has a row.** The dictionary phase one
   returns has no objective row when there are no artificial variables, and it
   must be `Feasible` all the same: phase two inserts its objective row into
-  it, and its basic solution is the feasible point the solver reports. A
-  theorem that needs the row of `z` takes `d[z]? = some rowz` or `z ∈ d` as a
-  hypothesis of its own.
+  it, and its basic solution is the witness that the system is feasible
+  (`Sound.feasible`). A theorem that needs the row of `z` takes
+  `d[z]? = some rowz` or `z ∈ d` as a hypothesis of its own.
 * **`FeasiblePoint` constrains every variable other than `z`**, including
   variables the dictionary does not mention. The points this file builds are 0
   or `t ≥ 0` at every non-basic variable, so they meet the condition with no

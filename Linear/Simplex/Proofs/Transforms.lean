@@ -69,6 +69,8 @@ The others appear only in statements of this file and of
 * The record-update stand-ins `withLhs`, `withRhs`, `withObjective`.
 * `shiftVarInMap`, `splitVarInMap`: keys and value.
 * One constraint under `shift`, `split` and `fix`.
+* Freshness read as coefficients: `coeff_objective_of_not_mentions`,
+  `coeff_lhs_of_not_mentions`.
 * One transform: constraints, objective, mentioned variables.
 * A list of transforms: the equations for `[]`, `::` and `++`, then the same
   three facts.

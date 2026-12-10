@@ -1,0 +1,4 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-transforms'
+@not_feasibleNonneg_of_forall_nonneg : ∀ {objs : List ObjectiveFunction} {cs : List PolyConstraint} {y : Assignment},
+  (∀ (y' : Assignment), (∀ (var : Var), 0 ≤ y' var) → ¬∀ (c : PolyConstraint), c ∈ cs → PolyConstraint.Holds y' c) →
+    ¬FeasibleNonneg objs cs y

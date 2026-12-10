@@ -1,0 +1,28 @@
+fuel : Nat
+dm : VarDomainMap
+objs : List ObjectiveFunction
+cs : List PolyConstraint
+result : SimplexResult
+h :
+  (have originalVars := collectAllVars objs cs;
+    match preprocess originalVars objs dm cs with
+    | (transformedObjs, transformedConstraints, transforms) =>
+      have objectiveVars := unions (List.map (fun obj => keysSet obj.objective) transformedObjs);
+      have fixedVars :=
+        TreeSet.ofList
+          (List.filterMap
+            (fun x =>
+              match x with
+              | VarTransform.fix fixedVar value => some fixedVar
+              | x => none)
+            transforms)
+          compare;
+      do
+      let mFeasibleSystem ← findFeasibleSolutionReserving fuel (objectiveVars ∪ fixedVars) transformedConstraints
+      match mFeasibleSystem with
+        | none => pure { feasibleSystem := none, objectiveResults := [] }
+        | some feasibleSystem => do
+          let objResults ← optimizeAllObjectives fuel originalVars transforms feasibleSystem (objs.zip transformedObjs)
+          pure { feasibleSystem := some feasibleSystem, objectiveResults := objResults }) =
+    Except.ok result
+⊢ True

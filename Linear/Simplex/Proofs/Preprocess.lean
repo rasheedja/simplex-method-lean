@@ -881,7 +881,7 @@ theorem isOptimal_decode
   rw [isMax_foldr_applyTransformToObjective] at hbest
   rw [← value_congr_of_mentions hagree hobj, value_decode_preprocess h hobj y,
     value_decode_preprocess h hobj y']
-  split at hbest <;> simp only [*, ↓reduceIte] <;> grind
+  by_cases hmax : isMax obj = true <;> simp only [hmax, ↓reduceIte] at hbest ⊢ <;> grind
 
 /-- **Unbounded.** If the transformed problem is unbounded for the transform
 of an objective, the caller's problem is unbounded for that objective: a bound
@@ -898,7 +898,7 @@ theorem isUnbounded_of_preprocess
   rw [beats_iff] at hbeat ⊢
   rw [isMax_foldr_applyTransformToObjective] at hbeat
   rw [value_decode_preprocess h hobj y]
-  split at hbeat <;> simp only [*, ↓reduceIte] <;> grind
+  by_cases hmax : isMax obj = true <;> simp only [hmax, ↓reduceIte] at hbeat ⊢ <;> grind
 
 /-- **`postprocess`, optimal.** What `twoPhaseSimplex` reports for an optimal
 point of the transformed problem is optimal for the caller's problem, and its

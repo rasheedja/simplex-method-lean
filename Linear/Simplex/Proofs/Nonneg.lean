@@ -42,8 +42,9 @@ they are what the final assembly has to establish about the phases.
   - a point that is feasible in the sense of the specification says nothing
     about the variables the problem does not mention.
 
-  The last four lemmas of this file carry one form to the other, in both
-  directions. The assembly uses them; the phases need not import this file.
+  The lemmas of the last section carry one form to the other, in both
+  directions. The assembly uses them; the phases need this file for
+  `mem_collectAllVars` at most.
 * **The objective list is a parameter.** `Mentions` looks at all objectives of
   the call, so the rewritten problem is the pair of all rewritten objectives
   and the rewritten constraints, for each objective that is optimised. With a
@@ -64,7 +65,7 @@ they are what the final assembly has to establish about the phases.
   `isUnbounded_iff_isUnboundedNonneg`.
 * The bridge to "non-negative at every variable": `feasibleNonneg_of_nonneg`,
   `feasibleNonneg_of_nonneg_of_ne`, `FeasibleNonneg.exists_nonneg`,
-  `isOptimalNonneg_of_forall_nonneg`,
+  `not_feasibleNonneg_of_forall_nonneg`, `isOptimalNonneg_of_forall_nonneg`,
   `isUnboundedNonneg_of_forall_exists_nonneg`, and `FeasibleNonneg.of_objs`.
 
 ## Conventions
@@ -207,7 +208,7 @@ three definitions.
 * The reported point, `≥ 0` except at the objective variable, is a
   `FeasibleNonneg` point: `feasibleNonneg_of_nonneg_of_ne`.
 * If no solution is `≥ 0` everywhere, there is no `FeasibleNonneg` point:
-  `FeasibleNonneg.exists_nonneg`.
+  `not_feasibleNonneg_of_forall_nonneg`.
 * A point that is no worse than every solution that is `≥ 0` everywhere is
   `IsOptimalNonneg`: `isOptimalNonneg_of_forall_nonneg`.
 * If solutions that are `≥ 0` everywhere beat every bound, the problem is
@@ -258,6 +259,15 @@ theorem FeasibleNonneg.exists_nonneg (h : FeasibleNonneg objs cs y) :
       exact Rat.le_refl
   · exact (holds_congr c y _
       (fun var hvar => (ite_eq_left (Or.inr ⟨c, hc, hvar⟩)).symm)).mp (h.1 c hc)
+
+/-- Infeasible: if no assignment that is non-negative at every variable
+satisfies the constraints, there is no `FeasibleNonneg` point, whatever the
+objectives. -/
+theorem not_feasibleNonneg_of_forall_nonneg
+    (h : ∀ y' : Assignment, (∀ var, 0 ≤ y' var) → ¬ ∀ c ∈ cs, c.Holds y') :
+    ¬ FeasibleNonneg objs cs y := fun hy =>
+  let ⟨y', h0, hcs, _⟩ := hy.exists_nonneg
+  h y' h0 hcs
 
 /-- Optimal: it is enough to be no worse than the competitors that are
 non-negative at every variable, which is what a dictionary argument gives. The

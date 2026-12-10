@@ -24,6 +24,9 @@ Contents, one section per stand-in, after one about lookups in any map:
   and the introduction form that shows a run answers.
 * `minimumBy`: when it is `none`, that its result is a member, and that nothing
   is below its result.
+* Order and division on `Rat`: `a ≤ b / c` without the division, and the sign
+  of a quotient with a positive divisor. Not about a stand-in; the ratio test
+  compares quotients, and core has only the strict forms.
 * `signum`: the three values, and what equal signs say about a quotient.
 
 Conventions:
@@ -580,6 +583,30 @@ theorem minimumBy_not_lt (lt : α → α → Bool) (hirr : ∀ a, lt a a = false
     exact hirr x
 
 end MinimumBy
+
+/-! ## Order and division on `Rat`
+
+Not about a stand-in. The ratio test of `simplexPivot` compares quotients
+`constant / (-coeff)` with a positive divisor, and `toTableauRow` reads the
+sign of a quotient. Core has the strict forms `Rat.lt_div_iff` and
+`Rat.div_lt_iff`, no `≤` form, and no lemma for the sign of a quotient. -/
+
+section RatOrder
+
+/-- `a ≤ b / c` for a positive divisor, without the division: the `≤` form of
+core's `Rat.lt_div_iff`. It turns "the step is at most the ratio of this row"
+into an inequality between products, which `grind` can use. -/
+theorem le_div_iff_mul_le {a b c : SimplexNum} (hc : 0 < c) : a ≤ b / c ↔ a * c ≤ b := by
+  rw [← Rat.not_lt, ← Rat.not_lt, Rat.div_lt_iff hc]
+
+/-- A non-negative number divided by a positive one is non-negative. Every
+ratio of the ratio test is such a quotient, so the step of a pivot is never
+negative. -/
+theorem div_nonneg_of_pos {a b : SimplexNum} (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
+  rw [Rat.div_def]
+  exact Rat.mul_nonneg ha (Rat.le_of_lt (Rat.inv_pos.mpr hb))
+
+end RatOrder
 
 /-! ## `signum` -/
 

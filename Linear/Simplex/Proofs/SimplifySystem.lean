@@ -25,11 +25,11 @@ system. A later proof cites these theorems and does not look inside
 theorem simplifySystem_holds_iff (constraints : List PolyConstraint) (x : Assignment) :
     (∀ c ∈ simplifySystem constraints, c.Holds x) ↔ (∀ c ∈ constraints, c.Holds x)
 
-theorem not_holds_of_contradictingConstantConstraints_ne_nil
+theorem not_holds_of_contradictingConstantConstraints_ne_nil {constraints : List PolyConstraint}
     (h : contradictingConstantConstraints constraints ≠ []) (x : Assignment) :
     ¬ ∀ c ∈ constraints, c.Holds x
 
-theorem variableConstraints_holds_iff
+theorem variableConstraints_holds_iff {constraints : List PolyConstraint}
     (h : contradictingConstantConstraints constraints = []) (x : Assignment) :
     (∀ c ∈ (simplifySystem constraints).filter (fun c => !isConstantConstraint c), c.Holds x)
       ↔ (∀ c ∈ constraints, c.Holds x)
@@ -86,6 +86,9 @@ Not proved, because nothing needs it: anything about `firstKindCount` or
   implicit.
 * A filter is taken apart with `mem_variableConstraints` and
   `mem_contradictingConstantConstraints`, not with `List.mem_filter`.
+* `RelationKind.Rel`, `SummaryOf` and `SummariesInv` are definitions for the
+  proofs of this file. No main theorem mentions them, and a later file should
+  not either.
 -/
 
 namespace Linear.Simplex
@@ -101,7 +104,7 @@ section Relations
 /-- The relation a `RelationKind` stands for. `simplifySystem` decides by the
 kind alone, so the proofs about it read a constraint as "this relation,
 between the value of the left-hand side and the right-hand side"
-(`holds_iff_rel`). -/
+(`holds_iff_rel`). For the proofs of this file only. -/
 def RelationKind.Rel : RelationKind → SimplexNum → SimplexNum → Prop
   | .relationLeq, a, b => a ≤ b
   | .relationGeq, a, b => a ≥ b
@@ -216,7 +219,8 @@ theorem mergeRelationSummary_otherKindPresent (new older : RelationSummary) :
   simp only [mergeRelationSummary, Bool.or_eq_true, bne_iff_ne]
 
 /-- What the summary `s` stored at key `k` says about the constraints `cs`.
-`firstKindCount` is not mentioned: no proof needs it. -/
+`firstKindCount` is not mentioned: no proof needs it. For the proofs of this
+file only. -/
 structure SummaryOf (cs : List PolyConstraint) (k : ConstraintKey) (s : RelationSummary) :
     Prop where
   /-- Some constraint carries the key with the summary's relation. -/

@@ -1,0 +1,753 @@
+## pivot
+== pivot-1 | the leaving row is solved for the entering variable and substituted into the rest (spec 2416)
+fn: pivot
+arg: 6
+arg: 1
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1),(3,1 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 5 % 1}),(6,DictValue {varMapSum = fromList [(1,(-1) % 1),(3,2 % 1)], constant = 4 % 1}),(7,DictValue {varMapSum = fromList [(1,3 % 1),(2,4 % 1),(3,(-1) % 1)], constant = 2 % 1})]
+result: fromList [(1,DictValue {varMapSum = fromList [(3,2 % 1),(6,(-1) % 1)], constant = 4 % 1}),(4,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,(-1) % 1),(6,1 % 1)], constant = (-2) % 1}),(5,DictValue {varMapSum = fromList [(2,(-2) % 1),(3,2 % 1),(6,(-1) % 1)], constant = 9 % 1}),(7,DictValue {varMapSum = fromList [(2,4 % 1),(3,5 % 1),(6,(-3) % 1)], constant = 14 % 1})]
+== pivot-2 | a fractional pivot coefficient, and a row that does not mention the entering variable
+fn: pivot
+arg: 4
+arg: 3
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1),(3,(-3) % 4)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 5 % 1}),(6,DictValue {varMapSum = fromList [(1,(-1) % 1),(3,2 % 1)], constant = 4 % 1}),(7,DictValue {varMapSum = fromList [(1,3 % 1),(2,4 % 1),(3,(-1) % 1)], constant = 2 % 1}),(8,DictValue {varMapSum = fromList [(1,2 % 3),(2,(-5) % 1)], constant = 1 % 7})]
+result: fromList [(3,DictValue {varMapSum = fromList [(1,(-4) % 3),(2,(-4) % 3),(4,(-4) % 3)], constant = 8 % 3}),(5,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 5 % 1}),(6,DictValue {varMapSum = fromList [(1,(-11) % 3),(2,(-8) % 3),(4,(-8) % 3)], constant = 28 % 3}),(7,DictValue {varMapSum = fromList [(1,13 % 3),(2,16 % 3),(4,4 % 3)], constant = (-2) % 3}),(8,DictValue {varMapSum = fromList [(1,2 % 3),(2,(-5) % 1)], constant = 1 % 7})]
+== pivot-3 | an explicit zero coefficient on the entering variable in another row stays a key
+fn: pivot
+arg: 5
+arg: 2
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1),(3,1 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 5 % 1}),(6,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,0 % 1),(3,2 % 1)], constant = 4 % 1}),(7,DictValue {varMapSum = fromList [(1,3 % 1),(2,4 % 1),(3,(-1) % 1)], constant = 2 % 1})]
+result: fromList [(2,DictValue {varMapSum = fromList [(1,1 % 2),(5,(-1) % 2)], constant = 5 % 2}),(4,DictValue {varMapSum = fromList [(1,(-3) % 2),(3,1 % 1),(5,1 % 2)], constant = (-1) % 2}),(6,DictValue {varMapSum = fromList [(1,(-1) % 1),(3,2 % 1),(5,0 % 1)], constant = 4 % 1}),(7,DictValue {varMapSum = fromList [(1,5 % 1),(3,(-1) % 1),(5,(-2) % 1)], constant = 12 % 1})]
+== pivot-4 | terms that cancel leave an explicit zero
+fn: pivot
+arg: 4
+arg: 1
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,1 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 3 % 1})]
+result: fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1),(4,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(2,2 % 1),(4,(-1) % 1)], constant = 5 % 1})]
+## collectAllVars and computeObjective
+== collect-1 | variables of mixed constraints (spec 1857)
+fn: collectAllVars
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(2,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(3,1 % 1)], rhs = 5 % 1},EQ {lhs = fromList [(4,1 % 1)], rhs = 7 % 1}]
+result: fromList [1,2,3,4]
+== collect-2 | an empty objective (spec 1866)
+fn: collectAllVars
+arg: [Max {objective = fromList []}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: fromList [1]
+== collect-3 | variables in several places are collected once (spec 1876)
+fn: collectAllVars
+arg: [Max {objective = fromList [(1,1 % 1),(2,2 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,3 % 1),(3,4 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,5 % 1),(3,6 % 1)], rhs = 5 % 1}]
+result: fromList [1,2,3]
+== collect-4 | a zero coefficient still counts, and several objectives
+fn: collectAllVars
+arg: [Min {objective = fromList [(9,0 % 1)]},Max {objective = fromList [(4,1 % 1)]}]
+arg: [EQ {lhs = fromList [(2,1 % 1),(7,0 % 1)], rhs = 0 % 1}]
+result: fromList [2,4,7,9]
+== collect-5 | nothing to collect
+fn: collectAllVars
+arg: []
+arg: []
+result: fromList []
+== objective-value-1 | a variable without a value counts as zero
+fn: computeObjective
+arg: Max {objective = fromList [(1,2 % 1),(2,(-3) % 1),(3,1 % 2)]}
+arg: fromList [(1,4 % 1),(3,6 % 1),(5,100 % 1)]
+result: 11 % 1
+== objective-value-2 | the direction of the objective does not matter
+fn: computeObjective
+arg: Min {objective = fromList [(1,(-2) % 3),(2,5 % 1)]}
+arg: fromList [(1,9 % 4),(2,(-1) % 10)]
+result: (-2) % 1
+== objective-value-3 | the empty objective
+fn: computeObjective
+arg: Max {objective = fromList []}
+arg: fromList [(1,4 % 1)]
+result: 0 % 1
+## getTransform and generateTransform
+== get-transform-1 | non-negative (spec 1886)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}
+result: ([],0)
+== get-transform-2 | a positive lower bound (spec 1892)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (5 % 1), upperBound = Nothing}
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = 5 % 1}],1)
+== get-transform-3 | a fractional positive lower bound (spec 1895)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (3 % 2), upperBound = Nothing}
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = 3 % 2}],1)
+== get-transform-4 | a negative lower bound (spec 1898)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing}
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = (-5) % 1}],1)
+== get-transform-5 | a fractional negative lower bound (spec 1901)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just ((-7) % 3), upperBound = Nothing}
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = (-7) % 3}],1)
+== get-transform-6 | unbounded (spec 1904)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Nothing, upperBound = Nothing}
+result: ([Split {originalVar = 1, posVar = 10, negVar = 11}],2)
+== get-transform-7 | an upper bound only (spec 1907)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Nothing, upperBound = Just (5 % 1)}
+result: ([Split {originalVar = 1, posVar = 10, negVar = 11},AddUpperBound {var = 1, bound = 5 % 1}],2)
+== get-transform-8 | a bounded range (spec 1910)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (2 % 1), upperBound = Just (10 % 1)}
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = 2 % 1},AddUpperBound {var = 1, bound = 10 % 1}],1)
+== get-transform-9 | a bounded range with a negative lower bound (spec 1913)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just ((-5) % 1), upperBound = Just (10 % 1)}
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = (-5) % 1},AddUpperBound {var = 1, bound = 10 % 1}],1)
+== get-transform-10 | coincident bounds (spec 1916)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (3 % 1), upperBound = Just (3 % 1)}
+result: ([Fix {var = 1, value = 3 % 1}],0)
+== get-transform-11 | fixed at zero (spec 1919)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (0 % 1), upperBound = Just (0 % 1)}
+result: ([Fix {var = 1, value = 0 % 1}],0)
+== get-transform-12 | a fractional coincident bound (spec 1922)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (3 % 2), upperBound = Just (3 % 2)}
+result: ([Fix {var = 1, value = 3 % 2}],0)
+== get-transform-13 | a negative coincident bound (spec 1925)
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just ((-5) % 1), upperBound = Just ((-5) % 1)}
+result: ([Fix {var = 1, value = (-5) % 1}],0)
+== get-transform-14 | a range from zero keeps only the upper bound
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (0 % 1), upperBound = Just (7 % 1)}
+result: ([AddUpperBound {var = 1, bound = 7 % 1}],0)
+== get-transform-15 | a lower bound above the upper bound is not a fix
+fn: getTransform
+arg: 10
+arg: 1
+arg: Bounded {lowerBound = Just (4 % 1), upperBound = Just (3 % 1)}
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = 4 % 1},AddUpperBound {var = 1, bound = 3 % 1}],1)
+== generate-transform-1 | non-negative in the domain map (spec 1930)
+fn: generateTransform
+arg: fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]
+arg: 1
+arg: ([],10)
+result: ([],10)
+== generate-transform-2 | a positive bound (spec 1934)
+fn: generateTransform
+arg: fromList [(1,Bounded {lowerBound = Just (5 % 1), upperBound = Nothing})]
+arg: 1
+arg: ([],10)
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = 5 % 1}],11)
+== generate-transform-3 | unbounded takes two fresh variables (spec 1942)
+fn: generateTransform
+arg: fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing})]
+arg: 1
+arg: ([],10)
+result: ([Split {originalVar = 1, posVar = 10, negVar = 11}],12)
+== generate-transform-4 | a variable that is not in the domain map is unbounded (spec 1946)
+fn: generateTransform
+arg: fromList []
+arg: 1
+arg: ([],10)
+result: ([Split {originalVar = 1, posVar = 10, negVar = 11}],12)
+== generate-transform-5 | new transforms go in front of the existing ones (spec 1950)
+fn: generateTransform
+arg: fromList [(1,Bounded {lowerBound = Just (5 % 1), upperBound = Nothing})]
+arg: 1
+arg: ([AddUpperBound {var = 2, bound = 3 % 1}],10)
+result: ([Shift {originalVar = 1, shiftedVar = 10, shiftBy = 5 % 1},AddUpperBound {var = 2, bound = 3 % 1}],11)
+== generate-transform-6 | an upper bound (spec 1955)
+fn: generateTransform
+arg: fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)})]
+arg: 1
+arg: ([],10)
+result: ([AddUpperBound {var = 1, bound = 10 % 1}],10)
+== generate-transform-7 | coincident bounds take no fresh variable (spec 1959)
+fn: generateTransform
+arg: fromList [(1,Bounded {lowerBound = Just (3 % 1), upperBound = Just (3 % 1)})]
+arg: 1
+arg: ([],10)
+result: ([Fix {var = 1, value = 3 % 1}],10)
+== generate-transform-8 | a bounded range in front of existing transforms
+fn: generateTransform
+arg: fromList [(1,Bounded {lowerBound = Just ((-2) % 1), upperBound = Just (8 % 1)}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]
+arg: 1
+arg: ([Split {originalVar = 3, posVar = 10, negVar = 11},Fix {var = 4, value = 1 % 1}],12)
+result: ([Shift {originalVar = 1, shiftedVar = 12, shiftBy = (-2) % 1},AddUpperBound {var = 1, bound = 8 % 1},Split {originalVar = 3, posVar = 10, negVar = 11},Fix {var = 4, value = 1 % 1}],13)
+## shiftVarInMap and splitVarInMap
+== shift-map-1 | the empty map (spec 2057)
+fn: shiftVarInMap
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: fromList []
+result: (fromList [],0 % 1)
+== shift-map-2 | unrelated variables (spec 2060)
+fn: shiftVarInMap
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: fromList [(2,5 % 1),(3,(-7) % 1)]
+result: (fromList [(2,5 % 1),(3,(-7) % 1)],0 % 1)
+== shift-map-3 | a positive coefficient (spec 2064)
+fn: shiftVarInMap
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: fromList [(1,3 % 1),(2,5 % 1),(3,(-7) % 1)]
+result: (fromList [(2,5 % 1),(3,(-7) % 1),(10,3 % 1)],(-15) % 1)
+== shift-map-4 | a negative coefficient (spec 2064)
+fn: shiftVarInMap
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: fromList [(1,(-3) % 1),(2,5 % 1),(3,(-7) % 1)]
+result: (fromList [(2,5 % 1),(3,(-7) % 1),(10,(-3) % 1)],15 % 1)
+== shift-map-5 | a fractional coefficient (spec 2064)
+fn: shiftVarInMap
+arg: 1
+arg: 10
+arg: (-5) % 7
+arg: fromList [(1,2 % 3),(2,5 % 1),(3,(-7) % 1)]
+result: (fromList [(2,5 % 1),(3,(-7) % 1),(10,2 % 3)],(-10) % 21)
+== shift-map-6 | a zero coefficient (spec 2064)
+fn: shiftVarInMap
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: fromList [(1,0 % 1),(2,5 % 1),(3,(-7) % 1)]
+result: (fromList [(2,5 % 1),(3,(-7) % 1),(10,0 % 1)],0 % 1)
+== shift-map-7 | the variable is renamed even when the shift is zero (spec 2077)
+fn: shiftVarInMap
+arg: 1
+arg: 10
+arg: 0 % 1
+arg: fromList [(1,2 % 3)]
+result: (fromList [(10,2 % 3)],0 % 1)
+== shift-map-8 | a replacement variable that is already a key is overwritten
+fn: shiftVarInMap
+arg: 1
+arg: 2
+arg: 3 % 1
+arg: fromList [(1,4 % 1),(2,5 % 1)]
+result: (fromList [(2,4 % 1)],12 % 1)
+== split-map-1 | the empty map (spec 2091)
+fn: splitVarInMap
+arg: 1
+arg: 10
+arg: 11
+arg: fromList []
+result: fromList []
+== split-map-2 | unrelated variables (spec 2094)
+fn: splitVarInMap
+arg: 1
+arg: 10
+arg: 11
+arg: fromList [(2,5 % 1),(3,(-7) % 1)]
+result: fromList [(2,5 % 1),(3,(-7) % 1)]
+== split-map-3 | a positive coefficient (spec 2098)
+fn: splitVarInMap
+arg: 1
+arg: 10
+arg: 11
+arg: fromList [(1,3 % 1),(2,5 % 1),(3,(-7) % 1)]
+result: fromList [(2,5 % 1),(3,(-7) % 1),(10,3 % 1),(11,(-3) % 1)]
+== split-map-4 | a negative coefficient (spec 2098)
+fn: splitVarInMap
+arg: 1
+arg: 10
+arg: 11
+arg: fromList [(1,(-3) % 1),(2,5 % 1),(3,(-7) % 1)]
+result: fromList [(2,5 % 1),(3,(-7) % 1),(10,(-3) % 1),(11,3 % 1)]
+== split-map-5 | a fractional coefficient (spec 2098)
+fn: splitVarInMap
+arg: 1
+arg: 10
+arg: 11
+arg: fromList [(1,2 % 3),(2,5 % 1),(3,(-7) % 1)]
+result: fromList [(2,5 % 1),(3,(-7) % 1),(10,2 % 3),(11,(-2) % 3)]
+== split-map-6 | a zero coefficient (spec 2098)
+fn: splitVarInMap
+arg: 1
+arg: 10
+arg: 11
+arg: fromList [(1,0 % 1),(2,5 % 1),(3,(-7) % 1)]
+result: fromList [(2,5 % 1),(3,(-7) % 1),(10,0 % 1),(11,0 % 1)]
+== split-map-7 | equal replacement variables: the positive one is inserted last
+fn: splitVarInMap
+arg: 1
+arg: 10
+arg: 10
+arg: fromList [(1,3 % 1)]
+result: fromList [(10,3 % 1)]
+## applyShiftToObjective, applyShiftToConstraint, applySplitToObjective, applySplitToConstraint
+== shift-objective-1 | a Max objective (spec 1965)
+fn: applyShiftToObjective
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}
+result: Max {objective = fromList [(2,5 % 1),(10,3 % 1)]}
+== shift-objective-2 | a Min objective (spec 1969)
+fn: applyShiftToObjective
+arg: 1
+arg: 10
+arg: (-3) % 1
+arg: Min {objective = fromList [(1,(-2) % 1),(2,4 % 1)]}
+result: Min {objective = fromList [(2,4 % 1),(10,(-2) % 1)]}
+== shift-objective-3 | the variable is not present (spec 1973)
+fn: applyShiftToObjective
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: Max {objective = fromList [(2,5 % 1),(3,7 % 1)]}
+result: Max {objective = fromList [(2,5 % 1),(3,7 % 1)]}
+== shift-constraint-1 | a LEQ constraint (spec 1983)
+fn: applyShiftToConstraint
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: LEQ {lhs = fromList [(1,2 % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(10,2 % 1)], rhs = 20 % 1}
+== shift-constraint-2 | a GEQ constraint (spec 1989)
+fn: applyShiftToConstraint
+arg: 1
+arg: 10
+arg: (-2) % 1
+arg: GEQ {lhs = fromList [(1,3 % 1)], rhs = 6 % 1}
+result: GEQ {lhs = fromList [(10,3 % 1)], rhs = 12 % 1}
+== shift-constraint-3 | an EQ constraint (spec 1993)
+fn: applyShiftToConstraint
+arg: 1
+arg: 10
+arg: (-1) % 1
+arg: EQ {lhs = fromList [(1,4 % 1)], rhs = 8 % 1}
+result: EQ {lhs = fromList [(10,4 % 1)], rhs = 12 % 1}
+== shift-constraint-4 | the variable is not present (spec 1997)
+fn: applyShiftToConstraint
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: LEQ {lhs = fromList [(2,5 % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(2,5 % 1)], rhs = 10 % 1}
+== shift-constraint-5 | a negative coefficient (spec 2001)
+fn: applyShiftToConstraint
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: LEQ {lhs = fromList [(1,(-3) % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(10,(-3) % 1)], rhs = (-5) % 1}
+== shift-constraint-6 | several variables (spec 2007)
+fn: applyShiftToConstraint
+arg: 1
+arg: 10
+arg: (-5) % 1
+arg: LEQ {lhs = fromList [(1,2 % 1),(2,3 % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(2,3 % 1),(10,2 % 1)], rhs = 20 % 1}
+== shift-constraint-7 | a fractional positive shift
+fn: applyShiftToConstraint
+arg: 2
+arg: 9
+arg: 7 % 2
+arg: GEQ {lhs = fromList [(1,1 % 1),(2,(-2) % 3)], rhs = 1 % 4}
+result: GEQ {lhs = fromList [(1,1 % 1),(9,(-2) % 3)], rhs = 31 % 12}
+== split-objective-1 | a Max objective (spec 2013)
+fn: applySplitToObjective
+arg: 1
+arg: 10
+arg: 11
+arg: Max {objective = fromList [(1,3 % 1)]}
+result: Max {objective = fromList [(10,3 % 1),(11,(-3) % 1)]}
+== split-objective-2 | a Min objective (spec 2018)
+fn: applySplitToObjective
+arg: 1
+arg: 10
+arg: 11
+arg: Min {objective = fromList [(1,(-2) % 1)]}
+result: Min {objective = fromList [(10,(-2) % 1),(11,2 % 1)]}
+== split-objective-3 | the variable is not present (spec 2022)
+fn: applySplitToObjective
+arg: 1
+arg: 10
+arg: 11
+arg: Max {objective = fromList [(2,5 % 1)]}
+result: Max {objective = fromList [(2,5 % 1)]}
+== split-objective-4 | several variables (spec 2026)
+fn: applySplitToObjective
+arg: 1
+arg: 10
+arg: 11
+arg: Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}
+result: Max {objective = fromList [(2,5 % 1),(10,3 % 1),(11,(-3) % 1)]}
+== split-constraint-1 | a LEQ constraint (spec 2032)
+fn: applySplitToConstraint
+arg: 1
+arg: 10
+arg: 11
+arg: LEQ {lhs = fromList [(1,2 % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(10,2 % 1),(11,(-2) % 1)], rhs = 10 % 1}
+== split-constraint-2 | a GEQ constraint (spec 2036)
+fn: applySplitToConstraint
+arg: 1
+arg: 10
+arg: 11
+arg: GEQ {lhs = fromList [(1,3 % 1)], rhs = 5 % 1}
+result: GEQ {lhs = fromList [(10,3 % 1),(11,(-3) % 1)], rhs = 5 % 1}
+== split-constraint-3 | an EQ constraint (spec 2040)
+fn: applySplitToConstraint
+arg: 1
+arg: 10
+arg: 11
+arg: EQ {lhs = fromList [(1,4 % 1)], rhs = 8 % 1}
+result: EQ {lhs = fromList [(10,4 % 1),(11,(-4) % 1)], rhs = 8 % 1}
+== split-constraint-4 | the variable is not present (spec 2044)
+fn: applySplitToConstraint
+arg: 1
+arg: 10
+arg: 11
+arg: LEQ {lhs = fromList [(2,5 % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(2,5 % 1)], rhs = 10 % 1}
+== split-constraint-5 | a negative coefficient (spec 2048)
+fn: applySplitToConstraint
+arg: 1
+arg: 10
+arg: 11
+arg: LEQ {lhs = fromList [(1,(-3) % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(10,(-3) % 1),(11,3 % 1)], rhs = 10 % 1}
+== split-constraint-6 | several variables (spec 2052)
+fn: applySplitToConstraint
+arg: 1
+arg: 10
+arg: 11
+arg: LEQ {lhs = fromList [(1,2 % 1),(2,3 % 1)], rhs = 10 % 1}
+result: LEQ {lhs = fromList [(2,3 % 1),(10,2 % 1),(11,(-2) % 1)], rhs = 10 % 1}
+## applyTransform, applyTransforms and their two halves
+== apply-transforms-1 | the shift rewrites the added upper bound (spec 2118)
+fn: applyTransforms
+arg: [Shift {originalVar = 1, shiftedVar = 10, shiftBy = 2 % 1},AddUpperBound {var = 1, bound = 5 % 1}]
+arg: Max {objective = fromList [(1,1 % 1)]}
+arg: []
+result: (Max {objective = fromList [(10,1 % 1)]},[LEQ {lhs = fromList [(10,1 % 1)], rhs = 3 % 1}])
+== apply-transforms-2 | two shifts (spec 2144)
+fn: applyTransforms
+arg: [Shift {originalVar = 1, shiftedVar = 10, shiftBy = 5 % 1},Shift {originalVar = 2, shiftedVar = 11, shiftBy = 3 % 1}]
+arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 10 % 1}]
+result: (Max {objective = fromList [(10,1 % 1),(11,1 % 1)]},[LEQ {lhs = fromList [(10,1 % 1),(11,1 % 1)], rhs = 2 % 1}])
+== apply-transforms-3 | the last transform is applied first: the order of a fix and a split is visible
+fn: applyTransforms
+arg: [Split {originalVar = 1, posVar = 10, negVar = 11},AddUpperBound {var = 1, bound = 4 % 1},Fix {var = 2, value = 3 % 1},Shift {originalVar = 3, shiftedVar = 12, shiftBy = (-1) % 1}]
+arg: Min {objective = fromList [(1,1 % 1),(2,2 % 1),(3,3 % 1)]}
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)], rhs = 6 % 1},EQ {lhs = fromList [(2,5 % 1)], rhs = 15 % 1}]
+result: (Min {objective = fromList [(10,1 % 1),(11,(-1) % 1),(12,3 % 1)]},[LEQ {lhs = fromList [(10,1 % 1),(11,(-1) % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(10,1 % 1),(11,(-1) % 1),(12,1 % 1)], rhs = 4 % 1},EQ {lhs = fromList [], rhs = 0 % 1}])
+== apply-transforms-4 | no transforms
+fn: applyTransforms
+arg: []
+arg: Max {objective = fromList [(1,1 % 1)]}
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: (Max {objective = fromList [(1,1 % 1)]},[LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}])
+== apply-transform-1 | a shift (spec 2128)
+fn: applyTransform
+arg: Shift {originalVar = 1, shiftedVar = 10, shiftBy = (-5) % 1}
+arg: (Max {objective = fromList [(1,2 % 1)]},[LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}])
+result: (Max {objective = fromList [(10,2 % 1)]},[LEQ {lhs = fromList [(10,1 % 1)], rhs = 15 % 1}])
+== apply-transform-2 | a split (spec 2136)
+fn: applyTransform
+arg: Split {originalVar = 1, posVar = 10, negVar = 11}
+arg: (Max {objective = fromList [(1,3 % 1)]},[LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}])
+result: (Max {objective = fromList [(10,3 % 1),(11,(-3) % 1)]},[LEQ {lhs = fromList [(10,1 % 1),(11,(-1) % 1)], rhs = 10 % 1}])
+== apply-transform-3 | a fix (spec 2153)
+fn: applyTransform
+arg: Fix {var = 2, value = 3 % 1}
+arg: (Max {objective = fromList [(1,2 % 1),(2,3 % 1)]},[LEQ {lhs = fromList [(1,4 % 1),(2,1 % 1)], rhs = 10 % 1}])
+result: (Max {objective = fromList [(1,2 % 1)]},[LEQ {lhs = fromList [(1,4 % 1)], rhs = 7 % 1}])
+== apply-transform-4 | an upper bound
+fn: applyTransform
+arg: AddUpperBound {var = 1, bound = 9 % 2}
+arg: (Min {objective = fromList [(1,2 % 1)]},[GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}])
+result: (Min {objective = fromList [(1,2 % 1)]},[LEQ {lhs = fromList [(1,1 % 1)], rhs = 9 % 2},GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}])
+== transform-objective-1 | a fix on a variable the objective omits (spec 2167)
+fn: applyTransformToObjective
+arg: Fix {var = 2, value = 3 % 1}
+arg: Max {objective = fromList [(1,2 % 1)]}
+result: Max {objective = fromList [(1,2 % 1)]}
+== transform-objective-2 | a fix on a variable of a Min objective
+fn: applyTransformToObjective
+arg: Fix {var = 2, value = 3 % 1}
+arg: Min {objective = fromList [(1,2 % 1),(2,7 % 1)]}
+result: Min {objective = fromList [(1,2 % 1)]}
+== transform-objective-3 | an upper bound leaves the objective alone
+fn: applyTransformToObjective
+arg: AddUpperBound {var = 1, bound = 5 % 1}
+arg: Max {objective = fromList [(1,2 % 1)]}
+result: Max {objective = fromList [(1,2 % 1)]}
+== transform-objective-4 | a shift
+fn: applyTransformToObjective
+arg: Shift {originalVar = 1, shiftedVar = 6, shiftBy = 4 % 1}
+arg: Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}
+result: Min {objective = fromList [(2,1 % 1),(6,2 % 1)]}
+== transform-objective-5 | a split
+fn: applyTransformToObjective
+arg: Split {originalVar = 2, posVar = 6, negVar = 7}
+arg: Max {objective = fromList [(1,2 % 1),(2,(-1) % 2)]}
+result: Max {objective = fromList [(1,2 % 1),(6,(-1) % 2),(7,1 % 2)]}
+== transform-constraints-1 | a fix that leaves a constant constraint (spec 2162)
+fn: applyTransformToConstraints
+arg: Fix {var = 2, value = 2 % 1}
+arg: [LEQ {lhs = fromList [(2,3 % 1)], rhs = 5 % 1}]
+result: [LEQ {lhs = fromList [], rhs = (-1) % 1}]
+== transform-constraints-2 | an upper bound is added in front
+fn: applyTransformToConstraints
+arg: AddUpperBound {var = 3, bound = 5 % 2}
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},EQ {lhs = fromList [(3,2 % 1)], rhs = 4 % 1}]
+result: [LEQ {lhs = fromList [(3,1 % 1)], rhs = 5 % 2},GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},EQ {lhs = fromList [(3,2 % 1)], rhs = 4 % 1}]
+== transform-constraints-3 | a shift is applied to every constraint
+fn: applyTransformToConstraints
+arg: Shift {originalVar = 1, shiftedVar = 8, shiftBy = 3 % 1}
+arg: [LEQ {lhs = fromList [(1,2 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,(-1) % 1),(2,1 % 1)], rhs = 1 % 1}]
+result: [LEQ {lhs = fromList [(8,2 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(2,1 % 1),(8,(-1) % 1)], rhs = 4 % 1}]
+== transform-constraints-4 | a split is applied to every constraint
+fn: applyTransformToConstraints
+arg: Split {originalVar = 1, posVar = 8, negVar = 9}
+arg: [LEQ {lhs = fromList [(1,2 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,(-1) % 1),(2,1 % 1)], rhs = 1 % 1}]
+result: [LEQ {lhs = fromList [(8,2 % 1),(9,(-2) % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(2,1 % 1),(8,(-1) % 1),(9,1 % 1)], rhs = 1 % 1}]
+== transform-constraints-5 | a fix across the three relations
+fn: applyTransformToConstraints
+arg: Fix {var = 1, value = (-3) % 2}
+arg: [LEQ {lhs = fromList [(1,2 % 1),(2,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,(-4) % 1)], rhs = 1 % 1}]
+result: [LEQ {lhs = fromList [(2,1 % 1)], rhs = 13 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},EQ {lhs = fromList [], rhs = (-5) % 1}]
+== internal-fix-1 | applyFixToConstraint (not exported): the variable is present
+fn: applyFixToConstraint
+arg: 2
+arg: 3 % 1
+arg: GEQ {lhs = fromList [(1,4 % 1),(2,(-1) % 1)], rhs = 10 % 1}
+result: GEQ {lhs = fromList [(1,4 % 1)], rhs = 13 % 1}
+== internal-fix-2 | applyFixToConstraint (not exported): the variable is absent
+fn: applyFixToConstraint
+arg: 2
+arg: 3 % 1
+arg: EQ {lhs = fromList [(1,4 % 1)], rhs = 10 % 1}
+result: EQ {lhs = fromList [(1,4 % 1)], rhs = 10 % 1}
+## unapplyTransformToVarMap and unapplyTransformsToVarMap
+== unapply-1 | an upper bound changes nothing (spec 2173)
+fn: unapplyTransformToVarMap
+arg: AddUpperBound {var = 1, bound = 5 % 1}
+arg: fromList [(1,7 % 1)]
+result: fromList [(1,7 % 1)]
+== unapply-2 | a shift (spec 2178)
+fn: unapplyTransformToVarMap
+arg: Shift {originalVar = 1, shiftedVar = 10, shiftBy = (-5) % 1}
+arg: fromList [(10,15 % 1)]
+result: fromList [(1,10 % 1)]
+== unapply-3 | a split (spec 2187)
+fn: unapplyTransformToVarMap
+arg: Split {originalVar = 1, posVar = 10, negVar = 11}
+arg: fromList [(10,8 % 1),(11,3 % 1)]
+result: fromList [(1,5 % 1)]
+== unapply-4 | a split with a negative original value (spec 2197)
+fn: unapplyTransformToVarMap
+arg: Split {originalVar = 1, posVar = 10, negVar = 11}
+arg: fromList [(10,2 % 1),(11,7 % 1)]
+result: fromList [(1,(-5) % 1)]
+== unapply-5 | a fix (spec 2213)
+fn: unapplyTransformToVarMap
+arg: Fix {var = 1, value = 3 % 2}
+arg: fromList [(5,7 % 1)]
+result: fromList [(1,3 % 2),(5,7 % 1)]
+== unapply-6 | a shift whose fresh variable has no value
+fn: unapplyTransformToVarMap
+arg: Shift {originalVar = 1, shiftedVar = 10, shiftBy = (-5) % 1}
+arg: fromList [(2,4 % 1)]
+result: fromList [(1,(-5) % 1),(2,4 % 1)]
+== unapply-7 | a split with only the negative part valued
+fn: unapplyTransformToVarMap
+arg: Split {originalVar = 1, posVar = 10, negVar = 11}
+arg: fromList [(3,1 % 1),(11,7 % 2)]
+result: fromList [(1,(-7) % 2),(3,1 % 1)]
+== unapply-all-1 | two shifts (spec 2205)
+fn: unapplyTransformsToVarMap
+arg: [Shift {originalVar = 1, shiftedVar = 10, shiftBy = (-5) % 1},Shift {originalVar = 2, shiftedVar = 11, shiftBy = (-3) % 1}]
+arg: fromList [(10,15 % 1),(11,8 % 1)]
+result: fromList [(1,10 % 1),(2,5 % 1)]
+== unapply-all-2 | left to right: the second transform reads what the first one wrote
+fn: unapplyTransformsToVarMap
+arg: [Shift {originalVar = 2, shiftedVar = 3, shiftBy = 1 % 1},Shift {originalVar = 1, shiftedVar = 2, shiftBy = 10 % 1}]
+arg: fromList [(3,4 % 1)]
+result: fromList [(1,15 % 1)]
+== unapply-all-3 | the same transforms in the other order
+fn: unapplyTransformsToVarMap
+arg: [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 10 % 1},Shift {originalVar = 2, shiftedVar = 3, shiftBy = 1 % 1}]
+arg: fromList [(3,4 % 1)]
+result: fromList [(1,10 % 1),(2,5 % 1)]
+== unapply-all-4 | a split, an upper bound, a fix and a shift
+fn: unapplyTransformsToVarMap
+arg: [Split {originalVar = 1, posVar = 10, negVar = 11},AddUpperBound {var = 1, bound = 4 % 1},Fix {var = 2, value = 3 % 1},Shift {originalVar = 3, shiftedVar = 12, shiftBy = (-1) % 1}]
+arg: fromList [(10,1 % 2),(11,2 % 1),(12,6 % 1),(20,9 % 1)]
+result: fromList [(1,(-3) % 2),(2,3 % 1),(3,5 % 1),(20,9 % 1)]
+## preprocess and postprocess
+== preprocess-1 | non-negative domains need no transform (spec 2220)
+fn: preprocess
+arg: fromList [1,2]
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 10 % 1}]
+result: ([Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}],[LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 10 % 1}],[])
+== preprocess-2 | a positive lower bound (spec 2230)
+fn: preprocess
+arg: fromList [1]
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (5 % 1), upperBound = Nothing})]}
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: ([Max {objective = fromList [(2,1 % 1)]}],[LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 1}],[Shift {originalVar = 1, shiftedVar = 2, shiftBy = 5 % 1}])
+== preprocess-3 | fresh variables start above the maximum variable (spec 2274)
+fn: preprocess
+arg: fromList [1,2]
+arg: [Max {objective = fromList [(1,3 % 1),(2,(-1) % 1)]}]
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-1) % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [LEQ {lhs = fromList [(1,3 % 1),(2,(-1) % 1)], rhs = 0 % 1}]
+result: ([Max {objective = fromList [(2,(-1) % 1),(3,3 % 1)]}],[LEQ {lhs = fromList [(2,(-1) % 1),(3,3 % 1)], rhs = 3 % 1}],[Shift {originalVar = 1, shiftedVar = 3, shiftBy = (-1) % 1}])
+== preprocess-4 | the upper bound of a range is shifted onto the fresh variable (spec 2298)
+fn: preprocess
+arg: fromList [1]
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Just (5 % 1)})]}
+arg: []
+result: ([Max {objective = fromList [(2,1 % 1)]}],[LEQ {lhs = fromList [(2,1 % 1)], rhs = 3 % 1}],[Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1},AddUpperBound {var = 1, bound = 5 % 1}])
+== preprocess-5 | three objectives and mixed domains (spec 2311)
+fn: preprocess
+arg: fromList [1,2,3]
+arg: [Max {objective = fromList [(1,1 % 1)]},Min {objective = fromList [(2,1 % 1)]},Max {objective = fromList [(1,1 % 1),(2,(-1) % 1)]}]
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (1 % 1), upperBound = Just (5 % 1)}),(2,Bounded {lowerBound = Nothing, upperBound = Nothing}),(3,Bounded {lowerBound = Just ((-2) % 1), upperBound = Nothing})]}
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,1 % 1),(3,(-1) % 1)], rhs = (-2) % 1}]
+result: ([Max {objective = fromList [(7,1 % 1)]},Min {objective = fromList [(5,1 % 1),(6,(-1) % 1)]},Max {objective = fromList [(5,(-1) % 1),(6,1 % 1),(7,1 % 1)]}],[LEQ {lhs = fromList [(7,1 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(5,1 % 1),(6,(-1) % 1),(7,1 % 1)], rhs = 9 % 1},GEQ {lhs = fromList [(4,(-1) % 1),(5,1 % 1),(6,(-1) % 1)], rhs = (-4) % 1}],[Shift {originalVar = 1, shiftedVar = 7, shiftBy = 1 % 1},AddUpperBound {var = 1, bound = 5 % 1},Split {originalVar = 2, posVar = 5, negVar = 6},Shift {originalVar = 3, shiftedVar = 4, shiftBy = (-2) % 1}])
+== preprocess-6 | three unbounded variables: the highest variable gets the lowest fresh ids
+fn: preprocess
+arg: fromList [1,2,3]
+arg: [Max {objective = fromList [(1,1 % 1),(2,2 % 1),(3,3 % 1)]}]
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = (-4) % 1}]
+result: ([Max {objective = fromList [(4,3 % 1),(5,(-3) % 1),(6,2 % 1),(7,(-2) % 1),(8,1 % 1),(9,(-1) % 1)]}],[LEQ {lhs = fromList [(4,1 % 1),(5,(-1) % 1),(6,1 % 1),(7,(-1) % 1),(8,1 % 1),(9,(-1) % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(6,1 % 1),(7,(-1) % 1)], rhs = (-4) % 1}],[Split {originalVar = 1, posVar = 8, negVar = 9},Split {originalVar = 2, posVar = 6, negVar = 7},Split {originalVar = 3, posVar = 4, negVar = 5}])
+== preprocess-7 | the given set decides the variables: one outside the system is transformed too
+fn: preprocess
+arg: fromList [2,7]
+arg: [Min {objective = fromList [(2,1 % 1)]}]
+arg: VarDomainMap {unVarDomainMap = fromList [(2,Bounded {lowerBound = Just (1 % 1), upperBound = Nothing}),(7,Bounded {lowerBound = Nothing, upperBound = Just (3 % 1)}),(9,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [GEQ {lhs = fromList [(2,1 % 1),(9,1 % 1)], rhs = 4 % 1}]
+result: ([Min {objective = fromList [(10,1 % 1)]}],[LEQ {lhs = fromList [(8,1 % 1),(9,(-1) % 1)], rhs = 3 % 1},GEQ {lhs = fromList [(9,1 % 1),(10,1 % 1)], rhs = 3 % 1}],[Shift {originalVar = 2, shiftedVar = 10, shiftBy = 1 % 1},Split {originalVar = 7, posVar = 8, negVar = 9},AddUpperBound {var = 7, bound = 3 % 1}])
+== preprocess-8 | nothing at all
+fn: preprocess
+arg: fromList []
+arg: []
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+result: ([],[],[])
+== postprocess-1 | unbounded passes through (spec 2752)
+fn: postprocess
+arg: fromList [1,2]
+arg: [Shift {originalVar = 1, shiftedVar = 3, shiftBy = (-5) % 1}]
+arg: Unbounded
+result: Unbounded
+== postprocess-2 | only the original variables are kept (spec 2757)
+fn: postprocess
+arg: fromList [1,2]
+arg: []
+arg: Optimal {varValMap = fromList [(1,5 % 1),(2,10 % 1),(3,99 % 1),(4,100 % 1)]}
+result: Optimal {varValMap = fromList [(1,5 % 1),(2,10 % 1)]}
+== postprocess-3 | a shift is unapplied (spec 2764)
+fn: postprocess
+arg: fromList [1]
+arg: [Shift {originalVar = 1, shiftedVar = 3, shiftBy = (-5) % 1}]
+arg: Optimal {varValMap = fromList [(3,8 % 1)]}
+result: Optimal {varValMap = fromList [(1,3 % 1)]}
+== postprocess-4 | a split is unapplied (spec 2772)
+fn: postprocess
+arg: fromList [1]
+arg: [Split {originalVar = 1, posVar = 3, negVar = 4}]
+arg: Optimal {varValMap = fromList [(3,7 % 1),(4,2 % 1)]}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
+== postprocess-5 | several transforms (spec 2780)
+fn: postprocess
+arg: fromList [1,2]
+arg: [Shift {originalVar = 1, shiftedVar = 3, shiftBy = (-3) % 1},Split {originalVar = 2, posVar = 4, negVar = 5}]
+arg: Optimal {varValMap = fromList [(3,10 % 1),(4,6 % 1),(5,1 % 1)]}
+result: Optimal {varValMap = fromList [(1,7 % 1),(2,5 % 1)]}
+== postprocess-6 | no original variable has a value (spec 2789)
+fn: postprocess
+arg: fromList [1]
+arg: []
+arg: Optimal {varValMap = fromList [(2,5 % 1)]}
+result: Optimal {varValMap = fromList []}
+## Constant constraints (functions the Haskell module does not export)
+== internal-constant-1 | isConstantConstraint: the empty left-hand side
+fn: isConstantConstraint
+arg: LEQ {lhs = fromList [], rhs = 1 % 1}
+result: True
+== internal-constant-2 | isConstantConstraint: only zero coefficients
+fn: isConstantConstraint
+arg: GEQ {lhs = fromList [(1,0 % 1),(4,0 % 1)], rhs = 1 % 1}
+result: True
+== internal-constant-3 | isConstantConstraint: a nonzero coefficient after a zero one
+fn: isConstantConstraint
+arg: EQ {lhs = fromList [(1,0 % 1),(4,(-1) % 3)], rhs = 1 % 1}
+result: False
+== internal-contradiction-1 | isContradiction: 0 <= -1
+fn: isContradiction
+arg: LEQ {lhs = fromList [], rhs = (-1) % 1}
+result: True
+== internal-contradiction-2 | isContradiction: 0 <= 0
+fn: isContradiction
+arg: LEQ {lhs = fromList [], rhs = 0 % 1}
+result: False
+== internal-contradiction-3 | isContradiction: 0 >= 1/2
+fn: isContradiction
+arg: GEQ {lhs = fromList [], rhs = 1 % 2}
+result: True
+== internal-contradiction-4 | isContradiction: 0 >= -1
+fn: isContradiction
+arg: GEQ {lhs = fromList [], rhs = (-1) % 1}
+result: False
+== internal-contradiction-5 | isContradiction: 0 = -1
+fn: isContradiction
+arg: EQ {lhs = fromList [], rhs = (-1) % 1}
+result: True
+== internal-contradiction-6 | isContradiction: 0 = 0
+fn: isContradiction
+arg: EQ {lhs = fromList [], rhs = 0 % 1}
+result: False
+== internal-contradicting-1 | contradictingConstantConstraints: in order, after simplifySystem
+fn: contradictingConstantConstraints
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(2,0 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [], rhs = 3 % 1},EQ {lhs = fromList [], rhs = 2 % 1},GEQ {lhs = fromList [(2,0 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [], rhs = (-1) % 1},GEQ {lhs = fromList [], rhs = (-1) % 1}]
+result: [GEQ {lhs = fromList [(2,0 % 1)], rhs = 1 % 1},EQ {lhs = fromList [], rhs = 2 % 1},EQ {lhs = fromList [], rhs = (-1) % 1}]
+== internal-contradicting-2 | contradictingConstantConstraints: a LEQ and GEQ pair on one key becomes one equation
+fn: contradictingConstantConstraints
+arg: [LEQ {lhs = fromList [], rhs = 1 % 1},GEQ {lhs = fromList [], rhs = 1 % 1},GEQ {lhs = fromList [], rhs = 0 % 1}]
+result: [EQ {lhs = fromList [], rhs = 1 % 1}]

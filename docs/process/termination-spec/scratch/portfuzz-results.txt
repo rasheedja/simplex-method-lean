@@ -1,0 +1,19 @@
+# PortFuzz.lean results (termination spec review, round 1)
+
+Port: branch port/two-phase, commit cb16cfc. Arguments: seed count fuel [maxVars maxConstraints].
+
+## 1 400000 200
+
+cases: 400000, seed: 1, fuel: 200, up to 4 variables and 7 constraints
+  answered: 400000 (feasible: 285316, infeasible: 114684)
+  out of fuel: 0
+  impossible: 0
+  least power of two of fuel that was enough, with how many cases: [(1, 224813), (2, 104092), (4, 61443), (8, 9537), (16, 115)]
+
+## 2 30000 400 8 12
+
+cases: 30000, seed: 2, fuel: 400, up to 8 variables and 14 constraints
+  answered: 30000 (feasible: 15259, infeasible: 14741)
+  out of fuel: 0
+  impossible: 0
+  least power of two of fuel that was enough, with how many cases: [(1, 15725), (2, 5186), (4, 5334), (8, 2973), (16, 744), (32, 38)]

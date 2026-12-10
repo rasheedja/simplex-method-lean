@@ -1,0 +1,149 @@
+control     SURVIVED    0 guards  : no mutation
+pivot-01    KILLED      1 guards  pivot.pivotEnteringRow: leaving variable not inserted into the pivot row  [gap-remove-1]
+pivot-02    KILLED      3 guards  pivot.pivotEnteringRow: leaving variable inserted with 1, not -1  [gap-remove-1, gap-ratio-1, gap-display-1]
+pivot-03    KILLED      4 guards  pivot.pivotEnteringRow: entering variable's term not removed from the pivot row  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4]
+pivot-04    KILLED      5 guards  divideByNegatedEnteringVariableCoeff: divides by the coefficient, not its negation  [gap-remove-1, gap-remove-2, gap-remove-3, gap-ratio-1 ...]
+pivot-05    SURVIVED    0 guards  pivot.substitute: constant: `+ row.constant` dropped
+pivot-06    KILLED      6 guards  pivot.substitute: entering variable's term not removed from the substituted row  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4 ...]
+pivot-07    SURVIVED    0 guards  pivot.substitute: operands of combineVarLitMapSums swapped (expected equivalent: + commutes)
+pivot-08    KILLED      3 guards  pivot.substitute: pivot row not scaled by the substituted coefficient  [gap-remove-1, gap-remove-2, gap-remove-3]
+pivot-09    KILLED      4 guards  pivot.updatedRows: leaving row not erased  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4]
+pivot-10    KILLED      6 guards  pivot.updatedRows: pivot row stored under the leaving variable  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4 ...]
+simplex-01  KILLED      3 guards  simplexPivot: entering candidates `coeff ≥ 0` instead of `> 0`  [gap-remove-2, gap-remove-3, gap-remove-4]
+simplex-02  SURVIVED    0 guards  simplexPivot: largest improving variable enters (maxKey?)
+simplex-03  SURVIVED    0 guards  simplexPivot: fuel 0 returns the dictionary as optimal instead of outOfFuel
+simplex-04  SURVIVED    0 guards  simplexPivot: fuel 0 is enough for an already-optimal dictionary (n pivots need fuel n)
+ratio-01    SURVIVED    0 guards  ratioTest.ratios: `coeff ≤ 0` instead of `< 0`
+ratio-02    KILLED      1 guards  ratioTest.ratios: `row.constant ≥ 0` dropped  [gap-ratio-1]
+ratio-03    SURVIVED    0 guards  ratioTest.ratios: objective row not excluded
+ratio-04    KILLED      1 guards  ratioTest: ties broken towards the largest variable  [gap-remove-1]
+ratio-05    SURVIVED    0 guards  ratioTest: tie-break clause dropped from `lt` (expected equivalent: rows come in ascending order and the first minimum wins)
+ratio-06    KILLED      1 guards  ratioTest.ratios: ratio `constant / coeff` (not negated)  [gap-display-1]
+ratio-07    KILLED      1 guards  ratioTest: largest ratio leaves  [gap-display-1]
+std-01      SURVIVED    0 guards  systemInStandardForm: slack variables returned in creation order (not reversed)
+std-02      KILLED      1 guards  toStandardEquation: leq gets slack coefficient -1  [gap-remove-1]
+std-03      SURVIVED    0 guards  toStandardEquation: geq gets slack coefficient 1
+std-04      KILLED      1 guards  toStandardEquation: an equation consumes a fresh id  [gap-remove-1]
+art-01      KILLED      1 guards  artificialRow: artificial coefficient 1 only when `r > 0`  [gap-remove-1]
+art-02      KILLED      1 guards  toTableauRow: `r ≠ 0 ∧` dropped  [gap-remove-1]
+art-03      SURVIVED    0 guards  toTableauRow: signum comparison flipped
+art-04      KILLED      3 guards  systemWithArtificialVars: artificial variables returned in reverse creation order  [gap-remove-2, gap-remove-3, gap-remove-4]
+art-05      KILLED      1 guards  toTableauRow: a row with a usable slack still gets an artificial variable  [gap-remove-1]
+obj1-01     KILLED      3 guards  createArtificialObjectiveRow: coefficients not negated  [gap-remove-1, gap-remove-3, gap-remove-4]
+obj1-02     SURVIVED    0 guards  createArtificialObjectiveRow: constant not negated
+obj1-03     SURVIVED    0 guards  createArtificialObjectiveRow: artificial variables not removed from the summed rows
+obj1-04     KILLED      1 guards  createArtificialObjectiveRow: sums every row, not only the artificial ones  [gap-remove-1]
+rb-01       KILLED      3 guards  removeBasic: largest candidate enters (maxKey?)  [gap-remove-1, gap-remove-2, gap-remove-3]
+rb-02       KILLED      2 guards  removeBasic: zero coefficients not filtered out  [gap-remove-2, gap-remove-4]
+rb-03       KILLED      2 guards  removeBasic: artificial variables not excluded from the entering candidates  [gap-remove-2, gap-remove-4]
+rb-04       KILLED      4 guards  removeBasic: row erased instead of pivoted out  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4]
+rb-05       KILLED      2 guards  removeBasic: redundant row kept instead of erased  [gap-remove-2, gap-remove-4]
+rb-06       KILLED      2 guards  removeBasic: only positive coefficients may enter  [gap-remove-2, gap-remove-3]
+rab-01      KILLED      4 guards  removeArtificialBasics: artificial columns not stripped from the rows  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4]
+rab-02      KILLED      1 guards  removeArtificialBasics: artificial variables removed in reverse order  [gap-remove-4]
+rab-03      KILLED      4 guards  removeArtificialBasics: no artificial basic removed at all (only the columns stripped)  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4]
+p1-01       SURVIVED    0 guards  runPhaseOne: maxVar from variableConstraints, not the system as given
+p1-02       SURVIVED    0 guards  runPhaseOne: maxVar from the simplified system (expected equivalent: simplifySystem keeps every lhs)
+p1-03       SURVIVED    0 guards  runPhaseOne: reservedVars ignored
+p1-04       KILLED      3 guards  runPhaseOne: maxVarWithSlackVars defaults to 0, not maxVar  [gap-remove-2, gap-remove-3, gap-remove-4]
+p1-05       SURVIVED    0 guards  runPhaseOne: finalMaxVar defaults to maxVar, not maxVarWithSlackVars
+p1-06       KILLED      4 guards  runPhaseOne: objectiveVar := finalMaxVar + 2  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4]
+p1-07       KILLED      1 guards  runPhaseOne: artificial ids allocated from maxVar, not above the slack variables  [gap-remove-1]
+p1-08       SURVIVED    0 guards  runPhaseOne: the eliminate step keeps the artificial columns (expected equivalent: only the row's constant is read)
+p1-09       SURVIVED    0 guards  runPhaseOne: `row.constant = 0` replaced by `≤ 0`
+p1-10       SURVIVED    0 guards  runPhaseOne: infeasible branch tests `> 0`, so a negative optimum throws
+p1-11       SURVIVED    0 guards  runPhaseOne: the no-artificial shortcut is never taken
+p1-12       SURVIVED    0 guards  runPhaseOne: constant constraints are not dropped
+p1-13       SURVIVED    0 guards  runPhaseOne: simplifySystem not applied
+p1-14       SURVIVED    0 guards  runPhaseOne: simplexPivot gets fuel - 1
+p1-15       SURVIVED    0 guards  runPhaseOne: the unbounded-phase-one branch (`none` from simplexPivot) returns a feasible system instead of `none`
+ffs-01      SURVIVED    0 guards  findFeasibleSolutionReserving: contradicting constant constraints not checked
+ffs-02      KILLED      4 guards  findFeasibleSolution: reserves id 100 instead of nothing  [gap-remove-1, gap-remove-2, gap-remove-3, gap-remove-4]
+const-01    SURVIVED    0 guards  isConstantConstraint: only an empty lhs counts as constant
+const-02    SURVIVED    0 guards  isContradiction: leq: `0 ≥ r`
+const-03    SURVIVED    0 guards  isContradiction: geq: `0 ≤ r`
+const-04    SURVIVED    0 guards  isContradiction: eq: `0 < r`
+const-05    SURVIVED    0 guards  isContradiction: eq: `0 > r`
+const-06    SURVIVED    0 guards  contradictingConstantConstraints: simplifySystem not applied
+collect-01  SURVIVED    0 guards  collectAllVars: objectives ignored
+disp-01     KILLED      2 guards  displayResults: slack and artificial rows not excluded  [gap-ratio-1, gap-display-1]
+disp-02     KILLED      1 guards  displayResults: only slack rows excluded (artificial rows kept)  [gap-display-1]
+disp-03     KILLED      1 guards  displayResults: only artificial rows excluded (slack rows kept)  [gap-ratio-1]
+disp-04     SURVIVED    0 guards  restoreSign: sign never restored
+disp-05     SURVIVED    0 guards  valueOf: sign restored on every row
+p2-01       SURVIVED    0 guards  signedObjective: a minimisation is not negated
+p2-02       SURVIVED    0 guards  phase2ObjectiveRow: foldr replaced by foldl (expected equivalent: every contribution is added)
+p2-03       SURVIVED    0 guards  phase2ObjectiveRow.substitute: insertWith (+) replaced by insert (the accumulated coefficient is lost)
+p2-04       SURVIVED    0 guards  phase2ObjectiveRow.substitute: insertWith keeps the old coefficient (the new one is lost)
+p2-05       SURVIVED    0 guards  phase2ObjectiveRow.substitute: operands of combineVarLitMapSums swapped (expected equivalent: + commutes)
+p2-06       SURVIVED    0 guards  phase2ObjectiveRow.substitute: basic row not scaled by the objective coefficient
+p2-07       SURVIVED    0 guards  phase2ObjectiveRow.substitute: constant contribution of a basic variable dropped
+p2-08       SURVIVED    0 guards  phase2ObjectiveRow.substitute: no back-substitution: basic variables treated as non-basic
+p2-09       SURVIVED    0 guards  optimizeFeasibleSystem: simplexPivot gets fuel - 1
+p2-10       SURVIVED    0 guards  phase2ObjectiveRow.substitute: the accumulated row is replaced, not combined, by a basic variable's row
+gt-01       SURVIVED    0 guards  getTransform: coincident bounds are not fixed
+gt-02       SURVIVED    0 guards  getTransform.boundTransforms: a zero lower bound is shifted too
+gt-03       SURVIVED    0 guards  getTransform.boundTransforms: `l ≤ 0` needs no shift
+gt-04       SURVIVED    0 guards  getTransform.boundTransforms: split ids swapped
+gt-05       SURVIVED    0 guards  getTransform.boundTransforms: a split consumes 3 ids
+gt-06       SURVIVED    0 guards  getTransform.boundTransforms: a shift consumes 2 ids
+gt-07       SURVIVED    0 guards  getTransform: a fix consumes 1 id
+gt-08       SURVIVED    0 guards  getTransform.boundTransforms: a non-negative variable consumes 1 id
+gt-09       SURVIVED    0 guards  getTransform.boundTransforms: split placed after the upper bound
+gt-10       SURVIVED    0 guards  getTransform.boundTransforms: shift placed after the upper bound
+gt-11       SURVIVED    0 guards  getTransform: fix uses the upper bound's value... i.e. `.fix var u` (expected equivalent: l = u)
+gen-01      SURVIVED    0 guards  generateTransform: `transforms ++ newTransforms`
+gen-02      SURVIVED    0 guards  generateTransform: a variable without a domain is non-negative
+pre-01      SURVIVED    0 guards  preprocess: transforms generated with foldl
+pre-02      SURVIVED    0 guards  preprocess: transforms applied to the objectives with foldl
+pre-03      SURVIVED    0 guards  preprocess: transforms applied to the constraints with foldl
+pre-04      SURVIVED    0 guards  preprocess: fresh ids start at maxVar, not maxVar + 1
+ats-01      KILLED      1 guards  applyTransforms: objective half with foldl  [gap-apply-1]
+ats-02      SURVIVED    0 guards  applyTransforms: constraint half with foldl
+shift-01    KILLED      1 guards  shiftVarInMap: insert before erase (differs when newVar = oldVar)  [gap-shift-map-1]
+shift-02    KILLED      1 guards  shiftVarInMap: offset is `shift`, not `coeff * shift`  [gap-shift-map-1]
+shift-03    KILLED      1 guards  shiftVarInMap: old variable not erased  [gap-apply-1]
+shift-04    SURVIVED    0 guards  shiftVarInMap: the coefficient is added to an existing entry of newVar instead of replacing it
+split-01    KILLED      2 guards  splitVarInMap: signs swapped  [gap-split-map-1, gap-split-map-2]
+split-02    SURVIVED    0 guards  splitVarInMap: posVar inserted before negVar (differs when posVar = negVar)
+split-03    SURVIVED    0 guards  splitVarInMap: old variable not erased
+split-04    KILLED      2 guards  splitVarInMap: erase after the inserts (differs when oldVar is posVar or negVar)  [gap-split-map-1, gap-split-map-2]
+asc-01      SURVIVED    0 guards  applyShiftToConstraint: rhs adjusted with +
+aso-01      SURVIVED    0 guards  applyShiftToObjective: passes the real shift (expected equivalent: the offset is discarded)
+afc-01      SURVIVED    0 guards  applyFixToConstraint: rhs adjusted with +
+afc-02      SURVIVED    0 guards  applyFixToConstraint: fixed variable's term not erased
+ato-01      SURVIVED    0 guards  applyTransformToObjective: fix leaves the objective term
+atc-01      SURVIVED    0 guards  applyTransformToConstraints: upper bound row appended, not prepended
+atc-02      SURVIVED    0 guards  applyTransformToConstraints: upper bound row is a geq
+wo-01       SURVIVED    0 guards  withObjective: direction flipped
+un-01       KILLED      1 guards  unapplyTransformToVarMap: shift: `shiftedVal - shiftBy`  [gap-unapply-1]
+un-02       SURVIVED    0 guards  unapplyTransformToVarMap: shift: shifted variable not erased
+un-03       SURVIVED    0 guards  unapplyTransformToVarMap: shift: missing value defaults to 1
+un-04       KILLED      1 guards  unapplyTransformToVarMap: split: `negVal - posVal`  [gap-unapply-2]
+un-05       KILLED      1 guards  unapplyTransformToVarMap: split: negVar not erased  [gap-unapply-2]
+un-06       SURVIVED    0 guards  unapplyTransformToVarMap: split: posVar not erased
+un-07       SURVIVED    0 guards  unapplyTransformToVarMap: fix: value not restored
+un-08       KILLED      1 guards  unapplyTransformToVarMap: shift: insert before erase (differs when origVar = shiftedVar)  [gap-unapply-1]
+un-09       KILLED      1 guards  unapplyTransformToVarMap: split: insert before the erases (differs when origVar is posVar or negVar)  [gap-unapply-2]
+un-10       SURVIVED    0 guards  unapplyTransformToVarMap: split: missing negVar value defaults to 1
+uns-01      SURVIVED    0 guards  unapplyTransformsToVarMap: foldr instead of foldl
+post-01     SURVIVED    0 guards  postprocess: result not restricted to the original variables
+post-02     SURVIVED    0 guards  postprocess: transforms not unapplied
+co-01       SURVIVED    0 guards  computeObjective: missing value defaults to 1
+tps-01      SURVIVED    0 guards  twoPhaseSimplex: fixed variables not reserved
+tps-02      SURVIVED    0 guards  twoPhaseSimplex: objective variables not reserved
+tps-03      SURVIVED    0 guards  twoPhaseSimplex: zip order swapped
+tps-04      SURVIVED    0 guards  twoPhaseSimplex: originalVars from the constraints only
+tps-05      SURVIVED    0 guards  twoPhaseSimplex: phase one gets fuel - 1
+tps-06      SURVIVED    0 guards  twoPhaseSimplex: phase two gets fuel + 1
+tps-07      SURVIVED    0 guards  twoPhaseSimplex: objective variables reserved from the untransformed objectives
+tps-08      SURVIVED    0 guards  twoPhaseSimplex: phase one runs on the untransformed constraints
+one-01      SURVIVED    0 guards  optimizeOne: the original objective is optimised, not the transformed one
+one-02      SURVIVED    0 guards  optimizeOne: the transformed objective is reported
+one-03      SURVIVED    0 guards  optimizeOne: outcome not postprocessed
+one-04      SURVIVED    0 guards  optimizeOne: phase two gets fuel - 1
+all-01      SURVIVED    0 guards  optimizeAllObjectives: objectives optimised in reverse order
+solve-01    SURVIVED    0 guards  solve: always none
+
+guards in the test file: 12
+totals: KILLED 48, SURVIVED 98

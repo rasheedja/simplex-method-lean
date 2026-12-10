@@ -1,0 +1,22 @@
+T1|T1:200000|tSection 1 200000
+T2|T2:150000|tSection 2 150000
+T3|T3:100000|tSection 3 100000
+T4|T4:60000|tSection 4 60000
+T5|T5:40000|tSection 5 40000
+T6|T6:60000|tSection 6 60000
+T7|T7:40000|tSection 7 40000
+T8|T8:60000|tSection 8 60000
+T9|T9:50000|tSection 9 50000
+X1|X1:0|xSection "X1" x1All
+X2|X2:0|xSection "X2" x2All
+X3|X3:0|xSection "X3" x3All
+HC|HC:0|xSection "HC" cycAll
+HK|HK:0|xSection "HK" kmAll
+HA|HA:3000|haSection 3000
+F|F:100000|fSection 100000
+P|P:100000|pSection 100000
+S80|S80:100000|sSection 80 False 100000
+S81|S81:100000|sSection 81 True 100000
+PH|PH:60000|phSection 60000
+O2|O2:60000|o2Section 60000
+O3|O3:60000|o3Section 60000

@@ -1,0 +1,20 @@
+section: T7
+haskell driver: tSection 7 40000
+lean driver: T7:40000
+haskell lines: 40000
+lean lines: 40000
+haskell sha256: 33a969c858cdb5038b8a12568c758370818a7cb91b26598409127ee9b9f7e87f
+lean sha256: 33a969c858cdb5038b8a12568c758370818a7cb91b26598409127ee9b9f7e87f
+haskell stderr lines (not nix, not warnings): 0
+lean stderr lines (not nix): 0
+verdict: IDENTICAL
+infeasible (R<Nothing>): 21793
+feasible with artificial variables: 13062
+lines with an unbounded objective: 6753
+lines with an optimum: 7377
+NONTERM: 0
+EXC: 0
+SKIPDIV0: 0
+MONO-FAIL (lean): 0
+fuel needed (count k):
+  k=0 x12191   k=1 x4658   k=2 x8303   k=3 x5579   k=4 x3756   k=5 x2344   k=6 x1395   k=7 x831   k=8 x440   k=9 x235   k=10 x136   k=11 x67   k=12 x30   k=13 x20   k=14 x10   k=15 x3   k=16 x2 

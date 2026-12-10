@@ -1,0 +1,7 @@
+-- Reviewer scratch: the accepted division-by-zero departure, in `pivot`.
+-- The entering variable is in the leaving row with coefficient 0.
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Linear.Simplex.Types
+print (pivot 1 2 (M.fromList [(1, DictValue (M.fromList [(2, 0), (3, 4)]) 5), (6, DictValue (M.fromList [(2, 1)]) 7)]))

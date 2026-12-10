@@ -1,0 +1,33 @@
+== pre-02
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== gt-11
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== aso-01
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== pre-03
+twoPhaseSimplex differs at seed 1
+twoPhaseSimplex differs at seed 5
+twoPhaseSimplex differs at seed 8
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 8424, preprocess with an arbitrary variable set on 4769, twoPhaseSimplex on 5970
+== p2-02
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== p2-05
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== pivot-07
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== ratio-03
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== ratio-05
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== obj1-03
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== p1-02
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== p1-08
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== p1-15
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== ratio-02
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0
+== disp-02
+20000 cases, 18927 with transforms, 13143 feasible: preprocess differs on 0, preprocess with an arbitrary variable set on 0, twoPhaseSimplex on 0

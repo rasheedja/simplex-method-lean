@@ -1,0 +1,7 @@
+control     SURVIVED    0 guards  : no mutation
+ratio-02    SURVIVED    0 guards  ratioTest.ratios: `row.constant ≥ 0` dropped
+rb-01       KILLED      2 guards  removeBasic: largest candidate enters (maxKey?)  [random-233, random-501]
+rb-04       KILLED      4 guards  removeBasic: row erased instead of pivoted out  [random-174, random-225, random-233, random-501]
+rb-06       SURVIVED    0 guards  removeBasic: only positive coefficients may enter
+rab-02      SURVIVED    0 guards  removeArtificialBasics: artificial variables removed in reverse order
+disp-02     SURVIVED    0 guards  displayResults: only slack rows excluded (artificial rows kept)

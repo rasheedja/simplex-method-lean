@@ -1,0 +1,20 @@
+section: X1
+haskell driver: xSection "X1" x1All
+lean driver: X1:0
+haskell lines: 47988
+lean lines: 47988
+haskell sha256: ade6be8e463008fada14f4c166c1d0e563ea735eceb6d1c0804fd07d53c64e34
+lean sha256: ade6be8e463008fada14f4c166c1d0e563ea735eceb6d1c0804fd07d53c64e34
+haskell stderr lines (not nix, not warnings): 0
+lean stderr lines (not nix): 0
+verdict: IDENTICAL
+infeasible (R<Nothing>): 28565
+feasible with artificial variables: 8216
+lines with an unbounded objective: 6810
+lines with an optimum: 9474
+NONTERM: 0
+EXC: 0
+SKIPDIV0: 0
+MONO-FAIL (lean): 0
+fuel needed (count k):
+  k=0 x23113   k=1 x14290   k=2 x10393   k=3 x192 

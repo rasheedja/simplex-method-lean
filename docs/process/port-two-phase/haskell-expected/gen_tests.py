@@ -25,6 +25,13 @@ things are added on the Lean side, because the Haskell has no counterpart:
 * the fuel argument, 1000 except in the blocks of `fuel.out`, where it is the
   largest pivot number in the block's log (see `fuel.ghci`);
 * `.ok` around the result of a function that returns `Except SolverError _`.
+
+A block of `errors.out` ends in
+
+    error: the text of the exception the Haskell call threw, as a `show`n string
+
+where the others have a `result:` line. Its `#guard` compares with
+`.error (.impossible "<that text>")`.
 """
 
 import pathlib
@@ -33,7 +40,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 TARGET = HERE.parents[3] / "Test" / "TwoPhase.lean"
-SOURCES = ["solver", "functions", "fuel"]
+SOURCES = ["solver", "functions", "fuel", "gaps", "errors"]
 WIDTH = 100
 DEFAULT_FUEL = 1000
 
@@ -560,7 +567,7 @@ def read_blocks(source):
         elif raw.startswith("== "):
             label, _, description = raw[3:].partition(" | ")
             block = {"source": source, "label": label.strip(), "description": description.strip(),
-                     "args": [], "logs": [], "fn": None, "result": None}  # fmt: skip
+                     "args": [], "logs": [], "fn": None, "result": None, "error": None}  # fmt: skip
             items.append(("block", block))
         elif block is None:
             raise ValueError(f"{source}.out:{number}: text outside a block: {raw[:60]!r}")
@@ -572,12 +579,30 @@ def read_blocks(source):
             block["logs"].append(raw[5:])
         elif raw.startswith("result: "):
             block["result"] = raw[8:]
+        elif raw.startswith("error: "):
+            block["error"] = raw[7:]
         else:
             raise ValueError(f"{source}.out:{number}: unexpected line: {raw[:60]!r}")
     for kind, block in items:
-        if kind == "block" and (block["fn"] is None or block["result"] is None):
+        if kind != "block":
+            continue
+        # exactly one of a result and an error
+        if block["fn"] is None or (block["result"] is None) == (block["error"] is None):
             raise ValueError(f"{source}.out: block {block['label']} is incomplete")
     return items
+
+
+PLAIN_STRING = re.compile(r'"([^"\\]*)"')
+
+
+def shown_string(shown):
+    """The string a Haskell `show` printed. Only strings that `show` prints as
+    they are (no quote, no backslash escape) are taken, so the same characters
+    between the same quotes are that string as a Lean literal."""
+    match = PLAIN_STRING.fullmatch(shown.strip())
+    if not match:
+        raise ValueError(f"not a plain string: {shown!r}")
+    return match.group(1)
 
 
 def mutate(node):
@@ -633,6 +658,20 @@ def block_guards(block, mutating):
     if len(shown) != len(argument_types):
         raise ValueError(f"{block['label']}: {name} takes {len(argument_types)} arguments")
     arguments = [render(parse(value), type_, True) for value, type_ in zip(shown, argument_types)]
+    origin = f"-- {block['label']} (`{block['source']}.ghci`): {block['description']}"
+
+    if block["error"] is not None:
+        # The Haskell call threw. Its message is the expected message.
+        if not excepts:
+            raise ValueError(f"{block['label']}: {name} cannot throw in Lean")
+        if block["logs"]:
+            raise ValueError(f"{block['label']}: a block with an error cannot set the fuel")
+        message = shown_string(block["error"])
+        if mutating:
+            message += " (changed)"
+        fuel = DEFAULT_FUEL if takes_fuel else None
+        return [origin, guard(call_doc(name, fuel, arguments), text(f'.error (.impossible "{message}")'))]
+
     result = parse(block["result"])
     if mutating:
         result = mutate(result)
@@ -640,7 +679,6 @@ def block_guards(block, mutating):
             return None
     value = render(result, result_type, excepts)
     expected = application(".ok", [value]) if excepts else value
-    origin = f"-- {block['label']} (`{block['source']}.ghci`): {block['description']}"
 
     if not block["logs"]:
         fuel = DEFAULT_FUEL if takes_fuel else None
@@ -685,12 +723,16 @@ Haskell library and rerun the generator.
 
 Every `#guard` calls a Lean function on the arguments a Haskell run printed and
 compares the whole result with the result that run printed. The comment above a
-`#guard` names its block in the output file (`solver.out`, `functions.out` or
-`fuel.out`) by label. "spec N" is the line of `TwoPhaseSpec.hs` a case is taken
-from; a case without one is new here.
+`#guard` names its block by label and its script; the block is in the output
+file of that script (`solver.out` for `solver.ghci`, and so on). "spec N" is
+the line of `TwoPhaseSpec.hs` a case is taken from; a case without one is new
+here.
 
 The Haskell has no fuel. The tests pass 1000, except under "Fuel", where the
 amount is the largest pivot number the Haskell logged for that run.
+
+Under "Calls to `error`" the Haskell call threw, and the expected value is
+`.error (.impossible _)` with the text of that exception.
 -/
 
 namespace Linear.Simplex.Test

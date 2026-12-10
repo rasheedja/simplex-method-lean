@@ -1,0 +1,39 @@
+-- Expected values for Test/TwoPhase.lean: the three `error` sites that can be
+-- reached from ghci (review round 1, finding 2). A block ends in an "error:"
+-- line with the text of the Haskell exception where the other scripts print a
+-- "result:" line; the Lean call must give `.error (.impossible "<that text>")`.
+-- The blocks are the reviewer's, from review-scratch/tests/errors.ghci, without
+-- its control block.
+-- Run from the Haskell checkout (hs-fix):
+--   nix develop -c cabal repl -v0 lib:simplex-method < errors.ghci > errors.out
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Control.Exception (ErrorCall (..), evaluate, try)
+import Control.Monad.Logger (runNoLoggingT)
+import Linear.Simplex.Types
+import Linear.Simplex.Util
+:{
+errorBlock :: Show r => String -> String -> String -> [String] -> IO r -> IO ()
+errorBlock label description fn args action = do
+  putStrLn ("== " ++ label ++ " | " ++ description)
+  putStrLn ("fn: " ++ fn)
+  mapM_ (\a -> putStrLn ("arg: " ++ a)) args
+  outcome <- try (action >>= \r -> evaluate (length (show r)) >> pure r)
+  case outcome of
+    Left (ErrorCall message) -> putStrLn ("error: " ++ show message)
+    Right r -> putStrLn ("result: " ++ show r)
+
+dictionary :: Dict
+dictionary =
+  M.fromList
+    [ (4, DictValue (M.fromList [(1, -1), (2, -1)]) 2)
+    , (5, DictValue (M.fromList [(1, -3)]) 6)
+    , (9, DictValue (M.fromList [(1, 1), (2, 1)]) 0)
+    ]
+:}
+putStrLn "## Calls to `error`"
+errorBlock "error-pivot-1" "the leaving variable has no row" "pivot" [show (7 :: Var), show (1 :: Var), show dictionary] (pure (pivot 7 1 dictionary))
+errorBlock "error-pivot-2" "the entering variable is not in the leaving row" "pivot" [show (5 :: Var), show (2 :: Var), show dictionary] (pure (pivot 5 2 dictionary))
+errorBlock "error-pivot-3" "both are missing: the leaving row is checked first" "pivot" [show (7 :: Var), show (8 :: Var), show dictionary] (pure (pivot 7 8 dictionary))
+errorBlock "error-simplex-1" "the objective variable has no row" "simplexPivot" [show (1 :: Int), show (8 :: Var), show dictionary] (runNoLoggingT (simplexPivot 1 8 dictionary))

@@ -1,0 +1,3133 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-two-phase'
+error (ignored): error: SQLite database '/Users/junaid/.cache/nix/eval-cache-v5/d56697dacaf3215385d37a10ed2c187bd54d5d43b4ce9861a143d2ddb554c4bd.sqlite' is busy
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:26:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := some 10 }), (2, { lowerBound := some 0, upperBound := some 10 }),
+          (3, { lowerBound := some 0, upperBound := some 10 }), (4, { lowerBound := some 0, upperBound := some 10 }),
+          (5, { lowerBound := some 0, upperBound := some 10 })])
+      [ObjectiveFunction.max (varLitMap [(5, 1)]), ObjectiveFunction.min (varLitMap [(5, -1)]),
+        ObjectiveFunction.min (varLitMap [(5, 1)])]
+      [PolyConstraint.leq (varLitMap [(2, 1)]) 1,
+        PolyConstraint.leq (varLitMap [(1, -3 / 2), (2, 1 / 2), (3, 1), (4, -1 / 2)]) 0,
+        PolyConstraint.leq (varLitMap [(1, -11 / 2), (2, 1 / 2), (3, 9), (4, -5 / 2)]) 0,
+        PolyConstraint.leq (varLitMap [(1, 57), (2, -10), (3, 24), (4, 9), (5, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(7, { varMapSum := varLitMap [(1, -1)], constant := 10 }),
+                    (7, { varMapSum := varLitMap [(2, -1)], constant := 10 }),
+                    (8, { varMapSum := varLitMap [(3, -1)], constant := 10 }),
+                    (9, { varMapSum := varLitMap [(4, -1)], constant := 10 }),
+                    (10, { varMapSum := varLitMap [(5, -1)], constant := 10 }),
+                    (11, { varMapSum := varLitMap [(2, -1)], constant := 1 }),
+                    (12, { varMapSum := varLitMap [(1, 3 / 2), (2, -1 / 2), (3, -1), (4, 1 / 2)], constant := 0 }),
+                    (13, { varMapSum := varLitMap [(1, 11 / 2), (2, -1 / 2), (3, -9), (4, 5 / 2)], constant := 0 }),
+                    (14, { varMapSum := varLitMap [(1, -57), (2, 10), (3, -24), (4, -9), (5, -1)], constant := 0 })],
+              slackVars := [14, 13, 12, 11, 10, 9, 8, 7, 6], artificialVars := [], objectiveVar := 15 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(5, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 1), (4, 1), (5, 1)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(5, -1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 1), (4, 1), (5, 1)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(5, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap []) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:63:0: error: Expression
+  findFeasibleSolution 1000
+      [PolyConstraint.leq (varLitMap [(2, 1)]) 1,
+        PolyConstraint.leq (varLitMap [(1, -3 / 2), (2, 1 / 2), (3, 1), (4, -1 / 2)]) 0,
+        PolyConstraint.leq (varLitMap [(1, -11 / 2), (2, 1 / 2), (3, 9), (4, -5 / 2)]) 0,
+        PolyConstraint.leq (varLitMap [(1, 57), (2, -10), (3, 24), (4, 9), (5, 1)]) 0,
+        PolyConstraint.leq (varLitMap [(1, 1)]) 10, PolyConstraint.leq (varLitMap [(2, 1)]) 10,
+        PolyConstraint.leq (varLitMap [(3, 1)]) 10, PolyConstraint.leq (varLitMap [(4, 1)]) 10,
+        PolyConstraint.leq (varLitMap [(5, 1)]) 10] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(7, { varMapSum := varLitMap [(2, -1)], constant := 1 }),
+                (7, { varMapSum := varLitMap [(1, 3 / 2), (2, -1 / 2), (3, -1), (4, 1 / 2)], constant := 0 }),
+                (8, { varMapSum := varLitMap [(1, 11 / 2), (2, -1 / 2), (3, -9), (4, 5 / 2)], constant := 0 }),
+                (9, { varMapSum := varLitMap [(1, -57), (2, 10), (3, -24), (4, -9), (5, -1)], constant := 0 }),
+                (10, { varMapSum := varLitMap [(1, -1)], constant := 10 }),
+                (11, { varMapSum := varLitMap [(2, -1)], constant := 10 }),
+                (12, { varMapSum := varLitMap [(3, -1)], constant := 10 }),
+                (13, { varMapSum := varLitMap [(4, -1)], constant := 10 }),
+                (14, { varMapSum := varLitMap [(5, -1)], constant := 10 })],
+          slackVars := [14, 13, 12, 11, 10, 9, 8, 7, 6], artificialVars := [], objectiveVar := 15 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:92:0: error: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(5, 1)]))
+      {
+        dict :=
+          dict
+            [(6, { varMapSum := varLitMap [(2, -1)], constant := 1 }),
+              (7, { varMapSum := varLitMap [(1, 3 / 2), (2, -1 / 2), (3, -1), (4, 1 / 2)], constant := 0 }),
+              (8, { varMapSum := varLitMap [(1, 11 / 2), (2, -1 / 2), (3, -9), (4, 5 / 2)], constant := 0 }),
+              (9, { varMapSum := varLitMap [(1, -57), (2, 10), (3, -24), (4, -9), (5, -1)], constant := 0 }),
+              (10, { varMapSum := varLitMap [(1, -1)], constant := 10 }),
+              (11, { varMapSum := varLitMap [(2, -1)], constant := 10 }),
+              (12, { varMapSum := varLitMap [(3, -1)], constant := 10 }),
+              (13, { varMapSum := varLitMap [(4, -1)], constant := 10 }),
+              (14, { varMapSum := varLitMap [(5, -1)], constant := 10 })],
+        slackVars := [14, 13, 12, 11, 10, 9, 8, 7, 6], artificialVars := [], objectiveVar := 15 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(3, 1), (4, 1), (5, 1), (15, 1)]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:112:0: error: Expression
+  findFeasibleSolution 1000
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, 2)]) 0, PolyConstraint.eq (varLitMap [(1, 2), (2, 4)]) 0] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(2, { varMapSum := varLitMap [(2, -2)], constant := 0 }),
+                (5, { varMapSum := varLitMap [(2, 0)], constant := 0 })],
+          slackVars := [], artificialVars := [3, 4], objectiveVar := 5 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:122:0: error: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(1, 1)]))
+      {
+        dict :=
+          dict
+            [(2, { varMapSum := varLitMap [(1, -1)], constant := 1 }),
+              (3, { varMapSum := varLitMap [(1, -1)], constant := 0 })],
+        slackVars := [2], artificialVars := [], objectiveVar := 3 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(2, 1), (3, 1)]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:135:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 1, upperBound := some 2 }), (2, { lowerBound := some 1, upperBound := some 2 })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)]), ObjectiveFunction.max (varLitMap [(1, 1)]),
+        ObjectiveFunction.min (varLitMap [(2, 1)]), ObjectiveFunction.max (varLitMap [(2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 2, PolyConstraint.leq (varLitMap [(1, 2), (2, 2)]) 5] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(6, { varMapSum := varLitMap [(4, -1)], constant := 1 }),
+                    (6, { varMapSum := varLitMap [(3, -1)], constant := 1 }),
+                    (7, { varMapSum := varLitMap [(3, -1), (4, -1)], constant := 0 }),
+                    (8, { varMapSum := varLitMap [(3, -2), (4, -2)], constant := 1 })],
+              slackVars := [8, 7, 6, 5], artificialVars := [], objectiveVar := 9 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1), (2, 1)]) },
+            { objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1), (2, 1)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1), (2, 1)]) },
+            { objectiveFunction := ObjectiveFunction.max (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1), (2, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:164:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)]), ObjectiveFunction.max (varLitMap [(1, 1)]),
+        ObjectiveFunction.min (varLitMap [(2, 1)]), ObjectiveFunction.max (varLitMap [(2, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, 1)]) 1, PolyConstraint.eq (varLitMap [(1, 2), (2, 2)]) 2,
+        PolyConstraint.eq (varLitMap [(1, 3), (2, 3)]) 3] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, -1)], constant := 1 }),
+                    (6, { varMapSum := varLitMap [(2, 0)], constant := 0 })],
+              slackVars := [], artificialVars := [3, 4, 5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 1)]) },
+            { objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1)]) },
+            { objectiveFunction := ObjectiveFunction.max (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:191:0: error: Expression
+  findFeasibleSolution 1000
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, 2)]) 0, PolyConstraint.eq (varLitMap [(1, 1), (2, 3)]) 0,
+        PolyConstraint.eq (varLitMap [(1, 1)]) 0] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(2, { varMapSum := varLitMap [], constant := 0 }), (2, { varMapSum := varLitMap [], constant := 0 }),
+                (6, { varMapSum := varLitMap [], constant := 0 })],
+          slackVars := [], artificialVars := [3, 4, 5], objectiveVar := 6 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:205:0: error: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(2, 1)]))
+      {
+        dict :=
+          dict
+            [(1, { varMapSum := varLitMap [], constant := 0 }), (2, { varMapSum := varLitMap [], constant := 0 }),
+              (6, { varMapSum := varLitMap [], constant := 0 })],
+        slackVars := [], artificialVars := [3, 4, 5], objectiveVar := 6 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(2, 0), (2, 0), (6, 0)]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:218:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)])]
+      [PolyConstraint.leq (varLitMap [(1, 3), (2, 1)]) 15, PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 7,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 4, PolyConstraint.leq (varLitMap [(1, -1), (2, 2)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -3), (2, -1)], constant := 15 }),
+                    (4, { varMapSum := varLitMap [(1, -1), (2, -1)], constant := 7 }),
+                    (5, { varMapSum := varLitMap [(2, -1)], constant := 4 }),
+                    (6, { varMapSum := varLitMap [(1, 1), (2, -2)], constant := 6 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 4)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:241:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 3), (2, 5)])]
+      [PolyConstraint.leq (varLitMap [(1, 3), (2, 1)]) 15, PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 7,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 4, PolyConstraint.leq (varLitMap [(1, -1), (2, 2)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -3), (2, -1)], constant := 15 }),
+                    (4, { varMapSum := varLitMap [(1, -1), (2, -1)], constant := 7 }),
+                    (5, { varMapSum := varLitMap [(2, -1)], constant := 4 }),
+                    (6, { varMapSum := varLitMap [(1, 1), (2, -2)], constant := 6 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 3), (2, 5)]),
+              outcome := OptimisationOutcome.optimal (varLitMap []) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:264:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)])]
+      [PolyConstraint.geq (varLitMap [(1, 3), (2, 1)]) 15, PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 7,
+        PolyConstraint.geq (varLitMap [(2, 1)]) 4, PolyConstraint.geq (varLitMap [(1, -1), (2, 2)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, 2 / 7), (6, -1 / 7)], constant := 24 / 7 }),
+                    (2, { varMapSum := varLitMap [(3, 1 / 7), (6, 3 / 7)], constant := 33 / 7 }),
+                    (4, { varMapSum := varLitMap [(3, 3 / 7), (6, 2 / 7)], constant := 8 / 7 }),
+                    (5, { varMapSum := varLitMap [(3, 1 / 7), (6, 3 / 7)], constant := 5 / 7 }),
+                    (11, { varMapSum := varLitMap [(3, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [7, 8, 9, 10], objectiveVar := 11 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:288:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 3), (2, 5)])]
+      [PolyConstraint.geq (varLitMap [(1, 3), (2, 1)]) 15, PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 7,
+        PolyConstraint.geq (varLitMap [(2, 1)]) 4, PolyConstraint.geq (varLitMap [(1, -1), (2, 2)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, 2 / 7), (6, -1 / 7)], constant := 24 / 7 }),
+                    (2, { varMapSum := varLitMap [(3, 1 / 7), (6, 3 / 7)], constant := 33 / 7 }),
+                    (4, { varMapSum := varLitMap [(3, 3 / 7), (6, 2 / 7)], constant := 8 / 7 }),
+                    (5, { varMapSum := varLitMap [(3, 1 / 7), (6, 3 / 7)], constant := 5 / 7 }),
+                    (11, { varMapSum := varLitMap [(3, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [7, 8, 9, 10], objectiveVar := 11 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 3), (2, 5)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 24 / 7), (2, 33 / 7)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:312:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none }), (4, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 2), (4, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (3, 2), (4, -2)]) 2,
+        PolyConstraint.eq (varLitMap [(2, 1), (3, 1), (4, 4)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, -2), (4, 2)], constant := 2 }),
+                    (2, { varMapSum := varLitMap [(3, -1), (4, -4)], constant := 6 }),
+                    (7, { varMapSum := varLitMap [(3, 0), (4, 0)], constant := 0 })],
+              slackVars := [], artificialVars := [5, 6], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 2), (4, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(3, 2), (4, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:333:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none }), (4, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1), (3, 2), (4, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (3, 2), (4, -2)]) 2,
+        PolyConstraint.eq (varLitMap [(2, 1), (3, 1), (4, 4)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, -2), (4, 2)], constant := 2 }),
+                    (2, { varMapSum := varLitMap [(3, -1), (4, -4)], constant := 6 }),
+                    (7, { varMapSum := varLitMap [(3, 0), (4, 0)], constant := 0 })],
+              slackVars := [], artificialVars := [5, 6], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1), (3, 2), (4, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 2), (2, 6)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:354:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(3, { lowerBound := some 0, upperBound := none }), (4, { lowerBound := some 0, upperBound := none }),
+          (5, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(3, -2), (4, 2), (5, 1)])]
+      [PolyConstraint.eq (varLitMap [(3, -2), (4, 1), (5, 1)]) 4,
+        PolyConstraint.eq (varLitMap [(3, 3), (4, -1), (5, 2)]) 2] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(5, -3)], constant := 6 }),
+                    (4, { varMapSum := varLitMap [(5, -7)], constant := 16 }),
+                    (8, { varMapSum := varLitMap [(5, 0)], constant := 0 })],
+              slackVars := [], artificialVars := [6, 7], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(3, -2), (4, 2), (5, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(3, 6), (4, 16)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:373:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(3, { lowerBound := some 0, upperBound := none }), (4, { lowerBound := some 0, upperBound := none }),
+          (5, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(3, -2), (4, 2), (5, 1)])]
+      [PolyConstraint.eq (varLitMap [(3, -2), (4, 1), (5, 1)]) 4,
+        PolyConstraint.eq (varLitMap [(3, 3), (4, -1), (5, 2)]) 2] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(5, -3)], constant := 6 }),
+                    (4, { varMapSum := varLitMap [(5, -7)], constant := 16 }),
+                    (8, { varMapSum := varLitMap [(5, 0)], constant := 0 })],
+              slackVars := [], artificialVars := [6, 7], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(3, -2), (4, 2), (5, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(4, 2), (5, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:392:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 2), (2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 4), (2, 1)]) 150, PolyConstraint.leq (varLitMap [(1, 2), (2, -3)]) (-40)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [(1, 2 / 3), (4, 1 / 3)], constant := 40 / 3 }),
+                    (3, { varMapSum := varLitMap [(1, -14 / 3), (4, -1 / 3)], constant := 410 / 3 }),
+                    (6, { varMapSum := varLitMap [(1, 0), (4, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 2), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 150)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:411:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 4), (2, 1)]) 150, PolyConstraint.leq (varLitMap [(1, 2), (2, -3)]) (-40)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [(1, 2 / 3), (4, 1 / 3)], constant := 40 / 3 }),
+                    (3, { varMapSum := varLitMap [(1, -14 / 3), (4, -1 / 3)], constant := 410 / 3 }),
+                    (6, { varMapSum := varLitMap [(1, 0), (4, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 40 / 3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:430:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 2), (2, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 4), (2, 1)]) 150, PolyConstraint.geq (varLitMap [(1, 2), (2, -3)]) (-40)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, -1 / 4), (3, 1 / 4)], constant := 75 / 2 }),
+                    (4, { varMapSum := varLitMap [(2, -7 / 2), (3, 1 / 2)], constant := 115 }),
+                    (6, { varMapSum := varLitMap [(2, 0), (3, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 2), (2, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:449:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 4), (2, 1)]) 150, PolyConstraint.geq (varLitMap [(1, 2), (2, -3)]) (-40)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, -1 / 4), (3, 1 / 4)], constant := 75 / 2 }),
+                    (4, { varMapSum := varLitMap [(2, -7 / 2), (3, 1 / 2)], constant := 115 }),
+                    (6, { varMapSum := varLitMap [(2, 0), (3, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 75 / 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:468:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, -6), (2, -4), (3, 2)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, 4)]) 20, PolyConstraint.leq (varLitMap [(2, -5), (3, 5)]) 100,
+        PolyConstraint.leq (varLitMap [(1, 1), (3, 1)]) 400] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(1, -1), (2, -1), (3, -4)], constant := 20 }),
+                    (5, { varMapSum := varLitMap [(2, 5), (3, -5)], constant := 100 }),
+                    (6, { varMapSum := varLitMap [(1, -1), (3, -1)], constant := 400 })],
+              slackVars := [6, 5, 4], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, -6), (2, -4), (3, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 20)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:489:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, -6), (2, -4), (3, 2)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, 4)]) 20, PolyConstraint.leq (varLitMap [(2, -5), (3, 5)]) 100,
+        PolyConstraint.leq (varLitMap [(1, 1), (3, 1)]) 400] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(1, -1), (2, -1), (3, -4)], constant := 20 }),
+                    (5, { varMapSum := varLitMap [(2, 5), (3, -5)], constant := 100 }),
+                    (6, { varMapSum := varLitMap [(1, -1), (3, -1)], constant := 400 })],
+              slackVars := [6, 5, 4], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, -6), (2, -4), (3, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(3, 5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:510:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, -6), (2, -4), (3, 2)])]
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 1), (3, 4)]) 20, PolyConstraint.geq (varLitMap [(2, -5), (3, 5)]) 100,
+        PolyConstraint.geq (varLitMap [(1, 1), (3, 1)]) 400] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, -1), (5, -1 / 5), (6, 1)], constant := 380 }),
+                    (3, { varMapSum := varLitMap [(2, 1), (5, 1 / 5), (6, 0)], constant := 20 }),
+                    (4, { varMapSum := varLitMap [(2, 4), (5, 3 / 5), (6, 1)], constant := 440 }),
+                    (10, { varMapSum := varLitMap [(2, 0), (5, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7, 8, 9], objectiveVar := 10 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, -6), (2, -4), (3, 2)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:532:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, -6), (2, -4), (3, 2)])]
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 1), (3, 4)]) 20, PolyConstraint.geq (varLitMap [(2, -5), (3, 5)]) 100,
+        PolyConstraint.geq (varLitMap [(1, 1), (3, 1)]) 400] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, -1), (5, -1 / 5), (6, 1)], constant := 380 }),
+                    (3, { varMapSum := varLitMap [(2, 1), (5, 1 / 5), (6, 0)], constant := 20 }),
+                    (4, { varMapSum := varLitMap [(2, 4), (5, 3 / 5), (6, 1)], constant := 440 }),
+                    (10, { varMapSum := varLitMap [(2, 0), (5, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7, 8, 9], objectiveVar := 10 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, -6), (2, -4), (3, 2)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:554:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 3), (2, 5), (3, 2)])]
+      [PolyConstraint.leq (varLitMap [(1, 5), (2, 1), (3, 4)]) 50,
+        PolyConstraint.leq (varLitMap [(1, 1), (2, -1), (3, 1)]) 150,
+        PolyConstraint.leq (varLitMap [(1, 2), (2, 1), (3, 2)]) 100] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(1, -5), (2, -1), (3, -4)], constant := 50 }),
+                    (5, { varMapSum := varLitMap [(1, -1), (2, 1), (3, -1)], constant := 150 }),
+                    (6, { varMapSum := varLitMap [(1, -2), (2, -1), (3, -2)], constant := 100 })],
+              slackVars := [6, 5, 4], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 3), (2, 5), (3, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 50)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:575:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 3), (2, 5), (3, 2)])]
+      [PolyConstraint.leq (varLitMap [(1, 5), (2, 1), (3, 4)]) 50,
+        PolyConstraint.leq (varLitMap [(1, 1), (2, -1), (3, 1)]) 150,
+        PolyConstraint.leq (varLitMap [(1, 2), (2, 1), (3, 2)]) 100] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(1, -5), (2, -1), (3, -4)], constant := 50 }),
+                    (5, { varMapSum := varLitMap [(1, -1), (2, 1), (3, -1)], constant := 150 }),
+                    (6, { varMapSum := varLitMap [(1, -2), (2, -1), (3, -2)], constant := 100 })],
+              slackVars := [6, 5, 4], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 3), (2, 5), (3, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap []) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:596:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 3), (2, 5), (3, 2)])]
+      [PolyConstraint.geq (varLitMap [(1, 5), (2, 1), (3, 4)]) 50,
+        PolyConstraint.geq (varLitMap [(1, 1), (2, -1), (3, 1)]) 150,
+        PolyConstraint.geq (varLitMap [(1, 2), (2, 1), (3, 2)]) 100] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -1), (2, 1), (5, 1)], constant := 150 }),
+                    (4, { varMapSum := varLitMap [(1, 1), (2, 5), (5, 4)], constant := 550 }),
+                    (6, { varMapSum := varLitMap [(1, 0), (2, 3), (5, 2)], constant := 200 }),
+                    (10, { varMapSum := varLitMap [(1, 0), (2, 0), (5, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7, 8, 9], objectiveVar := 10 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 3), (2, 5), (3, 2)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:618:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 3), (2, 5), (3, 2)])]
+      [PolyConstraint.geq (varLitMap [(1, 5), (2, 1), (3, 4)]) 50,
+        PolyConstraint.geq (varLitMap [(1, 1), (2, -1), (3, 1)]) 150,
+        PolyConstraint.geq (varLitMap [(1, 2), (2, 1), (3, 2)]) 100] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -1), (2, 1), (5, 1)], constant := 150 }),
+                    (4, { varMapSum := varLitMap [(1, 1), (2, 5), (5, 4)], constant := 550 }),
+                    (6, { varMapSum := varLitMap [(1, 0), (2, 3), (5, 2)], constant := 200 }),
+                    (10, { varMapSum := varLitMap [(1, 0), (2, 0), (5, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7, 8, 9], objectiveVar := 10 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 3), (2, 5), (3, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(3, 150)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:642:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, -1), (3, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 2), (2, -1), (3, 2)]) 4,
+        PolyConstraint.leq (varLitMap [(1, 2), (2, -3), (3, 1)]) (-5),
+        PolyConstraint.leq (varLitMap [(1, -1), (2, 1), (3, -2)]) (-1)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(4, -1), (5, 0), (6, -1)], constant := 3 }),
+                    (2, { varMapSum := varLitMap [(4, -3 / 5), (5, 2 / 5), (6, -2 / 5)], constant := 4 }),
+                    (3, { varMapSum := varLitMap [(4, 1 / 5), (5, 1 / 5), (6, 4 / 5)], constant := 1 }),
+                    (9, { varMapSum := varLitMap [(4, 0), (5, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7, 8], objectiveVar := 9 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, -1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 14 / 5), (3, 17 / 5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:664:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1), (2, -1), (3, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 2), (2, -1), (3, 2)]) 4,
+        PolyConstraint.leq (varLitMap [(1, 2), (2, -3), (3, 1)]) (-5),
+        PolyConstraint.leq (varLitMap [(1, -1), (2, 1), (3, -2)]) (-1)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(4, -1), (5, 0), (6, -1)], constant := 3 }),
+                    (2, { varMapSum := varLitMap [(4, -3 / 5), (5, 2 / 5), (6, -2 / 5)], constant := 4 }),
+                    (3, { varMapSum := varLitMap [(4, 1 / 5), (5, 1 / 5), (6, 4 / 5)], constant := 1 }),
+                    (9, { varMapSum := varLitMap [(4, 0), (5, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7, 8], objectiveVar := 9 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, -1), (3, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:686:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, -1), (3, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 2), (2, -1), (3, 2)]) 4,
+        PolyConstraint.geq (varLitMap [(1, 2), (2, -3), (3, 1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, -1), (2, 1), (3, -2)]) (-1)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, 0), (4, 1), (6, 1)], constant := 3 }),
+                    (2, { varMapSum := varLitMap [(3, 2), (4, 1), (6, 2)], constant := 2 }),
+                    (5, { varMapSum := varLitMap [(3, -5), (4, -1), (6, -4)], constant := 5 }),
+                    (8, { varMapSum := varLitMap [(3, 0), (4, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, -1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:708:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1), (2, -1), (3, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 2), (2, -1), (3, 2)]) 4,
+        PolyConstraint.geq (varLitMap [(1, 2), (2, -3), (3, 1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, -1), (2, 1), (3, -2)]) (-1)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, 0), (4, 1), (6, 1)], constant := 3 }),
+                    (2, { varMapSum := varLitMap [(3, 2), (4, 1), (6, 2)], constant := 2 }),
+                    (5, { varMapSum := varLitMap [(3, -5), (4, -1), (6, -4)], constant := 5 }),
+                    (8, { varMapSum := varLitMap [(3, 0), (4, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, -1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 17 / 4), (2, 9 / 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:732:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 15] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(3, { varMapSum := varLitMap [(1, -1)], constant := 15 })], slackVars := [2],
+              artificialVars := [], objectiveVar := 3 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 15)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:748:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 2)])]
+      [PolyConstraint.leq (varLitMap [(1, 2)]) 20, PolyConstraint.geq (varLitMap [(2, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [(4, 1)], constant := 10 }),
+                    (3, { varMapSum := varLitMap [(1, -2)], constant := 20 }),
+                    (6, { varMapSum := varLitMap [(4, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10), (2, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:767:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 2)])]
+      [PolyConstraint.leq (varLitMap [(1, 2)]) 20, PolyConstraint.geq (varLitMap [(2, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [(4, 1)], constant := 10 }),
+                    (3, { varMapSum := varLitMap [(1, -2)], constant := 20 }),
+                    (6, { varMapSum := varLitMap [(4, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:786:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 1, PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, -1), (3, 1)], constant := 1 }),
+                    (5, { varMapSum := varLitMap [(2, 0), (3, 0)], constant := 0 })],
+              slackVars := [3], artificialVars := [4], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:803:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 1)]) 3, PolyConstraint.leq (varLitMap [(1, 1)]) 3,
+        PolyConstraint.geq (varLitMap [(2, 1)]) 3, PolyConstraint.leq (varLitMap [(2, 1)]) 3] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [], constant := 3 }), (2, { varMapSum := varLitMap [], constant := 3 }),
+                    (5, { varMapSum := varLitMap [], constant := 0 })],
+              slackVars := [], artificialVars := [3, 4], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:822:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 2)])]
+      [PolyConstraint.geq (varLitMap [(1, 1)]) 3, PolyConstraint.leq (varLitMap [(1, 1)]) 3,
+        PolyConstraint.geq (varLitMap [(2, 1)]) 3, PolyConstraint.leq (varLitMap [(2, 1)]) 3] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [], constant := 3 }), (2, { varMapSum := varLitMap [], constant := 3 }),
+                    (5, { varMapSum := varLitMap [], constant := 0 })],
+              slackVars := [], artificialVars := [3, 4], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 2)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:841:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 5, PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 5,
+        PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 5, PolyConstraint.leq (varLitMap [(1, 1)]) 3] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(4, -1)], constant := 3 }),
+                    (2, { varMapSum := varLitMap [(4, 1)], constant := 2 }),
+                    (3, { varMapSum := varLitMap [(4, 0)], constant := 0 }),
+                    (6, { varMapSum := varLitMap [(4, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:866:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, -1), (2, -9 / 10), (3, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, -9 / 10), (2, -4 / 5), (3, -1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) (5 / 2),
+        PolyConstraint.geq (varLitMap [(2, 1)]) 0, PolyConstraint.leq (varLitMap [(2, 1)]) (5 / 2),
+        PolyConstraint.leq (varLitMap [(3, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(7, -1)], constant := 5 / 2 }),
+                    (2, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 3 }),
+                    (5, { varMapSum := varLitMap [(3, -1 / 9), (4, -8 / 9), (7, 1 / 90)], constant := 17 / 12 }),
+                    (6, { varMapSum := varLitMap [(7, -1)], constant := 5 / 2 }),
+                    (8, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 3 }),
+                    (9, { varMapSum := varLitMap [(3, 10 / 9), (4, -10 / 9), (7, -10 / 9)], constant := 5 / 6 }),
+                    (10, { varMapSum := varLitMap [(3, -1)], constant := 0 }),
+                    (12, { varMapSum := varLitMap [(3, 0), (4, 0), (7, 0)], constant := 0 })],
+              slackVars := [10, 9, 8, 7, 6, 5, 4], artificialVars := [11], objectiveVar := 12 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 7 / 4), (2, 5 / 2), (3, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:897:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, -1), (2, -9 / 10), (3, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, -9 / 10), (2, -4 / 5), (3, -1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) (5 / 2),
+        PolyConstraint.geq (varLitMap [(2, 1)]) 0, PolyConstraint.leq (varLitMap [(2, 1)]) (5 / 2),
+        PolyConstraint.leq (varLitMap [(3, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(7, -1)], constant := 5 / 2 }),
+                    (2, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 3 }),
+                    (5, { varMapSum := varLitMap [(3, -1 / 9), (4, -8 / 9), (7, 1 / 90)], constant := 17 / 12 }),
+                    (6, { varMapSum := varLitMap [(7, -1)], constant := 5 / 2 }),
+                    (8, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 3 }),
+                    (9, { varMapSum := varLitMap [(3, 10 / 9), (4, -10 / 9), (7, -10 / 9)], constant := 5 / 6 }),
+                    (10, { varMapSum := varLitMap [(3, -1)], constant := 0 }),
+                    (12, { varMapSum := varLitMap [(3, 0), (4, 0), (7, 0)], constant := 0 })],
+              slackVars := [10, 9, 8, 7, 6, 5, 4], artificialVars := [11], objectiveVar := 12 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5 / 2), (2, 5 / 3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:927:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, -1), (2, -9 / 10), (3, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, -9 / 10), (2, -4 / 5), (3, -1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) (5 / 2),
+        PolyConstraint.geq (varLitMap [(2, 1)]) 0, PolyConstraint.leq (varLitMap [(2, 1)]) (5 / 2),
+        PolyConstraint.leq (varLitMap [(3, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(7, -1)], constant := 5 / 2 }),
+                    (2, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 3 }),
+                    (5, { varMapSum := varLitMap [(3, -1 / 9), (4, -8 / 9), (7, 1 / 90)], constant := 17 / 12 }),
+                    (6, { varMapSum := varLitMap [(7, -1)], constant := 5 / 2 }),
+                    (8, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 3 }),
+                    (9, { varMapSum := varLitMap [(3, 10 / 9), (4, -10 / 9), (7, -10 / 9)], constant := 5 / 6 }),
+                    (10, { varMapSum := varLitMap [(3, -1)], constant := 0 }),
+                    (12, { varMapSum := varLitMap [(3, 0), (4, 0), (7, 0)], constant := 0 })],
+              slackVars := [10, 9, 8, 7, 6, 5, 4], artificialVars := [11], objectiveVar := 12 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5 / 2), (2, 5 / 3), (3, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:958:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, -1), (2, -9 / 10), (3, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, -9 / 10), (2, -4 / 5), (3, -1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) (7 / 2),
+        PolyConstraint.geq (varLitMap [(2, 1)]) 0, PolyConstraint.leq (varLitMap [(2, 1)]) (7 / 2),
+        PolyConstraint.leq (varLitMap [(3, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(7, -1)], constant := 7 / 2 }),
+                    (2, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 9 }),
+                    (5, { varMapSum := varLitMap [(3, -1 / 9), (4, -8 / 9), (7, 1 / 90)], constant := 253 / 180 }),
+                    (6, { varMapSum := varLitMap [(7, -1)], constant := 7 / 2 }),
+                    (8, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 9 }),
+                    (9, { varMapSum := varLitMap [(3, 10 / 9), (4, -10 / 9), (7, -10 / 9)], constant := 53 / 18 }),
+                    (10, { varMapSum := varLitMap [(3, -1)], constant := 0 }),
+                    (12, { varMapSum := varLitMap [(3, 0), (4, 0), (7, 0)], constant := 0 })],
+              slackVars := [10, 9, 8, 7, 6, 5, 4], artificialVars := [11], objectiveVar := 12 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 17 / 20), (2, 7 / 2), (3, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:989:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, -1), (2, -9 / 10), (3, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, -9 / 10), (2, -4 / 5), (3, -1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) (7 / 2),
+        PolyConstraint.geq (varLitMap [(2, 1)]) 0, PolyConstraint.leq (varLitMap [(2, 1)]) (7 / 2),
+        PolyConstraint.leq (varLitMap [(3, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(7, -1)], constant := 7 / 2 }),
+                    (2, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 9 }),
+                    (5, { varMapSum := varLitMap [(3, -1 / 9), (4, -8 / 9), (7, 1 / 90)], constant := 253 / 180 }),
+                    (6, { varMapSum := varLitMap [(7, -1)], constant := 7 / 2 }),
+                    (8, { varMapSum := varLitMap [(3, -10 / 9), (4, 10 / 9), (7, 10 / 9)], constant := 5 / 9 }),
+                    (9, { varMapSum := varLitMap [(3, 10 / 9), (4, -10 / 9), (7, -10 / 9)], constant := 53 / 18 }),
+                    (10, { varMapSum := varLitMap [(3, -1)], constant := 0 }),
+                    (12, { varMapSum := varLitMap [(3, 0), (4, 0), (7, 0)], constant := 0 })],
+              slackVars := [10, 9, 8, 7, 6, 5, 4], artificialVars := [11], objectiveVar := 12 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 22 / 9), (2, 7 / 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1019:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none }), (4, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, -1), (2, -9 / 10), (3, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, -9 / 10), (2, -4 / 5), (3, -1)]) (-5),
+        PolyConstraint.leq (varLitMap [(1, -33 / 50), (2, -33 / 50), (4, -1)]) (-3),
+        PolyConstraint.geq (varLitMap [(1, -33 / 50), (2, -33 / 50), (4, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) (5 / 2),
+        PolyConstraint.geq (varLitMap [(2, 1)]) 0, PolyConstraint.leq (varLitMap [(2, 1)]) (5 / 2),
+        PolyConstraint.leq (varLitMap [(3, 1)]) 0, PolyConstraint.leq (varLitMap [(4, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(10, -1)], constant := 5 / 2 }),
+                    (2, { varMapSum := varLitMap [(3, 0), (7, 50 / 33), (10, 1), (14, 50 / 33)], constant := 45 / 22 }),
+                    (4, { varMapSum := varLitMap [(14, -1)], constant := 0 }),
+                    (5,
+                      { varMapSum := varLitMap [(3, 1), (7, 15 / 11), (10, -1 / 10), (14, 15 / 11)],
+                        constant := 15 / 44 }),
+                    (6,
+                      { varMapSum := varLitMap [(3, -1), (7, -40 / 33), (10, 1 / 10), (14, -40 / 33)],
+                        constant := 49 / 44 }),
+                    (8, { varMapSum := varLitMap [(3, 0), (7, -1), (10, 0), (14, 0)], constant := 1 }),
+                    (9, { varMapSum := varLitMap [(10, -1)], constant := 5 / 2 }),
+                    (11,
+                      { varMapSum := varLitMap [(3, 0), (7, 50 / 33), (10, 1), (14, 50 / 33)], constant := 45 / 22 }),
+                    (12,
+                      { varMapSum := varLitMap [(3, 0), (7, -50 / 33), (10, -1), (14, -50 / 33)], constant := 5 / 11 }),
+                    (13, { varMapSum := varLitMap [(3, -1)], constant := 0 }),
+                    (17, { varMapSum := varLitMap [(3, 0), (7, 0), (10, 0), (14, 0)], constant := 0 })],
+              slackVars := [14, 13, 12, 11, 10, 9, 8, 7, 6, 5], artificialVars := [15, 16], objectiveVar := 17 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5 / 2), (2, 45 / 22), (4, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1057:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none }), (4, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, -1), (2, -9 / 10), (3, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, -9 / 10), (2, -4 / 5), (3, -1)]) (-5),
+        PolyConstraint.leq (varLitMap [(1, -33 / 50), (2, -33 / 50), (4, -1)]) (-3),
+        PolyConstraint.geq (varLitMap [(1, -33 / 50), (2, -33 / 50), (4, -1)]) (-4),
+        PolyConstraint.geq (varLitMap [(1, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) (5 / 2),
+        PolyConstraint.geq (varLitMap [(2, 1)]) 0, PolyConstraint.leq (varLitMap [(2, 1)]) (5 / 2),
+        PolyConstraint.leq (varLitMap [(3, 1)]) 0, PolyConstraint.leq (varLitMap [(4, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(10, -1)], constant := 5 / 2 }),
+                    (2, { varMapSum := varLitMap [(3, 0), (7, 50 / 33), (10, 1), (14, 50 / 33)], constant := 45 / 22 }),
+                    (4, { varMapSum := varLitMap [(14, -1)], constant := 0 }),
+                    (5,
+                      { varMapSum := varLitMap [(3, 1), (7, 15 / 11), (10, -1 / 10), (14, 15 / 11)],
+                        constant := 15 / 44 }),
+                    (6,
+                      { varMapSum := varLitMap [(3, -1), (7, -40 / 33), (10, 1 / 10), (14, -40 / 33)],
+                        constant := 49 / 44 }),
+                    (8, { varMapSum := varLitMap [(3, 0), (7, -1), (10, 0), (14, 0)], constant := 1 }),
+                    (9, { varMapSum := varLitMap [(10, -1)], constant := 5 / 2 }),
+                    (11,
+                      { varMapSum := varLitMap [(3, 0), (7, 50 / 33), (10, 1), (14, 50 / 33)], constant := 45 / 22 }),
+                    (12,
+                      { varMapSum := varLitMap [(3, 0), (7, -50 / 33), (10, -1), (14, -50 / 33)], constant := 5 / 11 }),
+                    (13, { varMapSum := varLitMap [(3, -1)], constant := 0 }),
+                    (17, { varMapSum := varLitMap [(3, 0), (7, 0), (10, 0), (14, 0)], constant := 0 })],
+              slackVars := [14, 13, 12, 11, 10, 9, 8, 7, 6, 5], artificialVars := [15, 16], objectiveVar := 17 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 45 / 22), (2, 5 / 2), (4, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1097:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 12), (2, -15)])]
+      [PolyConstraint.eq (varLitMap [(1, 24), (2, -2)]) (-12), PolyConstraint.geq (varLitMap [(1, -20), (2, 11)]) (-7),
+        PolyConstraint.geq (varLitMap [(1, -28), (2, 5)]) (-8), PolyConstraint.geq (varLitMap [(1, 3), (2, 0)]) 5,
+        PolyConstraint.leq (varLitMap [(1, -48)]) (-1)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(5, 1 / 3)], constant := 5 / 3 }),
+                    (2, { varMapSum := varLitMap [(5, 4)], constant := 26 }),
+                    (3, { varMapSum := varLitMap [(5, 112 / 3)], constant := 779 / 3 }),
+                    (4, { varMapSum := varLitMap [(5, 32 / 3)], constant := 274 / 3 }),
+                    (6, { varMapSum := varLitMap [(5, 16)], constant := 79 }),
+                    (10, { varMapSum := varLitMap [(5, 0)], constant := 0 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [7, 8, 9], objectiveVar := 10 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 12), (2, -15)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5 / 3), (2, 26)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1123:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, -3), (2, 5)])]
+      [PolyConstraint.leq (varLitMap [(1, -6), (2, 6)]) 4,
+        PolyConstraint.leq (varLitMap [(1, 1), (2, -4), (3, 3)]) (-2),
+        PolyConstraint.leq (varLitMap [(1, -4), (2, 7)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, 7 / 3), (5, 7 / 9), (6, 4 / 9)], constant := 14 / 9 }),
+                    (2, { varMapSum := varLitMap [(3, 4 / 3), (5, 4 / 9), (6, 1 / 9)], constant := 8 / 9 }),
+                    (4, { varMapSum := varLitMap [(3, 6), (5, 2), (6, 2)], constant := 8 }),
+                    (8, { varMapSum := varLitMap [(3, 0), (5, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, -3), (2, 5)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 14 / 9), (2, 8 / 9)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1145:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(2, -4)])]
+      [PolyConstraint.geq (varLitMap [(1, 5), (2, 4)]) (-4), PolyConstraint.leq (varLitMap [(1, -1), (2, -1)]) 2,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 2, PolyConstraint.geq (varLitMap [(1, -5), (2, 1)]) (-5)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, 5), (2, 4)], constant := 4 }),
+                    (4, { varMapSum := varLitMap [(1, 1), (2, 1)], constant := 2 }),
+                    (5, { varMapSum := varLitMap [(2, -1)], constant := 2 }),
+                    (6, { varMapSum := varLitMap [(1, -5), (2, 1)], constant := 5 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(2, -4)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1168:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 0)]), ObjectiveFunction.min (varLitMap [(1, 0), (2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 4, PolyConstraint.geq (varLitMap [(1, 1), (2, 0)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, 0), (4, 1)], constant := 1 }),
+                    (3, { varMapSum := varLitMap [(2, -1), (4, -1)], constant := 3 }),
+                    (6, { varMapSum := varLitMap [(2, 0), (4, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 0)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 4)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 0), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1189:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-2), upperBound := none }), (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 0), (2, 1), (3, 0)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, 0)]) 4, PolyConstraint.geq (varLitMap [(1, 0), (2, 1)]) (-3),
+        PolyConstraint.eq (varLitMap [(2, 0), (3, 1)]) 2] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(4, 0), (5, 0)], constant := 2 }),
+                    (7, { varMapSum := varLitMap [(4, -1), (5, 1), (6, -1)], constant := 6 }),
+                    (8, { varMapSum := varLitMap [(4, 1), (5, -1), (6, 0)], constant := 3 }),
+                    (10, { varMapSum := varLitMap [(4, 0), (5, 0)], constant := 0 })],
+              slackVars := [8, 7], artificialVars := [9], objectiveVar := 10 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 0), (2, 1), (3, 0)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -2), (2, 6), (3, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1213:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [])] [PolyConstraint.geq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, 1)], constant := 1 }),
+                    (4, { varMapSum := varLitMap [(2, 0)], constant := 0 })],
+              slackVars := [2], artificialVars := [3], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap []),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1229:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [])] [PolyConstraint.geq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(2, 1)], constant := 1 }),
+                    (4, { varMapSum := varLitMap [(2, 0)], constant := 0 })],
+              slackVars := [2], artificialVars := [3], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap []),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1245:0: error: Expression
+  findFeasibleSolution 1000
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, 1)]) 4, PolyConstraint.geq (varLitMap [(2, 1)]) 1] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(2, { varMapSum := varLitMap [(3, -1)], constant := 3 }),
+                (2, { varMapSum := varLitMap [(3, 1)], constant := 1 }),
+                (6, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+          slackVars := [3], artificialVars := [4, 5], objectiveVar := 6 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1258:0: error: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(1, 2), (2, 1)]))
+      {
+        dict :=
+          dict
+            [(1, { varMapSum := varLitMap [(3, -1)], constant := 3 }),
+              (2, { varMapSum := varLitMap [(3, 1)], constant := 1 }),
+              (6, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+        slackVars := [3], artificialVars := [4, 5], objectiveVar := 6 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(2, 3), (2, 1), (6, 7)]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1272:0: error: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)]))
+      {
+        dict :=
+          dict
+            [(1, { varMapSum := varLitMap [(3, -1)], constant := 3 }),
+              (2, { varMapSum := varLitMap [(3, 1)], constant := 1 }),
+              (6, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+        slackVars := [3], artificialVars := [4, 5], objectiveVar := 6 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(3, 4), (6, 4)]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1286:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 2), (2, 1)]), ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, 1)]) 4, PolyConstraint.geq (varLitMap [(2, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, -1)], constant := 3 }),
+                    (2, { varMapSum := varLitMap [(3, 1)], constant := 1 }),
+                    (6, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+              slackVars := [3], artificialVars := [4, 5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 2), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 1)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 4)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1309:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (7, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, -1)])]
+      [PolyConstraint.leq (varLitMap [(7, 0)]) 1, PolyConstraint.geq (varLitMap [(1, 1)]) 1,
+        PolyConstraint.leq (varLitMap [(1, 1)]) 10, PolyConstraint.leq (varLitMap [(1, 1)]) 11,
+        PolyConstraint.leq (varLitMap [(1, 1)]) 12] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(8, 1)], constant := 1 }),
+                    (9, { varMapSum := varLitMap [(8, -1)], constant := 9 }),
+                    (10, { varMapSum := varLitMap [(8, -1)], constant := 10 }),
+                    (11, { varMapSum := varLitMap [(8, -1)], constant := 11 }),
+                    (13, { varMapSum := varLitMap [(8, 0)], constant := 0 })],
+              slackVars := [11, 10, 9, 8], artificialVars := [12], objectiveVar := 13 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, -1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1334:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (7, { lowerBound := some 3, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, -1)])]
+      [PolyConstraint.leq (varLitMap [(7, 0)]) 1, PolyConstraint.geq (varLitMap [(1, 1)]) 1,
+        PolyConstraint.leq (varLitMap [(1, 1)]) 10, PolyConstraint.leq (varLitMap [(1, 1)]) 11,
+        PolyConstraint.leq (varLitMap [(1, 1)]) 12, PolyConstraint.leq (varLitMap [(1, 1)]) 13] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(9, 1)], constant := 1 }),
+                    (10, { varMapSum := varLitMap [(9, -1)], constant := 9 }),
+                    (11, { varMapSum := varLitMap [(9, -1)], constant := 10 }),
+                    (12, { varMapSum := varLitMap [(9, -1)], constant := 11 }),
+                    (13, { varMapSum := varLitMap [(9, -1)], constant := 12 }),
+                    (15, { varMapSum := varLitMap [(9, 0)], constant := 0 })],
+              slackVars := [13, 12, 11, 10, 9], artificialVars := [14], objectiveVar := 15 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, -1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1), (7, 3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1361:0: error: Expression
+  findFeasibleSolution 1000
+      [PolyConstraint.leq (varLitMap [(7, 0)]) 1, PolyConstraint.geq (varLitMap [(1, 1)]) 1,
+        PolyConstraint.leq (varLitMap [(1, 1)]) 10, PolyConstraint.leq (varLitMap [(1, 1)]) 11,
+        PolyConstraint.leq (varLitMap [(1, 1)]) 12] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(2, { varMapSum := varLitMap [(8, 1)], constant := 1 }),
+                (9, { varMapSum := varLitMap [(8, -1)], constant := 9 }),
+                (10, { varMapSum := varLitMap [(8, -1)], constant := 10 }),
+                (11, { varMapSum := varLitMap [(8, -1)], constant := 11 }),
+                (13, { varMapSum := varLitMap [(8, 0)], constant := 0 })],
+          slackVars := [11, 10, 9, 8], artificialVars := [12], objectiveVar := 13 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1382:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap []) [] [PolyConstraint.leq (varLitMap []) 1] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 2 },
+        objectiveResults := [] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1390:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap []) [] [PolyConstraint.geq (varLitMap []) (-1)] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 2 },
+        objectiveResults := [] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1398:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap []) [] [PolyConstraint.eq (varLitMap []) 0] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 2 },
+        objectiveResults := [] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1406:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := some 3 })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 2, PolyConstraint.leq (varLitMap []) 1,
+        PolyConstraint.leq (varLitMap []) 0, PolyConstraint.geq (varLitMap []) (-1),
+        PolyConstraint.geq (varLitMap []) 0, PolyConstraint.eq (varLitMap []) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [(1, -1)], constant := 3 }),
+                    (3, { varMapSum := varLitMap [(1, -1)], constant := 2 })],
+              slackVars := [3, 2], artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1427:0: error: Expression
+  findFeasibleSolution 1000 [PolyConstraint.leq (varLitMap []) 1] ==
+    Except.ok (some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 2 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1434:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := some 10 })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(3, { varMapSum := varLitMap [(1, -1)], constant := 10 })], slackVars := [2],
+              artificialVars := [], objectiveVar := 3 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1446:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 5, upperBound := some 15 })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(2, -1)], constant := 10 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1458:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some (-5), upperBound := some 10 })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(2, -1)], constant := 15 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1470:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := some 10 }), (2, { lowerBound := some 0, upperBound := some 5 })])
+      [ObjectiveFunction.max (varLitMap [(1, 2), (2, -1)])] [] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -1)], constant := 10 }),
+                    (4, { varMapSum := varLitMap [(2, -1)], constant := 5 })],
+              slackVars := [4, 3], artificialVars := [], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 2), (2, -1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1486:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 3 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1495:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 3 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap []) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1504:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap []) [] [] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 2 },
+        objectiveResults := [] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1512:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [])
+      [ObjectiveFunction.max (varLitMap [(3, 1)]), ObjectiveFunction.min (varLitMap [(3, 1)])] [] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(3, 1)]),
+              outcome := OptimisationOutcome.unbounded },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(3, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1525:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some (-5), upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(2, -1)], constant := 15 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1541:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some (-5), upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(2, -1)], constant := 5 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1557:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-1), upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(2, 1)])] [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 5] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(5, { varMapSum := varLitMap [(2, -1), (3, -1)], constant := 6 })], slackVars := [4],
+              artificialVars := [], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -1), (2, 6)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1573:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 5, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(2, -1)], constant := 5 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1589:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some (-5), upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 1)]) 2, PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [(3, 1)], constant := 7 }),
+                    (4, { varMapSum := varLitMap [(3, -1)], constant := 8 }),
+                    (6, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+              slackVars := [4, 3], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1608:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-5), upperBound := none }), (2, { lowerBound := some (-5), upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, -1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(3, 1)], constant := 0 }),
+                    (5, { varMapSum := varLitMap [(3, -1)], constant := 15 }),
+                    (7, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+              slackVars := [5], artificialVars := [6], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10), (2, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1627:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-5), upperBound := none }), (2, { lowerBound := some (-5), upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1), (2, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, -1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(3, 1)], constant := 0 }),
+                    (5, { varMapSum := varLitMap [(3, -1)], constant := 15 }),
+                    (7, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+              slackVars := [5], artificialVars := [6], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -5), (2, -5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1646:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some (-7 / 2), upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) (5 / 2)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(2, -1)], constant := 6 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5 / 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1662:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some (-7 / 2), upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) (5 / 2)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(2, -1)], constant := 6 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -7 / 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1678:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-5), upperBound := none }), (2, { lowerBound := some (-4), upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 2), (2, -1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 3, PolyConstraint.leq (varLitMap [(2, 1)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(6, { varMapSum := varLitMap [(4, -1)], constant := 8 }),
+                    (6, { varMapSum := varLitMap [(3, -1)], constant := 10 })],
+              slackVars := [6, 5], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 2), (2, -1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -5), (2, 6)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1694:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some (-5), upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.eq (varLitMap [(1, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [], constant := 5 }),
+                    (4, { varMapSum := varLitMap [], constant := 0 })],
+              slackVars := [], artificialVars := [3], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1712:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 10, PolyConstraint.geq (varLitMap [(1, 1)]) (-10)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(2, -1), (3, 1)], constant := 10 }),
+                    (5, { varMapSum := varLitMap [(2, 1), (3, -1)], constant := 10 })],
+              slackVars := [5, 4], artificialVars := [], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1729:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 10, PolyConstraint.geq (varLitMap [(1, 1)]) (-10)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(2, -1), (3, 1)], constant := 10 }),
+                    (5, { varMapSum := varLitMap [(2, 1), (3, -1)], constant := 10 })],
+              slackVars := [5, 4], artificialVars := [], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -10)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1746:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 5] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(5, { varMapSum := varLitMap [(2, -1), (3, 1)], constant := 5 })], slackVars := [4],
+              artificialVars := [], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1762:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap [(1, { lowerBound := none, upperBound := none }), (2, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, -1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 5, PolyConstraint.geq (varLitMap [(1, 1)]) (-5),
+        PolyConstraint.leq (varLitMap [(2, 1)]) 7, PolyConstraint.geq (varLitMap [(2, 1)]) (-3)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(8, { varMapSum := varLitMap [(5, -1), (6, 1)], constant := 5 }),
+                    (8, { varMapSum := varLitMap [(5, 1), (6, -1)], constant := 5 }),
+                    (9, { varMapSum := varLitMap [(3, -1), (4, 1)], constant := 7 }),
+                    (10, { varMapSum := varLitMap [(3, 1), (4, -1)], constant := 3 })],
+              slackVars := [10, 9, 8, 7], artificialVars := [], objectiveVar := 11 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, -1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5), (2, -3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1785:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap [(1, { lowerBound := none, upperBound := none }), (2, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, 1)]) 10, PolyConstraint.geq (varLitMap [(2, 1)]) (-5)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(4, 1), (5, -1), (6, 1)], constant := 10 }),
+                    (7, { varMapSum := varLitMap [(4, 0), (5, -1), (6, 1)], constant := 15 }),
+                    (9, { varMapSum := varLitMap [(4, 0), (5, 0), (6, 0)], constant := 0 })],
+              slackVars := [7], artificialVars := [8], objectiveVar := 9 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 15), (2, -5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1804:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap [(1, { lowerBound := none, upperBound := none }), (2, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.eq (varLitMap [(1, 1), (2, 1)]) 10, PolyConstraint.leq (varLitMap [(2, 1)]) 20] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(4, 1), (5, -1), (6, 1)], constant := 10 }),
+                    (7, { varMapSum := varLitMap [(4, 0), (5, 1), (6, -1)], constant := 10 }),
+                    (9, { varMapSum := varLitMap [(4, 0), (5, 0), (6, 0)], constant := 0 })],
+              slackVars := [7], artificialVars := [8], objectiveVar := 9 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -10), (2, 20)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1823:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.eq (varLitMap [(1, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(3, { varMapSum := varLitMap [(3, 1)], constant := 0 }),
+                    (5, { varMapSum := varLitMap [(3, 0)], constant := 0 })],
+              slackVars := [], artificialVars := [4], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1839:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap []) [ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 1)]) (-1), PolyConstraint.geq (varLitMap [(2, 1)]) (-2),
+        PolyConstraint.geq (varLitMap [(3, 1)]) (-3), PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, 1)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(11, { varMapSum := varLitMap [(8, 1), (9, -1)], constant := 1 }),
+                    (11, { varMapSum := varLitMap [(6, 1), (7, -1)], constant := 2 }),
+                    (12, { varMapSum := varLitMap [(4, 1), (5, -1)], constant := 3 }),
+                    (13,
+                      { varMapSum := varLitMap [(4, -1), (5, 1), (6, -1), (7, 1), (8, -1), (9, 1)], constant := 6 })],
+              slackVars := [13, 12, 11, 10], artificialVars := [], objectiveVar := 14 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -1), (2, -2), (3, -3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1864:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := some 10 }), (2, { lowerBound := some 1, upperBound := some 1 })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 5] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -1)], constant := 10 }),
+                    (4, { varMapSum := varLitMap [(1, -1)], constant := 4 })],
+              slackVars := [4, 3], artificialVars := [], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 4), (2, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1880:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(2, { lowerBound := some 2, upperBound := some 2 })])
+      [ObjectiveFunction.max (varLitMap [(2, 1)])] [] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1889:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := some 1 }), (2, { lowerBound := some 2, upperBound := some 2 })])
+      [ObjectiveFunction.max (varLitMap [(1, 2), (2, 3)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(1, -1)], constant := 1 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 2), (2, 3)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1), (2, 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1905:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := some 0 }),
+          (2, { lowerBound := some (-3 / 2), upperBound := some (-3 / 2) }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 2), (3, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(4, 1)], constant := 4 }),
+                    (6, { varMapSum := varLitMap [(4, 0)], constant := 0 })],
+              slackVars := [4], artificialVars := [5], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 0), (2, -3 / 2), (3, 4)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1925:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-2), upperBound := some 5 }),
+          (2, { lowerBound := some (-3), upperBound := some 4 })])
+      [ObjectiveFunction.max (varLitMap [(1, 2), (2, -1)])] [] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(6, { varMapSum := varLitMap [(4, -1)], constant := 7 }),
+                    (6, { varMapSum := varLitMap [(3, -1)], constant := 7 })],
+              slackVars := [6, 5], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 2), (2, -1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5), (2, -3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1941:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := none, upperBound := some 10 })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])] [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 20] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(6, { varMapSum := varLitMap [(3, -1), (4, 1)], constant := 10 }),
+                    (6, { varMapSum := varLitMap [(1, -1), (3, -1), (4, 1)], constant := 20 })],
+              slackVars := [6, 5], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 20), (2, 0)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1959:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := none, upperBound := some 10 })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(5, { varMapSum := varLitMap [(2, -1), (3, 1)], constant := 10 })], slackVars := [4],
+              artificialVars := [], objectiveVar := 5 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1971:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := none, upperBound := some 5 }), (2, { lowerBound := none, upperBound := some 3 })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])] [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 8] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(8, { varMapSum := varLitMap [(5, -1), (6, 1)], constant := 5 }),
+                    (8, { varMapSum := varLitMap [(3, -1), (4, 1)], constant := 3 }),
+                    (9, { varMapSum := varLitMap [(3, -1), (4, 1), (5, -1), (6, 1)], constant := 8 })],
+              slackVars := [9, 8, 7], artificialVars := [], objectiveVar := 10 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 5), (2, 3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:1990:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := none, upperBound := some 5 })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [PolyConstraint.geq (varLitMap [(1, 1)]) (-3)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(2, -1), (3, 1)], constant := 5 }),
+                    (5, { varMapSum := varLitMap [(2, 1), (3, -1)], constant := 3 })],
+              slackVars := [5, 4], artificialVars := [], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2007:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-8), upperBound := some (-1) }),
+          (2, { lowerBound := some (-6), upperBound := some (-2) })])
+      [ObjectiveFunction.min (varLitMap [(1, 1), (2, 1)])] [] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(6, { varMapSum := varLitMap [(4, -1)], constant := 7 }),
+                    (6, { varMapSum := varLitMap [(3, -1)], constant := 4 })],
+              slackVars := [6, 5], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -8), (2, -6)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2023:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-5), upperBound := some (-1) }),
+          (2, { lowerBound := some (-5), upperBound := some (-1) })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 0] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(6, { varMapSum := varLitMap [(4, -1)], constant := 4 }),
+                    (6, { varMapSum := varLitMap [(3, -1)], constant := 4 }),
+                    (7, { varMapSum := varLitMap [(3, -1), (4, -1)], constant := 10 })],
+              slackVars := [7, 6, 5], artificialVars := [], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -1), (2, -5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2042:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (-2), upperBound := none }), (2, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 5, PolyConstraint.geq (varLitMap [(2, 1)]) (-3)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(7, { varMapSum := varLitMap [(3, -1), (4, 1), (5, -1)], constant := 7 }),
+                    (7, { varMapSum := varLitMap [(3, 1), (4, -1)], constant := 3 })],
+              slackVars := [7, 6], artificialVars := [], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, -2), (2, 7)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2060:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some (-5), upperBound := none }),
+          (3, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1), (3, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, 1)]) 20, PolyConstraint.leq (varLitMap [(1, 1)]) 10,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 8, PolyConstraint.leq (varLitMap [(3, 1)]) 15,
+        PolyConstraint.geq (varLitMap [(3, 1)]) (-10)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(8, { varMapSum := varLitMap [(1, -1), (4, -1), (5, 1), (6, -1)], constant := 25 }),
+                    (8, { varMapSum := varLitMap [(1, -1)], constant := 10 }),
+                    (9, { varMapSum := varLitMap [(6, -1)], constant := 13 }),
+                    (10, { varMapSum := varLitMap [(4, -1), (5, 1)], constant := 15 }),
+                    (11, { varMapSum := varLitMap [(4, 1), (5, -1)], constant := 10 })],
+              slackVars := [11, 10, 9, 8, 7], artificialVars := [], objectiveVar := 12 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10), (2, -5), (3, 15)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2085:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some (-5), upperBound := none }),
+          (3, { lowerBound := none, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 1), (3, 1)]) (-10), PolyConstraint.leq (varLitMap [(1, 1)]) 10,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 8, PolyConstraint.leq (varLitMap [(3, 1)]) 15,
+        PolyConstraint.geq (varLitMap [(3, 1)]) (-20)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(8, { varMapSum := varLitMap [(1, 1), (4, 1), (5, -1), (6, 1)], constant := 5 }),
+                    (8, { varMapSum := varLitMap [(1, -1)], constant := 10 }),
+                    (9, { varMapSum := varLitMap [(6, -1)], constant := 13 }),
+                    (10, { varMapSum := varLitMap [(4, -1), (5, 1)], constant := 15 }),
+                    (11, { varMapSum := varLitMap [(4, 1), (5, -1)], constant := 20 })],
+              slackVars := [11, 10, 9, 8, 7], artificialVars := [], objectiveVar := 12 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, 1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, -5), (3, -5)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2110:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 2, upperBound := none }), (2, { lowerBound := some (-3), upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 2), (2, 3)])]
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 0, PolyConstraint.leq (varLitMap [(1, 1)]) 10,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(4, -1), (5, 1)], constant := 1 }),
+                    (6, { varMapSum := varLitMap [(4, -1)], constant := 8 }),
+                    (7, { varMapSum := varLitMap [(4, 1), (5, -1)], constant := 12 }),
+                    (9, { varMapSum := varLitMap [(4, 0), (5, 0)], constant := 0 })],
+              slackVars := [7, 6, 5], artificialVars := [8], objectiveVar := 9 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 2), (2, 3)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, -3)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2132:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some (3 / 10), upperBound := some (1 / 2) }),
+          (2, { lowerBound := some 1, upperBound := some 2 }), (3, { lowerBound := some 1, upperBound := some 2 })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)]), ObjectiveFunction.max (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, -1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(8, { varMapSum := varLitMap [(6, -1)], constant := 1 / 5 }),
+                    (8, { varMapSum := varLitMap [(5, -1)], constant := 1 }),
+                    (9, { varMapSum := varLitMap [(4, -1)], constant := 1 }),
+                    (10, { varMapSum := varLitMap [(4, 1), (5, -1), (6, -1)], constant := 7 / 10 })],
+              slackVars := [10, 9, 8, 7], artificialVars := [], objectiveVar := 11 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3 / 10), (2, 1), (3, 1)]) },
+            { objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1 / 2), (2, 1), (3, 1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2156:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 2, upperBound := some 2 }), (2, { lowerBound := some (-1), upperBound := some 4 }),
+          (3, { lowerBound := none, upperBound := some 6 }), (4, { lowerBound := some 0, upperBound := none }),
+          (5, { lowerBound := some (1 / 2), upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1), (3, 1), (4, 1), (5, -1), (6, 1)]),
+        ObjectiveFunction.min (varLitMap [(2, 1), (3, -2), (6, 3)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, 1), (4, 1)]) 12,
+        PolyConstraint.geq (varLitMap [(3, 1), (5, 1)]) (-2), PolyConstraint.eq (varLitMap [(4, 1), (6, 1)]) 3,
+        PolyConstraint.geq (varLitMap [(6, 1)]) (-1), PolyConstraint.leq (varLitMap [(5, 2), (6, -1)]) 9] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(5, { varMapSum := varLitMap [(7, -1), (8, 1)], constant := 3 }),
+                    (13, { varMapSum := varLitMap [(12, -1)], constant := 5 }),
+                    (14, { varMapSum := varLitMap [(10, -1), (11, 1)], constant := 6 }),
+                    (15, { varMapSum := varLitMap [(7, 1), (8, -1), (10, -1), (11, 1), (12, -1)], constant := 8 }),
+                    (16, { varMapSum := varLitMap [(9, 1), (10, 1), (11, -1)], constant := 5 / 2 }),
+                    (17, { varMapSum := varLitMap [(7, 1), (8, -1)], constant := 1 }),
+                    (18, { varMapSum := varLitMap [(7, 1), (8, -1), (9, -2)], constant := 8 }),
+                    (20, { varMapSum := varLitMap [(7, 0), (8, 0)], constant := 0 })],
+              slackVars := [18, 17, 16, 15, 14, 13], artificialVars := [19], objectiveVar := 20 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1), (3, 1), (4, 1), (5, -1), (6, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 2), (2, 4), (3, 6), (5, 1 / 2), (6, 3)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(2, 1), (3, -2), (6, 3)]),
+              outcome :=
+                OptimisationOutcome.optimal (varLitMap [(1, 2), (2, -1), (3, 6), (4, 4), (5, 1 / 2), (6, -1)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2203:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)]), ObjectiveFunction.max (varLitMap [(2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 10, PolyConstraint.leq (varLitMap [(1, 1)]) 6,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 8] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -1), (2, -1)], constant := 10 }),
+                    (4, { varMapSum := varLitMap [(1, -1)], constant := 6 }),
+                    (5, { varMapSum := varLitMap [(2, -1)], constant := 8 })],
+              slackVars := [5, 4, 3], artificialVars := [], objectiveVar := 6 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 6)]) },
+            { objectiveFunction := ObjectiveFunction.max (varLitMap [(2, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(2, 8)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2226:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })]) []
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(3, { varMapSum := varLitMap [(1, -1)], constant := 10 })], slackVars := [2],
+              artificialVars := [], objectiveVar := 3 },
+        objectiveResults := [] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2237:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)]), ObjectiveFunction.min (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(3, { varMapSum := varLitMap [(1, -1)], constant := 10 })], slackVars := [2],
+              artificialVars := [], objectiveVar := 3 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 10)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap []) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2255:0: error: Expression
+  twoPhaseSimplex 1000 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)]), ObjectiveFunction.min (varLitMap [(1, 1)])] [] ==
+    Except.ok
+      { feasibleSystem := some { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 3 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.unbounded },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap []) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2272:0: error: Expression
+  findFeasibleSolutionReserving 1000 (varSet [1, 2]) [PolyConstraint.leq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      (some
+        { dict := dict [(4, { varMapSum := varLitMap [(1, -1)], constant := 1 })], slackVars := [3],
+          artificialVars := [], objectiveVar := 4 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2282:0: error: Expression
+  findFeasibleSolution 1000 [PolyConstraint.leq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      (some
+        { dict := dict [(3, { varMapSum := varLitMap [(1, -1)], constant := 1 })], slackVars := [2],
+          artificialVars := [], objectiveVar := 3 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2292:0: error: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]))
+      { dict := dict [(2, { varMapSum := varLitMap [(1, -1)], constant := 1 })], slackVars := [2], artificialVars := [],
+        objectiveVar := 3 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(4, 1)]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2303:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(1, -1)], constant := 1 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2319:0: error: Expression
+  twoPhaseSimplex 1000
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)]), ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])]
+      [PolyConstraint.leq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(4, { varMapSum := varLitMap [(1, -1)], constant := 1 })], slackVars := [3],
+              artificialVars := [], objectiveVar := 4 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 1)]) },
+            { objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2337:0: error: Expression
+  findFeasibleSolutionReserving 1000 (varSet [5]) [PolyConstraint.leq (varLitMap [(1, 1)]) 1] ==
+    Except.ok
+      (some
+        { dict := dict [(7, { varMapSum := varLitMap [(1, -1)], constant := 1 })], slackVars := [6],
+          artificialVars := [], objectiveVar := 7 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2347:0: error: Expression
+  findFeasibleSolutionReserving 1000 (varSet [2, 9])
+      [PolyConstraint.geq (varLitMap [(1, 1), (4, 1)]) 2, PolyConstraint.leq (varLitMap [(1, 1)]) 5,
+        PolyConstraint.eq (varLitMap [(4, 1), (6, 1)]) 3] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(5, { varMapSum := varLitMap [(1, -1), (10, 1)], constant := 2 }),
+                (6, { varMapSum := varLitMap [(1, 1), (10, -1)], constant := 1 }),
+                (11, { varMapSum := varLitMap [(1, -1), (10, 0)], constant := 5 }),
+                (14, { varMapSum := varLitMap [(1, 0), (10, 0)], constant := 0 })],
+          slackVars := [11, 10], artificialVars := [12, 13], objectiveVar := 14 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2366:0: error: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(1, 1), (9, -1)]))
+      {
+        dict :=
+          dict
+            [(4, { varMapSum := varLitMap [(1, -1), (10, 1)], constant := 2 }),
+              (6, { varMapSum := varLitMap [(1, 1), (10, -1)], constant := 1 }),
+              (11, { varMapSum := varLitMap [(1, -1), (10, 0)], constant := 5 }),
+              (14, { varMapSum := varLitMap [(1, 0), (10, 0)], constant := 0 })],
+        slackVars := [11, 10], artificialVars := [12, 13], objectiveVar := 14 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(2, 5), (6, 3), (14, 5)]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2383:0: error: Expression
+  findFeasibleSolution 1000 [PolyConstraint.geq (varLitMap [(1, 1)]) 2] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(2, { varMapSum := varLitMap [(2, 1)], constant := 2 }),
+                (4, { varMapSum := varLitMap [(2, 0)], constant := 0 })],
+          slackVars := [2], artificialVars := [3], objectiveVar := 4 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2393:0: error: Expression
+  findFeasibleSolution 1000 [PolyConstraint.leq (varLitMap [(1, 1)]) 2] ==
+    Except.ok
+      (some
+        { dict := dict [(3, { varMapSum := varLitMap [(1, -1)], constant := 2 })], slackVars := [2],
+          artificialVars := [], objectiveVar := 3 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2403:0: error: Expression
+  findFeasibleSolution 1000 [PolyConstraint.eq (varLitMap [(1, 1)]) 2] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict [(2, { varMapSum := varLitMap [], constant := 2 }), (3, { varMapSum := varLitMap [], constant := 0 })],
+          slackVars := [], artificialVars := [2], objectiveVar := 3 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2415:0: error: Expression
+  simplexPivot 1000 3
+      (dict
+        [(2, { varMapSum := varLitMap [(1, -1)], constant := 1 }),
+          (3, { varMapSum := varLitMap [(1, -1)], constant := 0 })]) ==
+    Except.ok
+      (some
+        (dict
+          [(3, { varMapSum := varLitMap [(1, -1)], constant := 1 }),
+            (3, { varMapSum := varLitMap [(1, -1)], constant := 0 })]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2420:0: error: Expression
+  simplexPivot 1000 3
+      (dict
+        [(2, { varMapSum := varLitMap [(1, -1)], constant := 1 }),
+          (3, { varMapSum := varLitMap [(1, 1)], constant := 0 })]) ==
+    Except.ok
+      (some
+        (dict
+          [(2, { varMapSum := varLitMap [(2, -1)], constant := 1 }),
+            (3, { varMapSum := varLitMap [(2, -1)], constant := 1 })]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2425:0: error: Expression
+  simplexPivot 1000 9
+      (dict
+        [(4, { varMapSum := varLitMap [(1, -1), (2, -1)], constant := 2 }),
+          (5, { varMapSum := varLitMap [(1, -3)], constant := 6 }),
+          (6, { varMapSum := varLitMap [(1, -2), (2, 1)], constant := 4 }),
+          (9, { varMapSum := varLitMap [(1, 1), (2, 1)], constant := 0 })]) ==
+    Except.ok
+      (some
+        (dict
+          [(2, { varMapSum := varLitMap [(2, -1), (4, -1)], constant := 2 }),
+            (5, { varMapSum := varLitMap [(2, 3), (4, 3)], constant := 0 }),
+            (6, { varMapSum := varLitMap [(2, 3), (4, 2)], constant := 0 }),
+            (9, { varMapSum := varLitMap [(2, 0), (4, -1)], constant := 2 })]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2443:0: error: Expression
+  runPhaseOne 1000 (varSet [3])
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 2, PolyConstraint.leq (varLitMap [(1, 1)]) 5] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(2, { varMapSum := varLitMap [(2, -1), (4, 1)], constant := 2 }),
+                (5, { varMapSum := varLitMap [(2, 1), (4, -1)], constant := 3 }),
+                (7, { varMapSum := varLitMap [(2, 0), (4, 0)], constant := 0 })],
+          slackVars := [5, 4], artificialVars := [6], objectiveVar := 7 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2456:0: error: Expression
+  optimizeAllObjectives 1000 (varSet [1]) [VarTransform.shift 1 2 (-5)]
+      { dict := dict [(3, { varMapSum := varLitMap [(2, -1)], constant := 15 })], slackVars := [3],
+        artificialVars := [], objectiveVar := 4 }
+      [(ObjectiveFunction.max (varLitMap [(1, 1)]), ObjectiveFunction.max (varLitMap [(2, 1)])),
+        (ObjectiveFunction.min (varLitMap [(1, 1)]), ObjectiveFunction.min (varLitMap [(2, 1)]))] ==
+    Except.ok
+      [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(2, 1)]),
+          outcome := OptimisationOutcome.optimal (varLitMap [(1, 10)]) },
+        { objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+          outcome := OptimisationOutcome.optimal (varLitMap [(1, -5)]) }]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2476:0: error: Expression
+  pivot 6 1
+      (dict
+        [(4, { varMapSum := varLitMap [(1, -1), (2, -1), (3, 1)], constant := 2 }),
+          (5, { varMapSum := varLitMap [(1, 1), (2, -2)], constant := 5 }),
+          (6, { varMapSum := varLitMap [(1, -1), (3, 2)], constant := 4 }),
+          (7, { varMapSum := varLitMap [(1, 3), (2, 4), (3, -1)], constant := 2 })]) ==
+    Except.ok
+      (dict
+        [(2, { varMapSum := varLitMap [(3, 2), (6, -1)], constant := 4 }),
+          (4, { varMapSum := varLitMap [(2, -1), (3, -1), (6, 1)], constant := -2 }),
+          (5, { varMapSum := varLitMap [(2, -2), (3, 2), (6, -1)], constant := 9 }),
+          (7, { varMapSum := varLitMap [(2, 4), (3, 5), (6, -3)], constant := 14 })])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2493:0: error: Expression
+  pivot 4 3
+      (dict
+        [(4, { varMapSum := varLitMap [(1, -1), (2, -1), (3, -3 / 4)], constant := 2 }),
+          (5, { varMapSum := varLitMap [(1, 1), (2, -2)], constant := 5 }),
+          (6, { varMapSum := varLitMap [(1, -1), (3, 2)], constant := 4 }),
+          (7, { varMapSum := varLitMap [(1, 3), (2, 4), (3, -1)], constant := 2 }),
+          (8, { varMapSum := varLitMap [(1, 2 / 3), (2, -5)], constant := 1 / 7 })]) ==
+    Except.ok
+      (dict
+        [(4, { varMapSum := varLitMap [(1, -4 / 3), (2, -4 / 3), (4, -4 / 3)], constant := 8 / 3 }),
+          (5, { varMapSum := varLitMap [(1, 1), (2, -2)], constant := 5 }),
+          (6, { varMapSum := varLitMap [(1, -11 / 3), (2, -8 / 3), (4, -8 / 3)], constant := 28 / 3 }),
+          (7, { varMapSum := varLitMap [(1, 13 / 3), (2, 16 / 3), (4, 4 / 3)], constant := -2 / 3 }),
+          (8, { varMapSum := varLitMap [(1, 2 / 3), (2, -5)], constant := 1 / 7 })])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2512:0: error: Expression
+  pivot 5 2
+      (dict
+        [(4, { varMapSum := varLitMap [(1, -1), (2, -1), (3, 1)], constant := 2 }),
+          (5, { varMapSum := varLitMap [(1, 1), (2, -2)], constant := 5 }),
+          (6, { varMapSum := varLitMap [(1, -1), (2, 0), (3, 2)], constant := 4 }),
+          (7, { varMapSum := varLitMap [(1, 3), (2, 4), (3, -1)], constant := 2 })]) ==
+    Except.ok
+      (dict
+        [(3, { varMapSum := varLitMap [(1, 1 / 2), (5, -1 / 2)], constant := 5 / 2 }),
+          (4, { varMapSum := varLitMap [(1, -3 / 2), (3, 1), (5, 1 / 2)], constant := -1 / 2 }),
+          (6, { varMapSum := varLitMap [(1, -1), (3, 2), (5, 0)], constant := 4 }),
+          (7, { varMapSum := varLitMap [(1, 5), (3, -1), (5, -2)], constant := 12 })])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2529:0: error: Expression
+  pivot 4 1
+      (dict
+        [(4, { varMapSum := varLitMap [(1, -1), (2, 1)], constant := 2 }),
+          (5, { varMapSum := varLitMap [(1, 1), (2, 1)], constant := 3 })]) ==
+    Except.ok
+      (dict
+        [(2, { varMapSum := varLitMap [(2, 1), (4, -1)], constant := 2 }),
+          (5, { varMapSum := varLitMap [(2, 2), (4, -1)], constant := 5 })])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2536:0: error: Expression
+  collectAllVars [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      [PolyConstraint.leq (varLitMap [(2, 1)]) 10, PolyConstraint.geq (varLitMap [(3, 1)]) 5,
+        PolyConstraint.eq (varLitMap [(4, 1)]) 7] ==
+    varSet [2, 2, 3, 4]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2543:0: error: Expression
+  collectAllVars [ObjectiveFunction.max (varLitMap [])] [PolyConstraint.leq (varLitMap [(1, 1)]) 10] == varSet [2]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2546:0: error: Expression
+  collectAllVars [ObjectiveFunction.max (varLitMap [(1, 1), (2, 2)])]
+      [PolyConstraint.leq (varLitMap [(1, 3), (3, 4)]) 10, PolyConstraint.geq (varLitMap [(2, 5), (3, 6)]) 5] ==
+    varSet [2, 2, 3]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2553:0: error: Expression
+  collectAllVars [ObjectiveFunction.min (varLitMap [(9, 0)]), ObjectiveFunction.max (varLitMap [(4, 1)])]
+      [PolyConstraint.eq (varLitMap [(2, 1), (7, 0)]) 0] ==
+    varSet [3, 4, 7, 9]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2560:0: error: Expression
+  computeObjective (ObjectiveFunction.max (varLitMap [(1, 2), (2, -3), (3, 1 / 2)]))
+      (varLitMap [(1, 4), (3, 6), (5, 100)]) ==
+    12
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2567:0: error: Expression
+  computeObjective (ObjectiveFunction.min (varLitMap [(1, -2 / 3), (2, 5)])) (varLitMap [(1, 9 / 4), (2, -1 / 10)]) ==
+    -1
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2572:0: error: Expression
+  computeObjective (ObjectiveFunction.max (varLitMap [])) (varLitMap [(1, 4)]) == 1
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2577:0: error: Expression
+  getTransform 10 1 { lowerBound := some 0, upperBound := none } == ([], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2580:0: error: Expression
+  getTransform 10 1 { lowerBound := some 5, upperBound := none } == ([VarTransform.shift 2 10 5], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2583:0: error: Expression
+  getTransform 10 1 { lowerBound := some (3 / 2), upperBound := none } == ([VarTransform.shift 2 10 (3 / 2)], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2586:0: error: Expression
+  getTransform 10 1 { lowerBound := some (-5), upperBound := none } == ([VarTransform.shift 2 10 (-5)], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2589:0: error: Expression
+  getTransform 10 1 { lowerBound := some (-7 / 3), upperBound := none } == ([VarTransform.shift 2 10 (-7 / 3)], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2592:0: error: Expression
+  getTransform 10 1 { lowerBound := none, upperBound := none } == ([VarTransform.split 2 10 11], 2)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2595:0: error: Expression
+  getTransform 10 1 { lowerBound := none, upperBound := some 5 } ==
+    ([VarTransform.split 2 10 11, VarTransform.addUpperBound 1 5], 2)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2598:0: error: Expression
+  getTransform 10 1 { lowerBound := some 2, upperBound := some 10 } ==
+    ([VarTransform.shift 2 10 2, VarTransform.addUpperBound 1 10], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2601:0: error: Expression
+  getTransform 10 1 { lowerBound := some (-5), upperBound := some 10 } ==
+    ([VarTransform.shift 2 10 (-5), VarTransform.addUpperBound 1 10], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2604:0: error: Expression
+  getTransform 10 1 { lowerBound := some 3, upperBound := some 3 } == ([VarTransform.fix 2 3], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2607:0: error: Expression
+  getTransform 10 1 { lowerBound := some 0, upperBound := some 0 } == ([VarTransform.fix 2 0], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2610:0: error: Expression
+  getTransform 10 1 { lowerBound := some (3 / 2), upperBound := some (3 / 2) } == ([VarTransform.fix 2 (3 / 2)], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2613:0: error: Expression
+  getTransform 10 1 { lowerBound := some (-5), upperBound := some (-5) } == ([VarTransform.fix 2 (-5)], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2616:0: error: Expression
+  getTransform 10 1 { lowerBound := some 0, upperBound := some 7 } == ([VarTransform.addUpperBound 2 7], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2619:0: error: Expression
+  getTransform 10 1 { lowerBound := some 4, upperBound := some 3 } ==
+    ([VarTransform.shift 2 10 4, VarTransform.addUpperBound 1 3], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2622:0: error: Expression
+  generateTransform (mapOf [(1, { lowerBound := some 0, upperBound := none })]) 1 ([], 10) == ([], 11)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2625:0: error: Expression
+  generateTransform (mapOf [(1, { lowerBound := some 5, upperBound := none })]) 1 ([], 10) ==
+    ([VarTransform.shift 2 10 5], 11)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2628:0: error: Expression
+  generateTransform (mapOf [(1, { lowerBound := none, upperBound := none })]) 1 ([], 10) ==
+    ([VarTransform.split 2 10 11], 12)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2631:0: error: Expression
+  generateTransform (mapOf []) 1 ([], 10) == ([VarTransform.split 2 10 11], 12)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2634:0: error: Expression
+  generateTransform (mapOf [(1, { lowerBound := some 5, upperBound := none })]) 1
+      ([VarTransform.addUpperBound 2 3], 10) ==
+    ([VarTransform.shift 2 10 5, VarTransform.addUpperBound 2 3], 11)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2639:0: error: Expression
+  generateTransform (mapOf [(1, { lowerBound := some 0, upperBound := some 10 })]) 1 ([], 10) ==
+    ([VarTransform.addUpperBound 2 10], 10)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2642:0: error: Expression
+  generateTransform (mapOf [(1, { lowerBound := some 3, upperBound := some 3 })]) 1 ([], 10) ==
+    ([VarTransform.fix 2 3], 10)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2645:0: error: Expression
+  generateTransform
+      (mapOf
+        [(1, { lowerBound := some (-2), upperBound := some 8 }), (2, { lowerBound := some 0, upperBound := none })])
+      1 ([VarTransform.split 3 10 11, VarTransform.fix 4 1], 12) ==
+    ([VarTransform.shift 2 12 (-2), VarTransform.addUpperBound 1 8, VarTransform.split 3 10 11, VarTransform.fix 4 1],
+      13)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2655:0: error: Expression
+  shiftVarInMap 1 10 (-5) (varLitMap []) == (varLitMap [], 1)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2658:0: error: Expression
+  shiftVarInMap 1 10 (-5) (varLitMap [(2, 5), (3, -7)]) == (varLitMap [(3, 5), (3, -7)], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2661:0: error: Expression
+  shiftVarInMap 1 10 (-5) (varLitMap [(1, 3), (2, 5), (3, -7)]) == (varLitMap [(3, 5), (3, -7), (10, 3)], -15)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2666:0: error: Expression
+  shiftVarInMap 1 10 (-5) (varLitMap [(1, -3), (2, 5), (3, -7)]) == (varLitMap [(3, 5), (3, -7), (10, -3)], 15)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2671:0: error: Expression
+  shiftVarInMap 1 10 (-5 / 7) (varLitMap [(1, 2 / 3), (2, 5), (3, -7)]) ==
+    (varLitMap [(3, 5), (3, -7), (10, 2 / 3)], -10 / 21)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2676:0: error: Expression
+  shiftVarInMap 1 10 (-5) (varLitMap [(1, 0), (2, 5), (3, -7)]) == (varLitMap [(3, 5), (3, -7), (10, 0)], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2681:0: error: Expression
+  shiftVarInMap 1 10 0 (varLitMap [(1, 2 / 3)]) == (varLitMap [(11, 2 / 3)], 0)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2684:0: error: Expression
+  shiftVarInMap 1 2 3 (varLitMap [(1, 4), (2, 5)]) == (varLitMap [(3, 4)], 12)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2687:0: error: Expression
+  splitVarInMap 1 10 11 (varLitMap [(2, 5), (3, -7)]) == varLitMap [(3, 5), (3, -7)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2690:0: error: Expression
+  splitVarInMap 1 10 11 (varLitMap [(1, 3), (2, 5), (3, -7)]) == varLitMap [(3, 5), (3, -7), (10, 3), (11, -3)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2695:0: error: Expression
+  splitVarInMap 1 10 11 (varLitMap [(1, -3), (2, 5), (3, -7)]) == varLitMap [(3, 5), (3, -7), (10, -3), (11, 3)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2700:0: error: Expression
+  splitVarInMap 1 10 11 (varLitMap [(1, 2 / 3), (2, 5), (3, -7)]) ==
+    varLitMap [(3, 5), (3, -7), (10, 2 / 3), (11, -2 / 3)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2705:0: error: Expression
+  splitVarInMap 1 10 11 (varLitMap [(1, 0), (2, 5), (3, -7)]) == varLitMap [(3, 5), (3, -7), (10, 0), (11, 0)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2710:0: error: Expression
+  splitVarInMap 1 10 10 (varLitMap [(1, 3)]) == varLitMap [(11, 3)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2715:0: error: Expression
+  applyShiftToObjective 1 10 (-5) (ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)])) ==
+    ObjectiveFunction.max (varLitMap [(3, 5), (10, 3)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2720:0: error: Expression
+  applyShiftToObjective 1 10 (-3) (ObjectiveFunction.min (varLitMap [(1, -2), (2, 4)])) ==
+    ObjectiveFunction.min (varLitMap [(3, 4), (10, -2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2725:0: error: Expression
+  applyShiftToObjective 1 10 (-5) (ObjectiveFunction.max (varLitMap [(2, 5), (3, 7)])) ==
+    ObjectiveFunction.max (varLitMap [(3, 5), (3, 7)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2730:0: error: Expression
+  applyShiftToConstraint 1 10 (-5) (PolyConstraint.leq (varLitMap [(1, 2)]) 10) ==
+    PolyConstraint.leq (varLitMap [(11, 2)]) 20
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2735:0: error: Expression
+  applyShiftToConstraint 1 10 (-2) (PolyConstraint.geq (varLitMap [(1, 3)]) 6) ==
+    PolyConstraint.geq (varLitMap [(11, 3)]) 12
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2740:0: error: Expression
+  applyShiftToConstraint 1 10 (-1) (PolyConstraint.eq (varLitMap [(1, 4)]) 8) ==
+    PolyConstraint.eq (varLitMap [(11, 4)]) 12
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2743:0: error: Expression
+  applyShiftToConstraint 1 10 (-5) (PolyConstraint.leq (varLitMap [(2, 5)]) 10) ==
+    PolyConstraint.leq (varLitMap [(3, 5)]) 10
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2748:0: error: Expression
+  applyShiftToConstraint 1 10 (-5) (PolyConstraint.leq (varLitMap [(1, -3)]) 10) ==
+    PolyConstraint.leq (varLitMap [(11, -3)]) (-5)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2753:0: error: Expression
+  applyShiftToConstraint 1 10 (-5) (PolyConstraint.leq (varLitMap [(1, 2), (2, 3)]) 10) ==
+    PolyConstraint.leq (varLitMap [(3, 3), (10, 2)]) 20
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2758:0: error: Expression
+  applyShiftToConstraint 2 9 (7 / 2) (PolyConstraint.geq (varLitMap [(1, 1), (2, -2 / 3)]) (1 / 4)) ==
+    PolyConstraint.geq (varLitMap [(2, 1), (9, -2 / 3)]) (31 / 12)
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2763:0: error: Expression
+  applySplitToObjective 1 10 11 (ObjectiveFunction.max (varLitMap [(1, 3)])) ==
+    ObjectiveFunction.max (varLitMap [(11, 3), (11, -3)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2768:0: error: Expression
+  applySplitToObjective 1 10 11 (ObjectiveFunction.min (varLitMap [(1, -2)])) ==
+    ObjectiveFunction.min (varLitMap [(11, -2), (11, 2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2773:0: error: Expression
+  applySplitToObjective 1 10 11 (ObjectiveFunction.max (varLitMap [(2, 5)])) ==
+    ObjectiveFunction.max (varLitMap [(3, 5)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2776:0: error: Expression
+  applySplitToObjective 1 10 11 (ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)])) ==
+    ObjectiveFunction.max (varLitMap [(3, 5), (10, 3), (11, -3)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2781:0: error: Expression
+  applySplitToConstraint 1 10 11 (PolyConstraint.leq (varLitMap [(1, 2)]) 10) ==
+    PolyConstraint.leq (varLitMap [(11, 2), (11, -2)]) 10
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2786:0: error: Expression
+  applySplitToConstraint 1 10 11 (PolyConstraint.geq (varLitMap [(1, 3)]) 5) ==
+    PolyConstraint.geq (varLitMap [(11, 3), (11, -3)]) 5
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2791:0: error: Expression
+  applySplitToConstraint 1 10 11 (PolyConstraint.eq (varLitMap [(1, 4)]) 8) ==
+    PolyConstraint.eq (varLitMap [(11, 4), (11, -4)]) 8
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2796:0: error: Expression
+  applySplitToConstraint 1 10 11 (PolyConstraint.leq (varLitMap [(2, 5)]) 10) ==
+    PolyConstraint.leq (varLitMap [(3, 5)]) 10
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2799:0: error: Expression
+  applySplitToConstraint 1 10 11 (PolyConstraint.leq (varLitMap [(1, -3)]) 10) ==
+    PolyConstraint.leq (varLitMap [(11, -3), (11, 3)]) 10
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2804:0: error: Expression
+  applySplitToConstraint 1 10 11 (PolyConstraint.leq (varLitMap [(1, 2), (2, 3)]) 10) ==
+    PolyConstraint.leq (varLitMap [(3, 3), (10, 2), (11, -2)]) 10
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2811:0: error: Expression
+  applyTransforms [VarTransform.shift 1 10 2, VarTransform.addUpperBound 1 5]
+      (ObjectiveFunction.max (varLitMap [(1, 1)])) [] ==
+    (ObjectiveFunction.max (varLitMap [(11, 1)]), [PolyConstraint.leq (varLitMap [(10, 1)]) 3])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2816:0: error: Expression
+  applyTransforms [VarTransform.shift 1 10 5, VarTransform.shift 2 11 3]
+      (ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])) [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 10] ==
+    (ObjectiveFunction.max (varLitMap [(11, 1), (11, 1)]), [PolyConstraint.leq (varLitMap [(10, 1), (11, 1)]) 2])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2824:0: error: Expression
+  applyTransforms
+      [VarTransform.split 1 10 11, VarTransform.addUpperBound 1 4, VarTransform.fix 2 3, VarTransform.shift 3 12 (-1)]
+      (ObjectiveFunction.min (varLitMap [(1, 1), (2, 2), (3, 3)]))
+      [PolyConstraint.geq (varLitMap [(1, 1), (2, 1), (3, 1)]) 6, PolyConstraint.eq (varLitMap [(2, 5)]) 15] ==
+    (ObjectiveFunction.min (varLitMap [(11, 1), (11, -1), (12, 3)]),
+      [PolyConstraint.leq (varLitMap [(10, 1), (11, -1)]) 4,
+        PolyConstraint.geq (varLitMap [(10, 1), (11, -1), (12, 1)]) 4, PolyConstraint.eq (varLitMap []) 0])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2835:0: error: Expression
+  applyTransforms [] (ObjectiveFunction.max (varLitMap [(1, 1)])) [PolyConstraint.leq (varLitMap [(1, 1)]) 1] ==
+    (ObjectiveFunction.max (varLitMap [(2, 1)]), [PolyConstraint.leq (varLitMap [(1, 1)]) 1])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2840:0: error: Expression
+  applyTransform (VarTransform.shift 1 10 (-5))
+      (ObjectiveFunction.max (varLitMap [(1, 2)]), [PolyConstraint.leq (varLitMap [(1, 1)]) 10]) ==
+    (ObjectiveFunction.max (varLitMap [(11, 2)]), [PolyConstraint.leq (varLitMap [(10, 1)]) 15])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2845:0: error: Expression
+  applyTransform (VarTransform.split 1 10 11)
+      (ObjectiveFunction.max (varLitMap [(1, 3)]), [PolyConstraint.leq (varLitMap [(1, 1)]) 10]) ==
+    (ObjectiveFunction.max (varLitMap [(11, 3), (11, -3)]), [PolyConstraint.leq (varLitMap [(10, 1), (11, -1)]) 10])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2850:0: error: Expression
+  applyTransform (VarTransform.fix 2 3)
+      (ObjectiveFunction.max (varLitMap [(1, 2), (2, 3)]), [PolyConstraint.leq (varLitMap [(1, 4), (2, 1)]) 10]) ==
+    (ObjectiveFunction.max (varLitMap [(2, 2)]), [PolyConstraint.leq (varLitMap [(1, 4)]) 7])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2857:0: error: Expression
+  applyTransform (VarTransform.addUpperBound 1 (9 / 2))
+      (ObjectiveFunction.min (varLitMap [(1, 2)]), [PolyConstraint.geq (varLitMap [(1, 1)]) 1]) ==
+    (ObjectiveFunction.min (varLitMap [(2, 2)]),
+      [PolyConstraint.leq (varLitMap [(1, 1)]) (9 / 2), PolyConstraint.geq (varLitMap [(1, 1)]) 1])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2864:0: error: Expression
+  applyTransformToObjective (VarTransform.fix 2 3) (ObjectiveFunction.max (varLitMap [(1, 2)])) ==
+    ObjectiveFunction.max (varLitMap [(2, 2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2867:0: error: Expression
+  applyTransformToObjective (VarTransform.fix 2 3) (ObjectiveFunction.min (varLitMap [(1, 2), (2, 7)])) ==
+    ObjectiveFunction.min (varLitMap [(2, 2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2872:0: error: Expression
+  applyTransformToObjective (VarTransform.addUpperBound 1 5) (ObjectiveFunction.max (varLitMap [(1, 2)])) ==
+    ObjectiveFunction.max (varLitMap [(2, 2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2877:0: error: Expression
+  applyTransformToObjective (VarTransform.shift 1 6 4) (ObjectiveFunction.min (varLitMap [(1, 2), (2, 1)])) ==
+    ObjectiveFunction.min (varLitMap [(3, 1), (6, 2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2882:0: error: Expression
+  applyTransformToObjective (VarTransform.split 2 6 7) (ObjectiveFunction.max (varLitMap [(1, 2), (2, -1 / 2)])) ==
+    ObjectiveFunction.max (varLitMap [(2, 2), (6, -1 / 2), (7, 1 / 2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2887:0: error: Expression
+  applyTransformToConstraints (VarTransform.fix 2 2) [PolyConstraint.leq (varLitMap [(2, 3)]) 5] ==
+    [PolyConstraint.leq (varLitMap []) 0]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2892:0: error: Expression
+  applyTransformToConstraints (VarTransform.addUpperBound 3 (5 / 2))
+      [PolyConstraint.geq (varLitMap [(1, 1)]) 1, PolyConstraint.eq (varLitMap [(3, 2)]) 4] ==
+    [PolyConstraint.leq (varLitMap [(4, 1)]) (5 / 2), PolyConstraint.geq (varLitMap [(1, 1)]) 1,
+      PolyConstraint.eq (varLitMap [(3, 2)]) 4]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2899:0: error: Expression
+  applyTransformToConstraints (VarTransform.shift 1 8 3)
+      [PolyConstraint.leq (varLitMap [(1, 2)]) 10, PolyConstraint.geq (varLitMap [(2, 1)]) 0,
+        PolyConstraint.eq (varLitMap [(1, -1), (2, 1)]) 1] ==
+    [PolyConstraint.leq (varLitMap [(9, 2)]) 4, PolyConstraint.geq (varLitMap [(2, 1)]) 0,
+      PolyConstraint.eq (varLitMap [(2, 1), (8, -1)]) 4]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2910:0: error: Expression
+  applyTransformToConstraints (VarTransform.split 1 8 9)
+      [PolyConstraint.leq (varLitMap [(1, 2)]) 10, PolyConstraint.geq (varLitMap [(2, 1)]) 0,
+        PolyConstraint.eq (varLitMap [(1, -1), (2, 1)]) 1] ==
+    [PolyConstraint.leq (varLitMap [(9, 2), (9, -2)]) 10, PolyConstraint.geq (varLitMap [(2, 1)]) 0,
+      PolyConstraint.eq (varLitMap [(2, 1), (8, -1), (9, 1)]) 1]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2921:0: error: Expression
+  applyTransformToConstraints (VarTransform.fix 1 (-3 / 2))
+      [PolyConstraint.leq (varLitMap [(1, 2), (2, 1)]) 10, PolyConstraint.geq (varLitMap [(2, 1)]) 0,
+        PolyConstraint.eq (varLitMap [(1, -4)]) 1] ==
+    [PolyConstraint.leq (varLitMap [(3, 1)]) 13, PolyConstraint.geq (varLitMap [(2, 1)]) 0,
+      PolyConstraint.eq (varLitMap []) (-5)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2930:0: error: Expression
+  applyFixToConstraint 2 3 (PolyConstraint.geq (varLitMap [(1, 4), (2, -1)]) 10) ==
+    PolyConstraint.geq (varLitMap [(2, 4)]) 13
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2935:0: error: Expression
+  applyFixToConstraint 2 3 (PolyConstraint.eq (varLitMap [(1, 4)]) 10) == PolyConstraint.eq (varLitMap [(2, 4)]) 10
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2940:0: error: Expression
+  unapplyTransformToVarMap (VarTransform.addUpperBound 1 5) (varLitMap [(1, 7)]) == varLitMap [(2, 7)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2943:0: error: Expression
+  unapplyTransformToVarMap (VarTransform.shift 1 10 (-5)) (varLitMap [(10, 15)]) == varLitMap [(2, 10)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2946:0: error: Expression
+  unapplyTransformToVarMap (VarTransform.split 1 10 11) (varLitMap [(10, 8), (11, 3)]) == varLitMap [(2, 5)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2951:0: error: Expression
+  unapplyTransformToVarMap (VarTransform.split 1 10 11) (varLitMap [(10, 2), (11, 7)]) == varLitMap [(2, -5)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2956:0: error: Expression
+  unapplyTransformToVarMap (VarTransform.fix 1 (3 / 2)) (varLitMap [(5, 7)]) == varLitMap [(2, 3 / 2), (5, 7)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2961:0: error: Expression
+  unapplyTransformToVarMap (VarTransform.shift 1 10 (-5)) (varLitMap [(2, 4)]) == varLitMap [(2, -5), (2, 4)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2966:0: error: Expression
+  unapplyTransformToVarMap (VarTransform.split 1 10 11) (varLitMap [(3, 1), (11, 7 / 2)]) ==
+    varLitMap [(2, -7 / 2), (3, 1)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2971:0: error: Expression
+  unapplyTransformsToVarMap [VarTransform.shift 1 10 (-5), VarTransform.shift 2 11 (-3)]
+      (varLitMap [(10, 15), (11, 8)]) ==
+    varLitMap [(2, 10), (2, 5)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2976:0: error: Expression
+  unapplyTransformsToVarMap [VarTransform.shift 2 3 1, VarTransform.shift 1 2 10] (varLitMap [(3, 4)]) ==
+    varLitMap [(2, 15)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2981:0: error: Expression
+  unapplyTransformsToVarMap [VarTransform.shift 1 2 10, VarTransform.shift 2 3 1] (varLitMap [(3, 4)]) ==
+    varLitMap [(2, 10), (2, 5)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2986:0: error: Expression
+  unapplyTransformsToVarMap
+      [VarTransform.split 1 10 11, VarTransform.addUpperBound 1 4, VarTransform.fix 2 3, VarTransform.shift 3 12 (-1)]
+      (varLitMap [(10, 1 / 2), (11, 2), (12, 6), (20, 9)]) ==
+    varLitMap [(2, -3 / 2), (2, 3), (3, 5), (20, 9)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:2995:0: error: Expression
+  preprocess (varSet [1, 2]) [ObjectiveFunction.max (varLitMap [(1, 1), (2, 1)])]
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 10] ==
+    ([ObjectiveFunction.max (varLitMap [(2, 1), (2, 1)])], [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 10], [])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3004:0: error: Expression
+  preprocess (varSet [1]) [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      (varDomainMap [(1, { lowerBound := some 5, upperBound := none })]) [PolyConstraint.leq (varLitMap [(1, 1)]) 10] ==
+    ([ObjectiveFunction.max (varLitMap [(3, 1)])], [PolyConstraint.leq (varLitMap [(2, 1)]) 5],
+      [VarTransform.shift 1 2 5])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3013:0: error: Expression
+  preprocess (varSet [1, 2]) [ObjectiveFunction.max (varLitMap [(1, 3), (2, -1)])]
+      (varDomainMap
+        [(1, { lowerBound := some (-1), upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [PolyConstraint.leq (varLitMap [(1, 3), (2, -1)]) 0] ==
+    ([ObjectiveFunction.max (varLitMap [(3, -1), (3, 3)])], [PolyConstraint.leq (varLitMap [(2, -1), (3, 3)]) 3],
+      [VarTransform.shift 1 3 (-1)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3024:0: error: Expression
+  preprocess (varSet [1]) [ObjectiveFunction.max (varLitMap [(1, 1)])]
+      (varDomainMap [(1, { lowerBound := some 2, upperBound := some 5 })]) [] ==
+    ([ObjectiveFunction.max (varLitMap [(3, 1)])], [PolyConstraint.leq (varLitMap [(2, 1)]) 3],
+      [VarTransform.shift 1 2 2, VarTransform.addUpperBound 1 5])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3031:0: error: Expression
+  preprocess (varSet [1, 2, 3])
+      [ObjectiveFunction.max (varLitMap [(1, 1)]), ObjectiveFunction.min (varLitMap [(2, 1)]),
+        ObjectiveFunction.max (varLitMap [(1, 1), (2, -1)])]
+      (varDomainMap
+        [(1, { lowerBound := some 1, upperBound := some 5 }), (2, { lowerBound := none, upperBound := none }),
+          (3, { lowerBound := some (-2), upperBound := none })])
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 10, PolyConstraint.geq (varLitMap [(2, 1), (3, -1)]) (-2)] ==
+    ([ObjectiveFunction.max (varLitMap [(8, 1)]), ObjectiveFunction.min (varLitMap [(5, 1), (6, -1)]),
+        ObjectiveFunction.max (varLitMap [(5, -1), (6, 1), (7, 1)])],
+      [PolyConstraint.leq (varLitMap [(7, 1)]) 4, PolyConstraint.leq (varLitMap [(5, 1), (6, -1), (7, 1)]) 9,
+        PolyConstraint.geq (varLitMap [(4, -1), (5, 1), (6, -1)]) (-4)],
+      [VarTransform.shift 1 7 1, VarTransform.addUpperBound 1 5, VarTransform.split 2 5 6, VarTransform.shift 3 4 (-2)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3046:0: error: Expression
+  preprocess (varSet [1, 2, 3]) [ObjectiveFunction.max (varLitMap [(1, 1), (2, 2), (3, 3)])] (varDomainMap [])
+      [PolyConstraint.leq (varLitMap [(1, 1), (2, 1), (3, 1)]) 10, PolyConstraint.geq (varLitMap [(2, 1)]) (-4)] ==
+    ([ObjectiveFunction.max (varLitMap [(5, 3), (5, -3), (6, 2), (7, -2), (8, 1), (9, -1)])],
+      [PolyConstraint.leq (varLitMap [(4, 1), (5, -1), (6, 1), (7, -1), (8, 1), (9, -1)]) 10,
+        PolyConstraint.geq (varLitMap [(6, 1), (7, -1)]) (-4)],
+      [VarTransform.split 1 8 9, VarTransform.split 2 6 7, VarTransform.split 3 4 5])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3058:0: error: Expression
+  preprocess (varSet [2, 7]) [ObjectiveFunction.min (varLitMap [(2, 1)])]
+      (varDomainMap
+        [(2, { lowerBound := some 1, upperBound := none }), (7, { lowerBound := none, upperBound := some 3 }),
+          (9, { lowerBound := none, upperBound := none })])
+      [PolyConstraint.geq (varLitMap [(2, 1), (9, 1)]) 4] ==
+    ([ObjectiveFunction.min (varLitMap [(11, 1)])],
+      [PolyConstraint.leq (varLitMap [(8, 1), (9, -1)]) 3, PolyConstraint.geq (varLitMap [(9, 1), (10, 1)]) 3],
+      [VarTransform.shift 2 10 1, VarTransform.split 7 8 9, VarTransform.addUpperBound 7 3])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3069:0: error: Expression
+  postprocess (varSet [1, 2]) [] (OptimisationOutcome.optimal (varLitMap [(1, 5), (2, 10), (3, 99), (4, 100)])) ==
+    OptimisationOutcome.optimal (varLitMap [(2, 5), (2, 10)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3074:0: error: Expression
+  postprocess (varSet [1]) [VarTransform.shift 1 3 (-5)] (OptimisationOutcome.optimal (varLitMap [(3, 8)])) ==
+    OptimisationOutcome.optimal (varLitMap [(2, 3)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3079:0: error: Expression
+  postprocess (varSet [1]) [VarTransform.split 1 3 4] (OptimisationOutcome.optimal (varLitMap [(3, 7), (4, 2)])) ==
+    OptimisationOutcome.optimal (varLitMap [(2, 5)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3084:0: error: Expression
+  postprocess (varSet [1, 2]) [VarTransform.shift 1 3 (-3), VarTransform.split 2 4 5]
+      (OptimisationOutcome.optimal (varLitMap [(3, 10), (4, 6), (5, 1)])) ==
+    OptimisationOutcome.optimal (varLitMap [(2, 7), (2, 5)])
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3094:0: error: Expression
+  isConstantConstraint (PolyConstraint.leq (varLitMap []) 1) == false
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3097:0: error: Expression
+  isConstantConstraint (PolyConstraint.geq (varLitMap [(1, 0), (4, 0)]) 1) == false
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3100:0: error: Expression
+  isConstantConstraint (PolyConstraint.eq (varLitMap [(1, 0), (4, -1 / 3)]) 1) == true
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3103:0: error: Expression
+  isContradiction (PolyConstraint.leq (varLitMap []) (-1)) == false
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3106:0: error: Expression
+  isContradiction (PolyConstraint.leq (varLitMap []) 0) == true
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3109:0: error: Expression
+  isContradiction (PolyConstraint.geq (varLitMap []) (1 / 2)) == false
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3112:0: error: Expression
+  isContradiction (PolyConstraint.geq (varLitMap []) (-1)) == true
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3115:0: error: Expression
+  isContradiction (PolyConstraint.eq (varLitMap []) (-1)) == false
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3118:0: error: Expression
+  isContradiction (PolyConstraint.eq (varLitMap []) 0) == true
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3121:0: error: Expression
+  contradictingConstantConstraints
+      [PolyConstraint.leq (varLitMap [(1, 1)]) (-5), PolyConstraint.geq (varLitMap [(2, 0)]) 1,
+        PolyConstraint.leq (varLitMap []) 3, PolyConstraint.eq (varLitMap []) 2,
+        PolyConstraint.geq (varLitMap [(2, 0)]) 1, PolyConstraint.leq (varLitMap []) (-1),
+        PolyConstraint.geq (varLitMap []) (-1)] ==
+    [PolyConstraint.geq (varLitMap [(3, 0)]) 1, PolyConstraint.eq (varLitMap []) 2,
+      PolyConstraint.eq (varLitMap []) (-1)]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3133:0: error: Expression
+  contradictingConstantConstraints
+      [PolyConstraint.leq (varLitMap []) 1, PolyConstraint.geq (varLitMap []) 1, PolyConstraint.geq (varLitMap []) 0] ==
+    [PolyConstraint.eq (varLitMap []) 2]
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3142:0: error: Expression
+  twoPhaseSimplex 4
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)])]
+      [PolyConstraint.leq (varLitMap [(1, 3), (2, 1)]) 15, PolyConstraint.leq (varLitMap [(1, 1), (2, 1)]) 7,
+        PolyConstraint.leq (varLitMap [(2, 1)]) 4, PolyConstraint.leq (varLitMap [(1, -1), (2, 2)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(4, { varMapSum := varLitMap [(1, -3), (2, -1)], constant := 15 }),
+                    (4, { varMapSum := varLitMap [(1, -1), (2, -1)], constant := 7 }),
+                    (5, { varMapSum := varLitMap [(2, -1)], constant := 4 }),
+                    (6, { varMapSum := varLitMap [(1, 1), (2, -2)], constant := 6 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [], objectiveVar := 7 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 4)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3166:0: error: Expression
+  twoPhaseSimplex 1 (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.min (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 15] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            { dict := dict [(3, { varMapSum := varLitMap [(1, -1)], constant := 15 })], slackVars := [2],
+              artificialVars := [], objectiveVar := 3 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap []) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3183:0: error: Expression
+  twoPhaseSimplex 3
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none }),
+          (3, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1), (2, -1), (3, 1)]),
+        ObjectiveFunction.min (varLitMap [(1, 1), (2, -1), (3, 1)])]
+      [PolyConstraint.geq (varLitMap [(1, 2), (2, -1), (3, 2)]) 4,
+        PolyConstraint.geq (varLitMap [(1, 2), (2, -3), (3, 1)]) (-5),
+        PolyConstraint.geq (varLitMap [(1, -1), (2, 1), (3, -2)]) (-1)] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, 0), (4, 1), (6, 1)], constant := 3 }),
+                    (2, { varMapSum := varLitMap [(3, 2), (4, 1), (6, 2)], constant := 2 }),
+                    (5, { varMapSum := varLitMap [(3, -5), (4, -1), (6, -4)], constant := 5 }),
+                    (8, { varMapSum := varLitMap [(3, 0), (4, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4], artificialVars := [7], objectiveVar := 8 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1), (2, -1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 3), (2, 2)]) },
+            { objectiveFunction := ObjectiveFunction.min (varLitMap [(1, 1), (2, -1), (3, 1)]),
+              outcome := OptimisationOutcome.optimal (varLitMap [(1, 17 / 4), (2, 9 / 2)]) }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3208:0: error: Expression
+  twoPhaseSimplex 5
+      (varDomainMap
+        [(1, { lowerBound := some 0, upperBound := none }), (2, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)])]
+      [PolyConstraint.geq (varLitMap [(1, 3), (2, 1)]) 15, PolyConstraint.geq (varLitMap [(1, 1), (2, 1)]) 7,
+        PolyConstraint.geq (varLitMap [(2, 1)]) 4, PolyConstraint.geq (varLitMap [(1, -1), (2, 2)]) 6] ==
+    Except.ok
+      {
+        feasibleSystem :=
+          some
+            {
+              dict :=
+                dict
+                  [(2, { varMapSum := varLitMap [(3, 2 / 7), (6, -1 / 7)], constant := 24 / 7 }),
+                    (2, { varMapSum := varLitMap [(3, 1 / 7), (6, 3 / 7)], constant := 33 / 7 }),
+                    (4, { varMapSum := varLitMap [(3, 3 / 7), (6, 2 / 7)], constant := 8 / 7 }),
+                    (5, { varMapSum := varLitMap [(3, 1 / 7), (6, 3 / 7)], constant := 5 / 7 }),
+                    (11, { varMapSum := varLitMap [(3, 0), (6, 0)], constant := 0 })],
+              slackVars := [6, 5, 4, 3], artificialVars := [7, 8, 9, 10], objectiveVar := 11 },
+        objectiveResults :=
+          [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 3), (2, 5)]),
+              outcome := OptimisationOutcome.unbounded }] }
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3233:0: error: Expression
+  simplexPivot 2 9
+      (dict
+        [(4, { varMapSum := varLitMap [(1, -1), (2, -1)], constant := 2 }),
+          (5, { varMapSum := varLitMap [(1, -3)], constant := 6 }),
+          (6, { varMapSum := varLitMap [(1, -2), (2, 1)], constant := 4 }),
+          (9, { varMapSum := varLitMap [(1, 1), (2, 1)], constant := 0 })]) ==
+    Except.ok
+      (some
+        (dict
+          [(2, { varMapSum := varLitMap [(2, -1), (4, -1)], constant := 2 }),
+            (5, { varMapSum := varLitMap [(2, 3), (4, 3)], constant := 0 }),
+            (6, { varMapSum := varLitMap [(2, 3), (4, 2)], constant := 0 }),
+            (9, { varMapSum := varLitMap [(2, 0), (4, -1)], constant := 2 })]))
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3252:0: error: Expression
+  findFeasibleSolution 3
+      [PolyConstraint.eq (varLitMap [(1, 1), (3, 2), (4, -2)]) 2,
+        PolyConstraint.eq (varLitMap [(2, 1), (3, 1), (4, 4)]) 6] ==
+    Except.ok
+      (some
+        {
+          dict :=
+            dict
+              [(2, { varMapSum := varLitMap [(3, -2), (4, 2)], constant := 2 }),
+                (2, { varMapSum := varLitMap [(3, -1), (4, -4)], constant := 6 }),
+                (7, { varMapSum := varLitMap [(3, 0), (4, 0)], constant := 0 })],
+          slackVars := [], artificialVars := [5, 6], objectiveVar := 7 })
+did not evaluate to `true`
+docs/process/port-two-phase/review-scratch/tests/Mutated.lean:3268:0: error: Expression
+  optimizeFeasibleSystem 2 (ObjectiveFunction.max (varLitMap [(1, 1)]))
+      {
+        dict :=
+          dict
+            [(2, { varMapSum := varLitMap [(1, -1)], constant := 1 }),
+              (3, { varMapSum := varLitMap [(1, -1)], constant := 0 })],
+        slackVars := [2], artificialVars := [], objectiveVar := 3 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(2, 1), (3, 1)]))
+did not evaluate to `true`

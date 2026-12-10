@@ -1,0 +1,20 @@
+section: O2
+haskell driver: o2Section 60000
+lean driver: O2:60000
+haskell lines: 60000
+lean lines: 60000
+haskell sha256: 7830de10dbcb4c9e545bc19d58f707840e640539ca242d17e007120d4057ca81
+lean sha256: 7830de10dbcb4c9e545bc19d58f707840e640539ca242d17e007120d4057ca81
+haskell stderr lines (not nix, not warnings): 0
+lean stderr lines (not nix): 0
+verdict: IDENTICAL
+infeasible (R<Nothing>): 0
+feasible with artificial variables: 40137
+lines with an unbounded objective: 48771
+lines with an optimum: 31164
+NONTERM: 0
+EXC: 0
+SKIPDIV0: 0
+MONO-FAIL (lean): 0
+fuel needed (count k):
+  k=1 x45843   k=2 x37675   k=3 x21559   k=4 x9757   k=5 x3485   k=6 x1213   k=7 x351   k=8 x94   k=9 x10   k=10 x10   k=11 x3 

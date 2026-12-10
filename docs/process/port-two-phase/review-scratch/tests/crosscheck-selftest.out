@@ -1,0 +1,7 @@
+number changed (slackVars := [14, 13 -> [14, 12): exit 1; 1 PROBLEMS |   bland-1: RESULT differs (twoPhaseSimplex, fuel 1000)
+relation changed in an argument (.eq -> .leq): exit 1; 1 PROBLEMS |   artificial-3a: ARGUMENTS differ (findFeasibleSolution, fuel 1000)
+max -> min in an expected value: exit 1; 1 PROBLEMS |   bland-1: RESULT differs (twoPhaseSimplex, fuel 1000)
+sign of a rational argument: exit 1; 1 PROBLEMS |   bland-1: ARGUMENTS differ (twoPhaseSimplex, fuel 1000)
+a guard removed: exit 1; 1 PROBLEMS |   bland-3a: block without a guard
+fuel of an outOfFuel guard changed: exit 1; 1 PROBLEMS |   fuel-3: fuel guards are [('twoPhaseSimplex', 3, 'ok'), ('twoPhaseSimplex', 1, 'outOfFuel'), ('twoPhaseSimplex', 1000, 'ok'), ('solve', 3, 'solve-some'), ('solve', 2, 'solve-none')], wanted [('twoPhaseSimplex', 3, 'ok'), ('twoPhaseSimplex', 2, 'outOfFuel'), ('twoPhaseSimplex', 1000, 'ok'), ('solve', 3, 'solve-some'), ('solve', 2, 'solve-none')]
+domain bound some 10 -> none: exit 1; 1 PROBLEMS |   bland-1: ARGUMENTS differ (twoPhaseSimplex, fuel 1000)

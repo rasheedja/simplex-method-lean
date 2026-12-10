@@ -1,0 +1,9 @@
+-- Reviewer scratch: the Haskell at 7e29aee has `type Var = Int`, which is bounded.
+-- An id at maxBound makes the first slack id wrap to minBound. Lean's Nat does not wrap.
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Control.Monad.Logger (runNoLoggingT)
+import Linear.Simplex.Types
+r <- runNoLoggingT (twoPhaseSimplex (VarDomainMap (M.fromList [(maxBound, nonNegative)])) [Max (M.fromList [(maxBound, 1)])] [LEQ (M.fromList [(maxBound, 1)]) 3])
+print r

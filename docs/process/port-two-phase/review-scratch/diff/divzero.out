@@ -1,0 +1,2 @@
+Std.TreeMap.ofList [(2, { varMapSum := Std.TreeMap.ofList [(1, 0), (3, 0)], constant := 0 }),
+ (6, { varMapSum := Std.TreeMap.ofList [(1, 0), (3, 0)], constant := 7 })]

@@ -1,0 +1,4 @@
+true
+"pivot: Basic variable not found in Dict"
+"pivot: non basic variable not found in basic row"
+"simplexPivot: objective row missing from the dictionary"

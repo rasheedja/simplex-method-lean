@@ -1,0 +1,280 @@
+def Linear.Simplex.simplexPivot : Nat → Var → Dict → Except SolverError (Option Dict) :=
+fun x x_1 x_2 => Nat.brecOn (motive := fun x => Var → Dict → Except SolverError (Option Dict)) x simplexPivot._f x_1 x_2
+def Linear.Simplex.runPhaseOne.removeArtificialBasics : List Var →
+  Std.TreeSet Var compare → Dict → Except SolverError Dict :=
+fun artificialVars artificialVarSet dictionary => do
+  let withoutArtificialBasics ←
+    List.foldlM (runPhaseOne.removeArtificialBasics.removeBasic artificialVarSet) dictionary artificialVars
+  pure
+      (Std.TreeMap.map
+        (fun x row => { varMapSum := withoutKeys row.varMapSum artificialVarSet, constant := row.constant })
+        withoutArtificialBasics)
+def Linear.Simplex.runPhaseOne.systemWithArtificialVars : List (Option Var × PolyConstraint) →
+  Var → Except SolverError (Tableau × List Var) :=
+fun equations maxSystemVar => do
+  let __x ← mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow maxSystemVar equations
+  match __x with
+    | (fst, builtRows) =>
+      pure
+        (Std.TreeMap.ofList
+            (List.map
+              (fun x =>
+                match x with
+                | (rowVar, fst, row) => (rowVar, row))
+              builtRows)
+            compare,
+          List.filterMap
+            (fun x =>
+              match x with
+              | (fst, mArtificialVar, snd) => mArtificialVar)
+            builtRows)
+def Linear.Simplex.runPhaseOne : Nat →
+  Std.TreeSet Var compare → List PolyConstraint → Except SolverError (Option FeasibleSystem) :=
+fun fuel reservedVars unsimplifiedSystem =>
+  have system : List PolyConstraint := simplifySystem unsimplifiedSystem;
+  have variableConstraints : List PolyConstraint :=
+    List.filter (fun constraint => !isConstantConstraint constraint) system;
+  have maxVar : Var := (reservedVars ∪ collectAllVars [] unsimplifiedSystem).max?.getD 0;
+  match runPhaseOne.systemInStandardForm variableConstraints maxVar with
+  | (systemWithSlackVars, slackVars) =>
+    have maxVarWithSlackVars : Var := slackVars.max?.getD maxVar;
+    do
+    let __x ← runPhaseOne.systemWithArtificialVars systemWithSlackVars maxVarWithSlackVars
+    match __x with
+      | (systemWithBasicVars, artificialVars) =>
+        have artificialVarSet : Std.TreeSet Var compare := Std.TreeSet.ofList artificialVars compare;
+        have finalMaxVar : Var := artificialVars.max?.getD maxVarWithSlackVars;
+        have systemWithBasicVarsAsDictionary : Dict := tableauInDictionaryForm systemWithBasicVars;
+        have artificialObjectiveRow : DictValue :=
+          runPhaseOne.createArtificialObjectiveRow systemWithBasicVarsAsDictionary artificialVars;
+        have objectiveVar : Var := finalMaxVar + 1;
+        if artificialVars.isEmpty = true then
+          pure
+            (some
+              { dict := systemWithBasicVarsAsDictionary, slackVars := slackVars, artificialVars := artificialVars,
+                objectiveVar := objectiveVar })
+        else
+          have phase1System : Std.TreeMap Var DictValue compare :=
+            Std.TreeMap.insert systemWithBasicVarsAsDictionary objectiveVar artificialObjectiveRow;
+          do
+          let mPhase1Dict ← simplexPivot fuel objectiveVar phase1System
+          match mPhase1Dict with
+            | some phase1Dict =>
+              have eliminateArtificialVarsFromPhase1Tableau : Std.TreeMap Var DictValue compare :=
+                Std.TreeMap.map
+                  (fun x row => { varMapSum := withoutKeys row.varMapSum artificialVarSet, constant := row.constant })
+                  phase1Dict;
+              match eliminateArtificialVarsFromPhase1Tableau[objectiveVar]? with
+              | none => throw (SolverError.impossible "findFeasibleSolution: objective row missing after phase one")
+              | some row =>
+                if row.constant = 0 then do
+                  let dict ← runPhaseOne.removeArtificialBasics artificialVars artificialVarSet phase1Dict
+                  pure
+                      (some
+                        { dict := dict, slackVars := slackVars, artificialVars := artificialVars,
+                          objectiveVar := objectiveVar })
+                else
+                  if row.constant < 0 then pure none
+                  else
+                    throw
+                      (SolverError.impossible
+                        "findFeasibleSolution: Objective RHS is positive after pivoting. This should be impossible. System without artificial vars (in Dict form)")
+            | none => pure none
+def Linear.Simplex.optimizeFeasibleSystem : Nat →
+  ObjectiveFunction → FeasibleSystem → Except SolverError OptimisationOutcome :=
+fun fuel objFunction feasibleSystem => do
+  let mResult ←
+    simplexPivot fuel feasibleSystem.objectiveVar
+        (Std.TreeMap.insert feasibleSystem.dict feasibleSystem.objectiveVar
+          (optimizeFeasibleSystem.phase2ObjectiveRow objFunction feasibleSystem.dict))
+  match mResult with
+    | none => pure OptimisationOutcome.unbounded
+    | some resultDict =>
+      pure
+        (optimizeFeasibleSystem.displayResults objFunction feasibleSystem.slackVars feasibleSystem.artificialVars
+          feasibleSystem.objectiveVar resultDict)
+def Linear.Simplex.optimizeAllObjectives.optimizeOne : Nat →
+  Std.TreeSet Var compare →
+    List VarTransform → FeasibleSystem → ObjectiveFunction × ObjectiveFunction → Except SolverError ObjectiveResult :=
+fun fuel originalVars transforms feasibleSystem x =>
+  match x with
+  | (origObj, transformedObj) => do
+    let outcome ← optimizeFeasibleSystem fuel transformedObj feasibleSystem
+    have postprocessedOutcome : OptimisationOutcome := postprocess originalVars transforms outcome
+    pure { objectiveFunction := origObj, outcome := postprocessedOutcome }
+def Linear.Simplex.twoPhaseSimplex : Nat →
+  VarDomainMap → List ObjectiveFunction → List PolyConstraint → Except SolverError SimplexResult :=
+fun fuel domainMap objFunctions constraints =>
+  have originalVars : Std.TreeSet Var compare := collectAllVars objFunctions constraints;
+  match preprocess originalVars objFunctions domainMap constraints with
+  | (transformedObjs, transformedConstraints, transforms) =>
+    have objectiveVars : Std.TreeSet Var compare :=
+      unions (List.map (fun obj => keysSet obj.objective) transformedObjs);
+    have fixedVars : Std.TreeSet Var compare :=
+      Std.TreeSet.ofList
+        (List.filterMap
+          (fun x =>
+            match x with
+            | VarTransform.fix fixedVar value => some fixedVar
+            | x => none)
+          transforms)
+        compare;
+    do
+    let mFeasibleSystem ← findFeasibleSolutionReserving fuel (objectiveVars ∪ fixedVars) transformedConstraints
+    match mFeasibleSystem with
+      | none => pure { feasibleSystem := none, objectiveResults := [] }
+      | some feasibleSystem => do
+        let objResults ←
+          optimizeAllObjectives fuel originalVars transforms feasibleSystem (objFunctions.zip transformedObjs)
+        pure { feasibleSystem := some feasibleSystem, objectiveResults := objResults }
+def Linear.Simplex.runPhaseOne.systemInStandardForm : List PolyConstraint →
+  Var → List (Option Var × PolyConstraint) × List Var :=
+fun constraints maxSystemVar =>
+  have equations : List (Option Var × PolyConstraint) :=
+    (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation maxSystemVar constraints).snd;
+  have slackVarsInCreationOrder : List Var := List.filterMap (fun equation => equation.fst) equations;
+  (equations, slackVarsInCreationOrder.reverse)
+def Linear.Simplex.runPhaseOne.createArtificialObjectiveRow : Dict → List Var → DictValue :=
+fun rows artificialVarsToRemove =>
+  have artificialVarsToRemoveSet : Std.TreeSet Var compare := Std.TreeSet.ofList artificialVarsToRemove compare;
+  have rowsToAdd : Std.TreeMap Var DictValue compare := restrictKeys rows artificialVarsToRemoveSet;
+  have negatedRowsWithoutArtificialVars : List DictValue :=
+    List.map
+      (fun x =>
+        match x with
+        | (fst, row) =>
+          { varMapSum := Std.TreeMap.map (fun x coeff => -coeff) (withoutKeys row.varMapSum artificialVarsToRemoveSet),
+            constant := -row.constant })
+      rowsToAdd.toList;
+  { varMapSum := foldVarLitMap (List.map (fun row => row.varMapSum) negatedRowsWithoutArtificialVars),
+    constant := (List.map (fun row => row.constant) negatedRowsWithoutArtificialVars).sum }
+def Linear.Simplex.generateTransform : Std.TreeMap Var VarDomain compare →
+  Var → List VarTransform × Var → List VarTransform × Var :=
+fun domainMap var x =>
+  match x with
+  | (transforms, nextFreshVar) =>
+    have domain : VarDomain := domainMap.getD var unbounded;
+    match getTransform nextFreshVar var domain with
+    | (newTransforms, varOffset) => (newTransforms ++ transforms, nextFreshVar + varOffset)
+def Linear.Simplex.preprocess : Std.TreeSet Var compare →
+  List ObjectiveFunction →
+    VarDomainMap → List PolyConstraint → List ObjectiveFunction × List PolyConstraint × List VarTransform :=
+fun allVars objFunctions domainMap constraints =>
+  have maxVar : Var := allVars.max?.getD 0;
+  match List.foldr (generateTransform domainMap.unVarDomainMap) ([], maxVar + 1) allVars.toList with
+  | (transforms, snd) =>
+    have transformedObjs : List ObjectiveFunction :=
+      List.map (fun obj => List.foldr applyTransformToObjective obj transforms) objFunctions;
+    have transformedConstraints : List PolyConstraint := List.foldr applyTransformToConstraints constraints transforms;
+    (transformedObjs, transformedConstraints, transforms)
+def Linear.Simplex.applyShiftToConstraint : Var → Var → SimplexNum → PolyConstraint → PolyConstraint :=
+fun origVar shiftedVar shiftBy constraint =>
+  match shiftVarInMap origVar shiftedVar shiftBy constraint.lhs with
+  | (newMap, rhsAdjust) => withRhs (constraint.rhs - rhsAdjust) (withLhs newMap constraint)
+def Linear.Simplex.getTransform : Var → Var → VarDomain → List VarTransform × Var :=
+fun nextFreshVar var domain =>
+  match domain.lowerBound, domain.upperBound with
+  | some l, some u =>
+    if l = u then ([VarTransform.fix var l], 0) else getTransform.boundTransforms nextFreshVar var (some l) (some u)
+  | mLower, mUpper => getTransform.boundTransforms nextFreshVar var mLower mUpper
+def Linear.Simplex.getTransform.boundTransforms : Var →
+  Var → Option SimplexNum → Option SimplexNum → List VarTransform × Var :=
+fun nextFreshVar var mLower mUpper =>
+  have upperTransforms : List VarTransform :=
+    match mUpper with
+    | none => []
+    | some u => [VarTransform.addUpperBound var u];
+  match mLower with
+  | none => (VarTransform.split var nextFreshVar (nextFreshVar + 1) :: upperTransforms, 2)
+  | some l => if l = 0 then (upperTransforms, 0) else (VarTransform.shift var nextFreshVar l :: upperTransforms, 1)
+def Linear.Simplex.simplexPivot.ratioTest.ratios : Var → Dict → Var → List (SimplexNum × Var) :=
+fun objectiveVar dict enteringVar =>
+  List.filterMap
+    (fun x =>
+      match x with
+      | (basicVar, row) =>
+        if basicVar ≠ objectiveVar then
+          match row.varMapSum[enteringVar]? with
+          | some coeff => if coeff < 0 ∧ row.constant ≥ 0 then some (row.constant / -coeff, basicVar) else none
+          | none => none
+        else none)
+    (Std.TreeMap.toList dict)
+simplexPivot.eq_1 : ∀ (x : Var) (x_1 : Dict), simplexPivot 0 x x_1 = throw SolverError.outOfFuel
+simplexPivot.eq_2 : ∀ (x : Var) (x_1 : Dict) (fuel : Nat),
+  simplexPivot fuel.succ x x_1 =
+    match x_1[x]? with
+    | none => throw (SolverError.impossible "simplexPivot: objective row missing from the dictionary")
+    | some objectiveRow =>
+      match (Std.TreeMap.filter (fun x coeff => decide (coeff > 0)) objectiveRow.varMapSum).minKey? with
+      | none => pure (some x_1)
+      | some pivotNonBasicVar =>
+        match simplexPivot.ratioTest x x_1 pivotNonBasicVar with
+        | none => pure none
+        | some pivotBasicVar => do
+          let pivotedDict ← pivot pivotBasicVar pivotNonBasicVar x_1
+          simplexPivot fuel x pivotedDict
+runPhaseOne.eq_1 : ∀ (fuel : Nat) (reservedVars : Std.TreeSet Var compare) (unsimplifiedSystem : List PolyConstraint),
+  runPhaseOne fuel reservedVars unsimplifiedSystem =
+    match
+      runPhaseOne.systemInStandardForm
+        (List.filter (fun constraint => !isConstantConstraint constraint) (simplifySystem unsimplifiedSystem))
+        ((reservedVars ∪ collectAllVars [] unsimplifiedSystem).max?.getD 0) with
+    | (systemWithSlackVars, slackVars) =>
+      have maxVarWithSlackVars : Var :=
+        slackVars.max?.getD ((reservedVars ∪ collectAllVars [] unsimplifiedSystem).max?.getD 0);
+      do
+      let __x ← runPhaseOne.systemWithArtificialVars systemWithSlackVars maxVarWithSlackVars
+      match __x with
+        | (systemWithBasicVars, artificialVars) =>
+          have artificialVarSet : Std.TreeSet Var compare := Std.TreeSet.ofList artificialVars compare;
+          have finalMaxVar : Var := artificialVars.max?.getD maxVarWithSlackVars;
+          have systemWithBasicVarsAsDictionary : Dict := tableauInDictionaryForm systemWithBasicVars;
+          have artificialObjectiveRow : DictValue :=
+            runPhaseOne.createArtificialObjectiveRow systemWithBasicVarsAsDictionary artificialVars;
+          have objectiveVar : Var := finalMaxVar + 1;
+          if artificialVars.isEmpty = true then
+            pure
+              (some
+                { dict := systemWithBasicVarsAsDictionary, slackVars := slackVars, artificialVars := artificialVars,
+                  objectiveVar := objectiveVar })
+          else
+            have phase1System : Std.TreeMap Var DictValue compare :=
+              Std.TreeMap.insert systemWithBasicVarsAsDictionary objectiveVar artificialObjectiveRow;
+            do
+            let mPhase1Dict ← simplexPivot fuel objectiveVar phase1System
+            match mPhase1Dict with
+              | some phase1Dict =>
+                have eliminateArtificialVarsFromPhase1Tableau : Std.TreeMap Var DictValue compare :=
+                  Std.TreeMap.map
+                    (fun x row => { varMapSum := withoutKeys row.varMapSum artificialVarSet, constant := row.constant })
+                    phase1Dict;
+                match eliminateArtificialVarsFromPhase1Tableau[objectiveVar]? with
+                | none => throw (SolverError.impossible "findFeasibleSolution: objective row missing after phase one")
+                | some row =>
+                  if row.constant = 0 then do
+                    let dict ← runPhaseOne.removeArtificialBasics artificialVars artificialVarSet phase1Dict
+                    pure
+                        (some
+                          { dict := dict, slackVars := slackVars, artificialVars := artificialVars,
+                            objectiveVar := objectiveVar })
+                  else
+                    if row.constant < 0 then pure none
+                    else
+                      throw
+                        (SolverError.impossible
+                          "findFeasibleSolution: Objective RHS is positive after pivoting. This should be impossible. System without artificial vars (in Dict form)")
+              | none => pure none
+getTransform.eq_1 : ∀ (nextFreshVar var : Var) (domain : VarDomain),
+  getTransform nextFreshVar var domain =
+    match domain.lowerBound, domain.upperBound with
+    | some l, some u =>
+      if l = u then ([VarTransform.fix var l], 0) else getTransform.boundTransforms nextFreshVar var (some l) (some u)
+    | mLower, mUpper => getTransform.boundTransforms nextFreshVar var mLower mUpper
+getTransform.eq_def : ∀ (nextFreshVar var : Var) (domain : VarDomain),
+  getTransform nextFreshVar var domain =
+    match domain.lowerBound, domain.upperBound with
+    | some l, some u =>
+      if l = u then ([VarTransform.fix var l], 0) else getTransform.boundTransforms nextFreshVar var (some l) (some u)
+    | mLower, mUpper => getTransform.boundTransforms nextFreshVar var mLower mUpper
+'Linear.Simplex.twoPhaseSimplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve' depends on axioms: [propext, Classical.choice, Quot.sound]

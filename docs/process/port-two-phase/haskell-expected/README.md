@@ -5,9 +5,9 @@ Haskell library printed for the same call. Nothing is worked out by hand.
 
 | File | What it is |
 |---|---|
-| `solver.ghci`, `functions.ghci`, `fuel.ghci` | ghci scripts that call the Haskell library and print labelled blocks |
-| `solver.out`, `functions.out`, `fuel.out` | their raw output |
-| `gen_tests.py` | rewrites the blocks of the three `.out` files as `#guard`s, giving `Test/TwoPhase.lean` |
+| `solver.ghci`, `functions.ghci`, `fuel.ghci`, `gaps.ghci`, `errors.ghci` | ghci scripts that call the Haskell library and print labelled blocks |
+| `solver.out`, `functions.out`, `fuel.out`, `gaps.out`, `errors.out` | their raw output |
+| `gen_tests.py` | rewrites the blocks of the five `.out` files as `#guard`s, giving `Test/TwoPhase.lean` |
 | `random.ghci` | 600 random small systems for a differential check; its output is not kept (see below) |
 
 A block looks like this, and becomes one `#guard` with the label in the comment
@@ -37,13 +37,36 @@ largest pivot number among the `simplexPivot: pivot n:` lines is the fuel the
 Lean call needs; each such block becomes a `#guard` with that fuel, one with one
 less (expecting `.outOfFuel`), and one with 1000.
 
+`gaps.ghci` and `errors.ghci` hold the reviewer's blocks from review round 1.
+`gaps.ghci` has inputs chosen so that a particular wrong port fails: which
+variable `removeArtificialBasics` lets enter, on which sign, and in which
+order, and behaviours that show only in direct calls. In `errors.ghci` the
+Haskell call reaches an `error`, and the block ends in the exception's text:
+
+```
+== error-pivot-1 | the leaving variable has no row
+fn: pivot
+arg: 7
+arg: 1
+arg: fromList [(4,DictValue {...}),(5,DictValue {...}),(9,DictValue {...})]
+error: "pivot: Basic variable not found in Dict"
+```
+
+```lean
+#guard pivot 7 1 (dict [...]) == .error (.impossible "pivot: Basic variable not found in Dict")
+```
+
+These are the only blocks whose input makes the Haskell throw. No block
+divides by zero: there the Haskell throws and Lean returns a value, so there
+is nothing to compare.
+
 ## Rerun and compare
 
 From the Haskell checkout (`hs-fix`, `src` at commit `7e29aee`), with `$D` this
 directory:
 
 ```
-for s in solver functions fuel; do
+for s in solver functions fuel gaps errors; do
   nix develop -c cabal repl -v0 lib:simplex-method < $D/$s.ghci | diff - $D/$s.out
 done
 ```
@@ -87,4 +110,5 @@ No output from the last command means the Lean port gives the whole
   unexported top-level functions (`simplexPivot`, `runPhaseOne`,
   `isConstantConstraint` and so on) in scope and makes `EQ` the constraint
   constructor rather than `Prelude.EQ`.
-- No call in them makes the Haskell throw.
+- Apart from the four blocks of `errors.ghci`, no call in them makes the
+  Haskell throw.

@@ -1,0 +1,7 @@
+control     SURVIVED    0 guards  : no mutation
+err-01      KILLED      2 guards  pivot: a missing leaving row returns the dictionary unchanged instead of throwing  [error-pivot-1, error-pivot-3]
+err-02      KILLED      1 guards  pivot: an entering variable missing from the row returns the dictionary unchanged  [error-pivot-2]
+err-03      KILLED      1 guards  simplexPivot: a missing objective row returns the dictionary as optimal  [error-simplex-1]
+err-04      KILLED      3 guards  pivot: the two checks report each other's message  [error-pivot-1, error-pivot-2, error-pivot-3]
+err-05      SURVIVED    0 guards  removeBasic: a nonzero artificial basic is not rejected
+err-06      SURVIVED    0 guards  runPhaseOne: a positive phase-one optimum is reported as infeasible instead of throwing

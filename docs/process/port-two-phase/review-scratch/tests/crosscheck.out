@@ -1,0 +1,15 @@
+blocks: 285  guards in the test file: 311  guards compared: 311
+numbers compared (arguments and expected values): 8889
+  solver.out: 151 blocks, 151 guards
+  functions.out: 126 blocks, 126 guards
+  fuel.out: 8 blocks, 34 guards
+fuel blocks:
+  fuel-1 twoPhaseSimplex: pivot numbers logged [1, 2, 3, 4], largest 4; guards [('twoPhaseSimplex', 4, 'ok'), ('twoPhaseSimplex', 3, 'outOfFuel'), ('twoPhaseSimplex', 1000, 'ok'), ('solve', 4, 'solve-some'), ('solve', 3, 'solve-none')]
+  fuel-2 twoPhaseSimplex: pivot numbers logged [1], largest 1; guards [('twoPhaseSimplex', 1, 'ok'), ('twoPhaseSimplex', 0, 'outOfFuel'), ('twoPhaseSimplex', 1000, 'ok'), ('solve', 1, 'solve-some'), ('solve', 0, 'solve-none')]
+  fuel-3 twoPhaseSimplex: pivot numbers logged [1, 2, 3, 1, 1, 2, 3], largest 3; guards [('twoPhaseSimplex', 3, 'ok'), ('twoPhaseSimplex', 2, 'outOfFuel'), ('twoPhaseSimplex', 1000, 'ok'), ('solve', 3, 'solve-some'), ('solve', 2, 'solve-none')]
+  fuel-4 twoPhaseSimplex: pivot numbers logged [1, 2, 3, 4, 5, 1], largest 5; guards [('twoPhaseSimplex', 5, 'ok'), ('twoPhaseSimplex', 4, 'outOfFuel'), ('twoPhaseSimplex', 1000, 'ok'), ('solve', 5, 'solve-some'), ('solve', 4, 'solve-none')]
+  fuel-5 twoPhaseSimplex: pivot numbers logged [1, 2], largest 2; guards [('twoPhaseSimplex', 2, 'ok'), ('twoPhaseSimplex', 1, 'outOfFuel'), ('twoPhaseSimplex', 1000, 'ok'), ('solve', 2, 'solve-some'), ('solve', 1, 'solve-none')]
+  fuel-6 simplexPivot: pivot numbers logged [1, 2], largest 2; guards [('simplexPivot', 2, 'ok'), ('simplexPivot', 1, 'outOfFuel'), ('simplexPivot', 1000, 'ok')]
+  fuel-7 findFeasibleSolution: pivot numbers logged [1, 2, 3], largest 3; guards [('findFeasibleSolution', 3, 'ok'), ('findFeasibleSolution', 2, 'outOfFuel'), ('findFeasibleSolution', 1000, 'ok')]
+  fuel-8 optimizeFeasibleSystem: pivot numbers logged [1, 2], largest 2; guards [('optimizeFeasibleSystem', 2, 'ok'), ('optimizeFeasibleSystem', 1, 'outOfFuel'), ('optimizeFeasibleSystem', 1000, 'ok')]
+no mismatch

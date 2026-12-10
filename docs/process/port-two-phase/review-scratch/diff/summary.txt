@@ -1,0 +1,24 @@
+sec     lines verdict      infeas    artif      unb      opt     exc    div0 nonterm  mono maxk
+T1     200000 IDENTICAL     95602    65328    45237    57273       0       0       0     0 15
+T2     150000 IDENTICAL     62504    54855    26646    43239       0       0       0     0 11
+T3     100000 IDENTICAL     57074    29059    16412    17611       0       0       0     0 16
+T4      60000 IDENTICAL     24971    28903    13085    14248       0       0       0     0 23
+T5      40000 IDENTICAL     24293    12222     5957     5978       0       0       0     0 21
+T6      60000 IDENTICAL     21909    26165    18402    10752       0       0       0     0 13
+T7      40000 IDENTICAL     21793    13062     6753     7377       0       0       0     0 16
+T8      60000 IDENTICAL     41713    10438     7350     7117       0       0       0     0 16
+T9      50000 IDENTICAL     26527    15510     7344    11459       0       0       0     0 13
+X1      47988 IDENTICAL     28565     8216     6810     9474       0       0       0     0 3
+X2      17496 IDENTICAL      5760     7434     4268     7468       0       0       0     0 4
+X3       1728 IDENTICAL       144     1520      520     1584       0       0       0     0 5
+HC       1728 IDENTICAL         0        0     1728     1728       0       0       0     0 8
+HK         16 IDENTICAL         0        0        0       16       0       0       0     0 68
+HA       3000 IDENTICAL         0     3000        0     3000       0       0       0     0 22
+F      100000 IDENTICAL         0        0   100000   100000       0       0       0     0 
+P      100000 IDENTICAL         0        0        0        0   24595     357       0     0 
+S80    100000 IDENTICAL         0        0        0        0       0       0       0     0 10
+S81    100000 IDENTICAL         0        0        0        0    8467       0       0     0 11
+PH      60000 IDENTICAL         0    24854        0        0       0       0       0     0 13
+O2      60000 IDENTICAL         0    40137    48771    31164       0       0       0     0 11
+O3      60000 IDENTICAL         0        0    32918     5598       0       0       0     0 11
+total lines: 1411956

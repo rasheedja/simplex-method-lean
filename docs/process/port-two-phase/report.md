@@ -17,6 +17,11 @@ are a generated file; the eight `error` sites have no committed test, because
 the plan forbids inputs on which the Haskell throws; and plain value bindings
 in a `where` block are `let`s in the parent, not separate definitions.
 
+Everything before the last section describes the port as first submitted.
+"Fix round 1" at the end has what changed after review: 16 more blocks, four
+of which pin three of the `error` sites, and one correction to the banned-word
+result.
+
 ## What was translated
 
 Every function of `TwoPhase.hs`, exported or not, under the plan's rules. The
@@ -320,7 +325,17 @@ $ nix develop -c lake env lean -DmaxErrors=100000 $S/Random.lean      # exit 0, 
 
 Banned words: `grep -rnwF` for each of `sorry`, `partial`, `unsafe`, `panic!`,
 `axiom`, `mergeWith`, `eraseMany`, `minEntry?`, `Id.run`, `unless`, `try` over
-`Linear/`, `Linear.lean`, `Test/`, `Test.lean` gives no hit for any of them.
+`Linear/`, `Linear.lean`, `Test/`, `Test.lean` gives one hit in all:
+
+```
+Linear/Simplex/SpecSanity.lean:281:The textbook notion enforces every domain. The two agree unless the domain map
+```
+
+It is the word "unless" in the prose of a docstring, not the `unless`
+construct, and the file is not mine. My two files have no hit.
+(Amended in fix round 1. This paragraph first said there was no hit at all:
+I ran the search before the rebase that brought `SpecSanity.lean` into this
+worktree, and the review of commit `cb16cfc` found the hit.)
 `TwoPhase.lean` also has no `termination_by`, `decreasing_by`, `mut`, `for`,
 `return` or `private`.
 
@@ -380,3 +395,138 @@ The only other output is nix's "Git tree is dirty" line.
    before the proof files start.
 7. **Message whitespace** at the three interpolation seams, as noted under the
    `error` table.
+
+## Fix round 1
+
+Review round 1 (`review-round1.md`, commit `cb16cfc`) asked for changes in the
+tests only, and `responses.md` accepted all four findings. This round adds 16
+blocks and changes nothing in `Linear/Simplex/Solver/TwoPhase.lean`
+(`git diff --stat -- Linear` is empty). No git writes.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `haskell-expected/gaps.ghci`, `gaps.out` | new: the reviewer's 12 blocks (findings 1 and 3) |
+| `haskell-expected/errors.ghci`, `errors.out` | new: the reviewer's 4 error blocks (finding 2), without their control block |
+| `haskell-expected/gen_tests.py` | reads the two new files; an `error:` line becomes `== .error (.impossible "<text>")` |
+| `haskell-expected/README.md` | describes the two files and the `error:` form |
+| `Test/TwoPhase.lean` | regenerated |
+| `report.md` | banned-word paragraph amended (finding 4); this section |
+
+| Finding | Blocks added |
+|---|---|
+| 1, `removeArtificialBasics` | `gap-remove-1` to `gap-remove-4` |
+| 2, `error` sites | `error-pivot-1`, `-2`, `-3`, `error-simplex-1` |
+| 3, behaviours visible only in direct calls | `gap-ratio-1`, `gap-display-1`, `gap-apply-1`, `gap-shift-map-1`, `gap-split-map-1`, `-2`, `gap-unapply-1`, `-2` |
+| 4, banned-word search | no block; the paragraph under "Commands run" now lists the one hit |
+
+I kept the reviewer's labels, descriptions and inputs, and put the blocks in
+two scripts of their own so that the output can be compared with theirs
+directly.
+
+**The Haskell was rerun for every added block.** My `gaps.out` is
+byte-identical to `review-scratch/tests/gaps.out`. My `errors.out` equals the
+first four blocks of the reviewer's `errors.out`; the only differences are my
+section line and their fifth block, a control that does not throw, which I
+left out because the brief asks for the four error blocks.
+
+**The generator.** A block may now end in `error: "<text>"` where the others
+have `result:`. The text must be a string that Haskell's `show` prints
+unescaped (the script stops otherwise), and it goes into the guard between the
+same quotes. Such a block is refused for a function that does not return
+`Except` in Lean. Open point 2 of the report is closed by this: the three
+sites that can be reached from ghci are pinned, and `error-pivot-3` pins that
+`pivot` checks the leaving row first. The other five sites are in
+`where`-bound helpers or behind states I could not construct, and stay
+unpinned, as the review says.
+
+### Guard counts
+
+| | Blocks | `#guard`s | Lines of `Test/TwoPhase.lean` |
+|---|---|---|---|
+| Before (`cb16cfc`) | 285 | 311 | 3819 |
+| After | 301 | 327 | 3973 |
+
+Each added block is one guard. With `--mutate`, 274 guards are written (258
+before, plus the 16 new ones; an error block is mutated by changing its
+message) and all 274 fail. The same 27 blocks as before have no number to
+change.
+
+### The three wrong ports of finding 1
+
+Each was built in a copy of the project outside the worktree (the session
+scratch directory): `Linear/`, `Test/` and the lake files copied, one change
+made to the copy of `TwoPhase.lean`, then `lake build Test`, once with the
+test file of `cb16cfc` and once with the new one. The unchanged port went
+through the same steps as a control. No copy gave an error or a warning in
+`TwoPhase.lean` itself.
+
+| Change in the copy | Line | Failing, 311 guards | Failing, 327 guards |
+|---|---|---|---|
+| none (control) | | 0 | 0 |
+| `minKey?` to `maxKey?` in `removeBasic` | 190 | 0 | 3: `gap-remove-1`, `-2`, `-3` |
+| `coeff != 0` to `coeff > 0` in `removeBasic` | 190 | 0 | 2: `gap-remove-2`, `-3` |
+| `artificialVars.foldlM` to `artificialVars.reverse.foldlM` | 201 | 0 | 1: `gap-remove-4` |
+
+So all three fail at least one guard now, and none did before. One number
+differs from the review text, which says the three fail "3, 3 and 1" guards:
+`coeff > 0` fails 2. The reviewer's own log agrees with 2
+(`review-scratch/tests/mutants-gaps.out`, row `rb-06`: `gap-remove-2`,
+`gap-remove-3`), so the sentence in the review is a slip, not a difference
+between our runs.
+
+### Commands run, with results
+
+Haskell side, from `hs-fix` at `4acd749`, `git status` clean before and after:
+
+```
+$ for s in solver functions fuel gaps errors; do
+    nix develop -c cabal repl -v0 lib:simplex-method < $D/$s.ghci | diff -q - $D/$s.out
+  done                                     # no output: all five reproduce
+$ diff $D/gaps.out review-scratch/tests/gaps.out      # no output
+```
+
+Lean side, from the worktree root:
+
+```
+$ python3 docs/process/port-two-phase/haskell-expected/gen_tests.py --check
+TwoPhase.lean matches: 301 blocks, 327 guards
+
+$ python3 .../gen_tests.py --mutate $S/Mutated2.lean
+274 guards that must fail, 27 blocks without a number to change
+$ nix develop -c lake env lean -DmaxErrors=100000 $S/Mutated2.lean    # 274 errors, one per guard
+```
+
+Banned words: one hit, as in the amended paragraph above
+(`Linear/Simplex/SpecSanity.lean:281`, "unless" in a docstring); none in my
+files.
+
+Builds, last, after `rm -rf .lake/build`:
+
+```
+$ nix develop -c lake build
+✔ [2/14] Built Linear.Simplex.Types (357ms)
+✔ [4/14] Built Linear.Simplex.Spec (218ms)
+✔ [6/14] Built Linear.Simplex.Util (321ms)
+✔ [8/14] Built Linear.Simplex.SpecSanity (280ms)
+✔ [10/14] Built Linear.Simplex.Solver.TwoPhase (354ms)
+✔ [12/14] Built Linear (185ms)
+Build completed successfully (14 jobs).
+
+$ nix develop -c lake build Test
+✔ [10/18] Built Test.Support (251ms)
+✔ [12/18] Built Test.Util (448ms)
+✔ [14/18] Built Test.TwoPhase (2.6s)
+✔ [16/18] Built Test (183ms)
+Build completed successfully (18 jobs).
+```
+
+No errors and no warnings; the only other output is nix's "Git tree is dirty"
+line.
+
+### Left as it was
+
+- The reviewer's files under `review-scratch/` are untouched.
+- The earlier sections of this report still give the counts of the first
+  submission (285 blocks, 311 guards); the table above has the current ones.

@@ -1,0 +1,582 @@
+-- Reviewer scratch (round 1): the Haskell half of the differential check.
+-- `run.sh` appends one driver line to this prelude and pipes the result into
+--   nix develop -c cabal repl -v0 lib:simplex-method     (from hs-fix)
+-- `Diff.lean` prints the same lines from the Lean port; the two outputs are
+-- compared with `cmp`. Every line carries its input, so a difference between
+-- the two generators would show as a difference too.
+:set -XOverloadedRecordDot
+:set -Wno-type-defaults
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Control.Exception (SomeException, evaluate, throwIO, try)
+import Control.Monad (foldM, when)
+import Control.Monad.Logger (LogLevel (..), LoggingT, fromLogStr, runLoggingT)
+import Data.Char (isDigit)
+import Data.IORef (modifyIORef', newIORef, readIORef)
+import Data.List (intercalate, stripPrefix)
+import Data.Ratio (denominator, numerator)
+import Linear.Simplex.Types
+import Linear.Simplex.Util
+:{
+-- ---------------------------------------------------------------- printing
+showQ :: Rational -> String
+showQ q = show (numerator q) ++ "/" ++ show (denominator q)
+
+showM :: M.Map Var Rational -> String
+showM m = "[" ++ intercalate "," [show k ++ ":" ++ showQ v | (k, v) <- M.toList m] ++ "]"
+
+showVs :: [Var] -> String
+showVs vs = "(" ++ intercalate "," (map show vs) ++ ")"
+
+showSet :: Set.Set Var -> String
+showSet s = "{" ++ intercalate "," (map show (Set.toList s)) ++ "}"
+
+showC :: PolyConstraint -> String
+showC (LEQ l r) = "L" ++ showM l ++ showQ r
+showC (GEQ l r) = "G" ++ showM l ++ showQ r
+showC (EQ l r) = "E" ++ showM l ++ showQ r
+
+showCs :: [PolyConstraint] -> String
+showCs cs = "<" ++ intercalate " " (map showC cs) ++ ">"
+
+showO :: ObjectiveFunction -> String
+showO (Max m) = "Max" ++ showM m
+showO (Min m) = "Min" ++ showM m
+
+showOs :: [ObjectiveFunction] -> String
+showOs os = "<" ++ intercalate " " (map showO os) ++ ">"
+
+showDV :: DictValue -> String
+showDV (DictValue m c) = showM m ++ "|" ++ showQ c
+
+showD :: Dict -> String
+showD d = "{" ++ intercalate ";" [show k ++ "=>" ++ showDV v | (k, v) <- M.toList d] ++ "}"
+
+showMD :: Maybe Dict -> String
+showMD = maybe "Nothing" showD
+
+showFS :: FeasibleSystem -> String
+showFS (FeasibleSystem d s a o) = "FS" ++ showD d ++ "S" ++ showVs s ++ "A" ++ showVs a ++ "O" ++ show o
+
+showMFS :: Maybe FeasibleSystem -> String
+showMFS = maybe "Nothing" showFS
+
+showOut :: OptimisationOutcome -> String
+showOut (Optimal m) = "Opt" ++ showM m
+showOut Unbounded = "Unb"
+
+showOR :: ObjectiveResult -> String
+showOR (ObjectiveResult o out) = showO o ++ "=" ++ showOut out
+
+showORs :: [ObjectiveResult] -> String
+showORs ors = "<" ++ intercalate ";" (map showOR ors) ++ ">"
+
+showR :: SimplexResult -> String
+showR (SimplexResult mfs ors) = "R<" ++ showMFS mfs ++ ">" ++ showORs ors
+
+showTr :: VarTransform -> String
+showTr (AddUpperBound v b) = "AUB(" ++ show v ++ "," ++ showQ b ++ ")"
+showTr (Shift o s b) = "Sh(" ++ show o ++ "," ++ show s ++ "," ++ showQ b ++ ")"
+showTr (Split o p n) = "Sp(" ++ show o ++ "," ++ show p ++ "," ++ show n ++ ")"
+showTr (Fix v x) = "Fx(" ++ show v ++ "," ++ showQ x ++ ")"
+
+showTrs :: [VarTransform] -> String
+showTrs ts = "<" ++ intercalate " " (map showTr ts) ++ ">"
+
+showMQ :: Maybe Rational -> String
+showMQ = maybe "-" showQ
+
+showDom :: VarDomain -> String
+showDom (Bounded l u) = "(" ++ showMQ l ++ "," ++ showMQ u ++ ")"
+
+showDM :: VarDomainMap -> String
+showDM (VarDomainMap m) = "{" ++ intercalate ";" [show k ++ ":" ++ showDom d | (k, d) <- M.toList m] ++ "}"
+
+showB :: Bool -> String
+showB b = if b then "T" else "F"
+
+-- ---------------------------------------------------------------- generator
+newtype Gen a = Gen (Integer -> (a, Integer))
+
+runGen :: Gen a -> Integer -> (a, Integer)
+runGen (Gen g) = g
+
+instance Functor Gen where
+  fmap f (Gen g) = Gen (\s -> case g s of (a, s1) -> (f a, s1))
+
+instance Applicative Gen where
+  pure a = Gen (\s -> (a, s))
+  Gen f <*> Gen g = Gen (\s -> case f s of (h, s1) -> case g s1 of (a, s2) -> (h a, s2))
+
+instance Monad Gen where
+  Gen g >>= k = Gen (\s -> case g s of (a, s1) -> runGen (k a) s1)
+
+stepS :: Integer -> Integer
+stepS s = (s * 6364136223846793005 + 1442695040888963407) `mod` 18446744073709551616
+
+evalGen :: Integer -> Integer -> Gen a -> a
+evalGen sec i g = fst (runGen g (stepS (stepS (sec * 1000003 + i * 7919 + 1))))
+
+raw :: Gen Integer
+raw = Gen (\s -> let s1 = stepS s in (s1 `div` 8589934592, s1))
+
+below :: Integer -> Gen Integer
+below n = (`mod` n) <$> raw
+
+chance :: Integer -> Integer -> Gen Bool
+chance p q = (< p) <$> below q
+
+pick :: [a] -> Gen a
+pick xs = (\i -> xs !! fromIntegral i) <$> below (fromIntegral (length xs))
+
+times :: Integer -> Gen a -> Gen [a]
+times n g = mapM (const g) [1 .. n]
+
+genNum :: Integer -> Gen Rational
+genNum kind = case kind of
+  0 -> (\a -> fromIntegral (a - 3)) <$> below 7
+  1 -> do { a <- below 13; b <- below 4; pure (fromIntegral (a - 6) / fromIntegral (b + 1)) }
+  2 -> (\a -> fromIntegral (a - 1)) <$> below 3
+  3 -> do { a <- below 2001; b <- below 7; pure (fromIntegral (a - 1000) / fromIntegral (b + 1)) }
+  5 -> (\_ -> 0) <$> below 2
+  _ -> fromIntegral <$> below 5
+
+pools :: [[Var]]
+pools =
+  [ [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  , [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  , [1, 2, 4, 7, 11, 16, 22, 29, 37, 46]
+  , [0, 3, 5, 100, 101, 250, 1000, 4096, 4097, 65536]
+  , [9, 7, 5, 3, 1, 8, 6, 4, 2, 0]
+  ]
+
+mkC :: Integer -> VarLitMapSum -> Rational -> PolyConstraint
+mkC 0 l r = LEQ l r
+mkC 1 l r = GEQ l r
+mkC _ l r = EQ l r
+
+lhsOf :: PolyConstraint -> VarLitMapSum
+lhsOf c = c.lhs
+
+rhsOf :: PolyConstraint -> Rational
+rhsOf c = c.rhs
+
+genMap :: [Var] -> Integer -> Integer -> Gen VarLitMapSum
+genMap vars dens kind = do
+  entries <- mapM (\v -> do { keep <- chance dens 8; c <- genNum kind; pure (if keep then [(v, c)] else []) }) vars
+  pure (M.fromList (concat entries))
+
+-- A domain (or none, for a variable left out of the map) and a point inside it.
+genDomain :: Integer -> Gen (Maybe VarDomain, Rational)
+genDomain kind = do
+  shape <- below 10
+  l <- genNum kind
+  w <- below 5
+  t <- below 4
+  pure $ case shape of
+    0 -> (Nothing, l)
+    1 -> (Just (Bounded (Just 0) Nothing), fromIntegral t)
+    2 -> (Just (Bounded (Just l) Nothing), l + fromIntegral t)
+    3 -> (Just (Bounded Nothing (Just l)), l - fromIntegral t)
+    4 -> (Just (Bounded (Just l) (Just (l + fromIntegral w - 1))), l)
+    5 -> (Just (Bounded (Just 0) (Just (fromIntegral w))), 0)
+    6 -> (Just (Bounded Nothing Nothing), l)
+    7 -> (Just (Bounded (Just 0) Nothing), 0)
+    8 -> (Just (Bounded (Just 0) Nothing), fromIntegral t)
+    _ -> (Just (Bounded (Just l) (Just l)), l)
+
+evalAt :: M.Map Var Rational -> VarLitMapSum -> Rational
+evalAt pt m = sum [c * M.findWithDefault 0 v pt | (v, c) <- M.toList m]
+
+genConstraint :: [Var] -> M.Map Var Rational -> Integer -> Integer -> Integer -> Gen PolyConstraint
+genConstraint vars pt dens kind bias = do
+  lhs <- genMap vars dens kind
+  rel <- below 3
+  feas <- chance bias 8
+  r <- genNum kind
+  slack <- below 3
+  let at = evalAt pt lhs
+      rhs = if feas then (case rel of { 0 -> at + fromIntegral slack; 1 -> at - fromIntegral slack; _ -> at }) else r
+  pure (mkC rel lhs rhs)
+
+insertAt :: Integer -> a -> [a] -> [a]
+insertAt i x xs = take (fromIntegral i) xs ++ [x] ++ drop (fromIntegral i) xs
+
+-- One more constraint derived from the ones already there: a repeat under
+-- another relation, a scaled copy, a constant constraint, a dependent
+-- equation, a parallel constraint, a constant tautology.
+noiseOp :: [Var] -> Integer -> [PolyConstraint] -> Gen [PolyConstraint]
+noiseOp pool kind cs = do
+  op <- below 6
+  i <- below (fromIntegral (max 1 (length cs)))
+  j <- below (fromIntegral (max 1 (length cs)))
+  rel <- below 3
+  pos <- below (fromIntegral (length cs + 1))
+  r <- genNum kind
+  zs <- genMap pool 2 5
+  sc <- pick [2, -1, 1 / 2, -3]
+  let new = if null cs then mkC rel zs r else
+        let ci = cs !! fromIntegral i
+            cj = cs !! fromIntegral j
+        in  case op of
+              0 -> mkC rel (lhsOf ci) (rhsOf ci)
+              1 -> mkC rel (M.map (* sc) (lhsOf ci)) (rhsOf ci * sc)
+              2 -> mkC rel zs r
+              3 -> mkC 2 (M.unionWith (+) (lhsOf ci) (lhsOf cj)) (rhsOf ci + rhsOf cj)
+              4 -> mkC rel (lhsOf ci) r
+              _ -> mkC rel zs (if rel == 0 then abs r else if rel == 1 then negate (abs r) else 0)
+  pure (insertAt pos new cs)
+
+genCase :: Integer -> Integer -> Integer -> Integer -> Integer -> Integer -> Integer -> Gen (VarDomainMap, [ObjectiveFunction], [PolyConstraint])
+genCase maxVars maxCons maxObjs kind domMode bias noise = do
+  pool <- pick pools
+  nv <- below maxVars
+  let vars = take (fromIntegral nv + 1) pool
+      extra = take 2 (drop (fromIntegral nv + 1) pool)
+  doms <- mapM (\v -> do { (d, p) <- genDomain kind; pure (v, d, p) }) vars
+  let domEntries = case domMode of
+        0 -> [(v, nonNegative) | v <- vars]
+        2 -> []
+        _ -> [(v, d) | (v, Just d, _) <- doms]
+      pt = case domMode of
+        0 -> M.fromList [(v, abs p) | (v, _, p) <- doms]
+        _ -> M.fromList [(v, p) | (v, _, p) <- doms]
+  extraDom <- chance 1 6
+  dens0 <- below 6
+  let dens = dens0 + 3
+  nc <- below (maxCons + 1)
+  cs0 <- times nc (genConstraint vars pt dens kind bias)
+  nn <- if noise > 0 then below (noise + 1) else pure 0
+  cs <- foldM (\acc _ -> noiseOp (vars ++ extra) kind acc) cs0 [1 .. nn]
+  no <- below (maxObjs + 1)
+  objs <- times no (do { mx <- chance 1 2; wide <- chance 1 4; o <- genMap (if wide then vars ++ extra else vars) dens kind; pure (if mx then Max o else Min o) })
+  let domEntries' = if extraDom then domEntries ++ [(head extra, boundedRange 1 2)] else domEntries
+  pure (VarDomainMap (M.fromList domEntries'), objs, cs)
+
+-- ---------------------------------------------------------------- running
+-- The pivot number of an Info line "simplexPivot: pivot n: ...", else 0.
+pivotNumber :: String -> Integer
+pivotNumber s = case stripPrefix "\"simplexPivot: pivot " s of
+  Just rest -> let ds = takeWhile isDigit rest in if null ds then 0 else read ds
+  Nothing -> 0
+
+-- Runs the action and gives "k=<largest pivot number logged> <result>". That k
+-- is the least fuel the Lean port needs. A run that reaches pivot cap + 1 is
+-- stopped and gives "NONTERM"; an exception gives "EXC:<first line>".
+counted :: Integer -> LoggingT IO String -> IO String
+counted cap action = do
+  ref <- newIORef (0 :: Integer)
+  r <- try (do { s <- runLoggingT action (\_ _ level message -> if level == LevelInfo then (do { let { n = pivotNumber (show (fromLogStr message)) }; modifyIORef' ref (max n); when (n > cap) (throwIO (userError "CAP")) }) else pure ()); evaluate (length s `seq` s) }) :: IO (Either SomeException String)
+  k <- readIORef ref
+  pure (case r of { Right s -> "k=" ++ show k ++ " " ++ s; Left e -> if k > cap then "NONTERM" else "EXC:" ++ takeWhile (/= '\n') (show e) })
+
+-- A pure value that may throw.
+guarded :: String -> IO String
+guarded s = do
+  r <- try (evaluate (length s `seq` s)) :: IO (Either SomeException String)
+  pure (case r of { Right v -> v; Left e -> "EXC:" ++ takeWhile (/= '\n') (show e) })
+
+tpsLine :: String -> VarDomainMap -> [ObjectiveFunction] -> [PolyConstraint] -> IO ()
+tpsLine tag dm objs cs = do
+  res <- counted 2000 (showR <$> twoPhaseSimplex dm objs cs)
+  putStrLn (tag ++ " " ++ showDM dm ++ " " ++ showOs objs ++ " " ++ showCs cs ++ " -> " ++ res)
+
+-- ---------------------------------------------------------------- T: random systems
+tCase :: Integer -> (Integer, Integer, Integer, Integer, Integer, Integer, Integer) -> Integer -> IO ()
+tCase sec (a, b, c, d, e, f, g) i = do
+  let (dm, objs, cs) = evalGen sec i (genCase a b c d e f g)
+  tpsLine ("T" ++ show sec ++ "." ++ show i) dm objs cs
+
+tProfile :: Integer -> (Integer, Integer, Integer, Integer, Integer, Integer, Integer)
+tProfile sec = case sec of
+  1 -> (4, 5, 3, 0, 1, 6, 2)
+  2 -> (4, 6, 2, 2, 0, 7, 3)
+  3 -> (5, 6, 2, 1, 1, 5, 2)
+  4 -> (8, 10, 2, 0, 0, 7, 2)
+  5 -> (7, 8, 2, 1, 1, 6, 3)
+  6 -> (4, 5, 2, 0, 2, 6, 2)
+  7 -> (5, 6, 2, 3, 1, 6, 2)
+  8 -> (4, 4, 2, 0, 1, 0, 3)
+  _ -> (5, 6, 2, 4, 0, 4, 2)
+
+tSection :: Integer -> Integer -> IO ()
+tSection sec n = mapM_ (tCase sec (tProfile sec)) [0 .. n - 1]
+
+-- ---------------------------------------------------------------- X: exhaustive small systems
+ml :: [(Var, Rational)] -> VarLitMapSum
+ml = M.fromList
+
+x1Cons :: [PolyConstraint]
+x1Cons = [mkC rel l r | l <- [ml [], ml [(0, -1)], ml [(0, 0)], ml [(0, 1)]], rel <- [0, 1, 2], r <- [-1, 0, 1]]
+
+x1All :: [(VarDomainMap, [ObjectiveFunction], [PolyConstraint])]
+x1All =
+  [ (VarDomainMap (M.fromList d), o, s)
+  | d <- [[], [(0, nonNegative)], [(0, lowerBoundOnly 1)], [(0, lowerBoundOnly (-1))], [(0, upperBoundOnly 1)], [(0, boundedRange 0 1)], [(0, boundedRange 1 1)], [(0, boundedRange 1 0)], [(0, unbounded)]]
+  , o <- [[], [Max (ml [(0, 1)]), Min (ml [(0, 1)])], [Max (ml [(0, 0)]), Max (ml [])], [Min (ml [(0, -1), (5, 1)])]]
+  , s <- [[]] ++ [[c] | c <- x1Cons] ++ [[c1, c2] | c1 <- x1Cons, c2 <- x1Cons]
+  ]
+
+x2Cons :: [PolyConstraint]
+x2Cons = [mkC rel (ml (a ++ b)) r | a <- [[], [(1, -1)], [(1, 1)]], b <- [[], [(3, -1)], [(3, 1)]], rel <- [0, 1, 2], r <- [0, 1]]
+
+x2All :: [(VarDomainMap, [ObjectiveFunction], [PolyConstraint])]
+x2All =
+  [ (VarDomainMap (M.fromList d), o, [c1, c2])
+  | d <- [[(1, nonNegative), (3, nonNegative)], [(3, lowerBoundOnly 1)], [(1, boundedRange 0 2), (3, upperBoundOnly 1)]]
+  , o <- [[Max (ml [(1, 1), (3, 1)])], [Min (ml [(1, 1), (3, -1)])]]
+  , c1 <- x2Cons
+  , c2 <- x2Cons
+  ]
+
+x3Cons :: [PolyConstraint]
+x3Cons = [mkC rel l 1 | l <- [ml [(1, 1), (2, 1)], ml [(1, 1), (2, -1)], ml [(1, 1)], ml [(2, 1)]], rel <- [0, 1, 2]]
+
+x3All :: [(VarDomainMap, [ObjectiveFunction], [PolyConstraint])]
+x3All =
+  [ (VarDomainMap (M.fromList [(1, nonNegative), (2, nonNegative)]), [Max (ml [(1, 1), (2, 1)]), Min (ml [(1, 1)]), Max (ml [(1, -1), (2, 1)])], [c1, c2, c3])
+  | c1 <- x3Cons
+  , c2 <- x3Cons
+  , c3 <- x3Cons
+  ]
+
+xSection :: String -> [(VarDomainMap, [ObjectiveFunction], [PolyConstraint])] -> IO ()
+xSection name cases = mapM_ (\(i, (dm, objs, cs)) -> tpsLine (name ++ "." ++ show i) dm objs cs) (zip [0 :: Integer ..] cases)
+
+-- ---------------------------------------------------------------- H: hand-made families
+perms :: [a] -> [[a]]
+perms [] = [[]]
+perms xs = [x : p | i <- [0 .. length xs - 1], let { x = xs !! i }, p <- perms (take i xs ++ drop (i + 1) xs)]
+
+-- Variable k (1-based) becomes ids !! (k - 1).
+relabel :: [Var] -> VarLitMapSum -> VarLitMapSum
+relabel ids m = M.fromList [(ids !! (k - 1), v) | (k, v) <- M.toList m]
+
+-- The cycling examples of Chvatal, Beale and Kuhn: objective and three rows.
+cyclers :: [(Bool, VarLitMapSum, [(VarLitMapSum, Rational)])]
+cyclers =
+  [ (True, ml [(1, 10), (2, -57), (3, -9), (4, -24)], [(ml [(1, 1 / 2), (2, -11 / 2), (3, -5 / 2), (4, 9)], 0), (ml [(1, 1 / 2), (2, -3 / 2), (3, -1 / 2), (4, 1)], 0), (ml [(1, 1)], 1)])
+  , (False, ml [(1, -3 / 4), (2, 150), (3, -1 / 50), (4, 6)], [(ml [(1, 1 / 4), (2, -60), (3, -1 / 25), (4, 9)], 0), (ml [(1, 1 / 2), (2, -90), (3, -1 / 50), (4, 3)], 0), (ml [(3, 1)], 1)])
+  , (False, ml [(1, -2), (2, -3), (3, 1), (4, 12)], [(ml [(1, -2), (2, -9), (3, 1), (4, 9)], 0), (ml [(1, 1 / 3), (2, 1), (3, -1 / 3), (4, -2)], 0), (ml [(1, 2), (2, 3), (3, -1), (4, -12)], 2)])
+  ]
+
+cycAll :: [(VarDomainMap, [ObjectiveFunction], [PolyConstraint])]
+cycAll =
+  [ (VarDomainMap (M.fromList [(v, nonNegative) | v <- ids]), [if isMaxObj then Max obj' else Min obj', if isMaxObj then Min obj' else Max obj'], [rows' !! r | r <- rho])
+  | (isMaxObj, obj, rows) <- cyclers
+  , base <- [[1, 2, 3, 4], [0, 5, 6, 90]]
+  , ids <- perms base
+  , rho <- perms [0, 1, 2]
+  , variant <- [0 :: Integer, 1]
+  , let { obj' = relabel ids obj; rows' = [if variant == 0 then LEQ (relabel ids l) r else GEQ (M.map negate (relabel ids l)) (negate r) | (l, r) <- rows] }
+  ]
+
+-- Klee-Minty cube of dimension n; `rev` numbers the variables downwards.
+kleeMinty :: Int -> Bool -> (VarDomainMap, [ObjectiveFunction], [PolyConstraint])
+kleeMinty n rev =
+  ( VarDomainMap (M.fromList [(v, nonNegative) | v <- [1 .. n]])
+  , [Max (ml [(idOf j, 2 ^ (n - j)) | j <- [1 .. n]])]
+  , [LEQ (ml ([(idOf j, 2 ^ (i - j + 1)) | j <- [1 .. i - 1]] ++ [(idOf i, 1)])) (5 ^ i) | i <- [1 .. n]]
+  )
+  where
+    idOf j = if rev then n + 1 - j else j
+
+kmAll :: [(VarDomainMap, [ObjectiveFunction], [PolyConstraint])]
+kmAll = [kleeMinty n rev | n <- [1 .. 8], rev <- [False, True]]
+
+-- Assignment problems: every row and column sums to 1, so one equation is
+-- redundant and the vertices are degenerate.
+assignCase :: Gen (VarDomainMap, [ObjectiveFunction], [PolyConstraint])
+assignCase = do
+  nn <- below 3
+  base <- below 2
+  ub <- below 3
+  let n = fromIntegral nn + 2 :: Int
+  costs <- times (fromIntegral (n * n)) (below 10)
+  let var i j = i * n + j + fromIntegral base
+      rowsC = [mkC 2 (ml [(var i j, 1) | j <- [0 .. n - 1]]) 1 | i <- [0 .. n - 1]]
+      colsC = [mkC 2 (ml [(var i j, 1) | i <- [0 .. n - 1]]) 1 | j <- [0 .. n - 1]]
+      costMap = ml [(var i j, fromIntegral (costs !! (i * n + j))) | i <- [0 .. n - 1], j <- [0 .. n - 1]]
+      dom = if ub == 0 then boundedRange 0 1 else nonNegative
+  pure (VarDomainMap (M.fromList [(var i j, dom) | i <- [0 .. n - 1], j <- [0 .. n - 1]]), [Min costMap, Max costMap], rowsC ++ colsC)
+
+haSection :: Integer -> IO ()
+haSection n = mapM_ (\i -> let (dm, objs, cs) = evalGen 50 i assignCase in tpsLine ("HA." ++ show i) dm objs cs) [0 .. n - 1]
+
+-- ---------------------------------------------------------------- F: the transform functions
+smallVar :: Gen Var
+smallVar = fromIntegral <$> below 7
+
+genTransform :: Integer -> Gen VarTransform
+genTransform kind = do
+  t <- below 4
+  a <- smallVar
+  b <- smallVar
+  c <- smallVar
+  q <- genNum kind
+  pure (case t of { 0 -> AddUpperBound a q; 1 -> Shift a b q; 2 -> Split a b c; _ -> Fix a q })
+
+showOCs :: (ObjectiveFunction, [PolyConstraint]) -> String
+showOCs (o, k) = showO o ++ showCs k
+
+funcCase :: Integer -> Gen String
+funcCase kind = do
+  let vars = [0 .. 6]
+  mA <- genMap vars 4 kind
+  vals <- genMap vars 5 kind
+  a <- smallVar
+  b <- smallVar
+  c <- smallVar
+  q1 <- genNum kind
+  rel <- below 3
+  cl <- genMap vars 4 kind
+  cr <- genNum kind
+  let c1 = mkC rel cl cr
+  nc <- below 5
+  cs <- times nc (do { r <- below 3; l <- genMap vars 3 kind; x <- genNum kind; pure (mkC r l x) })
+  mx <- chance 1 2
+  ol <- genMap vars 4 kind
+  o2l <- genMap vars 3 kind
+  let o1 = if mx then Max ol else Min ol
+      o2 = if mx then Min o2l else Max o2l
+  nt <- below 5
+  ts <- times nt (genTransform kind)
+  vsl <- mapM (\v -> do { keep <- chance 1 2; pure (if keep then [v] else []) }) vars
+  doms <- mapM (\v -> do { (d, _) <- genDomain kind; pure (v, d) }) vars
+  (dMaybe, _) <- genDomain kind
+  let vs = Set.fromList (concat vsl)
+      dm = M.fromList [(v, d) | (v, Just d) <- doms]
+      dom = maybe unbounded id dMaybe
+  pure $ intercalate " ; "
+    [ showM mA, showM vals, show a, show b, show c, showQ q1, showC c1, showCs cs, showO o1, showO o2, showTrs ts, showSet vs, showDM (VarDomainMap dm), showDom dom
+    , "#"
+    , (\(m, q) -> showM m ++ showQ q) (shiftVarInMap a b q1 mA)
+    , showM (splitVarInMap a b c mA)
+    , showO (applyShiftToObjective a b q1 o1)
+    , showC (applyShiftToConstraint a b q1 c1)
+    , showO (applySplitToObjective a b c o1)
+    , showC (applySplitToConstraint a b c c1)
+    , showC (applyFixToConstraint a q1 c1)
+    , showOs (map (\t -> applyTransformToObjective t o1) ts)
+    , intercalate "/" (map (\t -> showCs (applyTransformToConstraints t cs)) ts)
+    , showOCs (applyTransforms ts o1 cs)
+    , intercalate "/" (map (\t -> showOCs (applyTransform t (o1, cs))) ts)
+    , intercalate "/" (map (\t -> showM (unapplyTransformToVarMap t vals)) ts)
+    , showM (unapplyTransformsToVarMap ts vals)
+    , (\(tr, off) -> showTrs tr ++ show off) (getTransform a b dom)
+    , (\(tr, nf) -> showTrs tr ++ show nf) (generateTransform dm a (ts, b))
+    , (\(os, ks, tr) -> showOs os ++ showCs ks ++ showTrs tr) (preprocess vs [o1, o2] (VarDomainMap dm) cs)
+    , showOut (postprocess vs ts (Optimal vals))
+    , showOut (postprocess vs ts Unbounded)
+    , showQ (computeObjective o1 vals)
+    , showSet (collectAllVars [o1, o2] cs)
+    , showB (isConstantConstraint c1) ++ showB (isContradiction c1)
+    , showCs (contradictingConstantConstraints (c1 : cs))
+    , showC (withLhs mA c1)
+    , showC (withRhs q1 c1)
+    ]
+
+fSection :: Integer -> IO ()
+fSection n = mapM_ (\i -> putStrLn ("F." ++ show i ++ " " ++ evalGen 60 i (funcCase (i `mod` 3)))) [0 .. n - 1]
+
+-- ---------------------------------------------------------------- P: pivot
+genDict :: [Var] -> [Var] -> Integer -> Integer -> Bool -> Gen Dict
+genDict basics cols dens kind nonNegConst = do
+  rows <- mapM (\bv -> do { m <- genMap cols dens kind; k <- genNum kind; pure (bv, DictValue m (if nonNegConst then abs k else k)) }) basics
+  pure (M.fromList rows)
+
+pivotCase :: Integer -> Gen (Dict, Var, Var, Bool)
+pivotCase kind = do
+  roles <- mapM (\v -> do { r <- below 3; pure (v, r) }) [0 .. 7]
+  malformed <- chance 1 4
+  let basics = [v | (v, r) <- roles, r == 0 || (malformed && r == 2)]
+      cols = [v | (v, r) <- roles, r == 1 || (malformed && r == 2)]
+  d <- genDict basics cols 5 kind False
+  valid <- chance 4 5
+  li <- below 8
+  ei <- below 8
+  let rowsWith = [(bv, es) | (bv, row) <- M.toList d, let { es = [e | (e, c) <- M.toList row.varMapSum, c /= 0] }, not (null es)]
+      (l, e) = if valid && not (null rowsWith)
+        then (let (bv, es) = rowsWith !! (fromIntegral li `mod` length rowsWith) in (bv, es !! (fromIntegral ei `mod` length es)))
+        else (fromIntegral li, fromIntegral ei)
+      divZero = case M.lookup l d of { Just row -> M.lookup e row.varMapSum == Just 0; Nothing -> False }
+  pure (d, l, e, divZero)
+
+pSection :: Integer -> IO ()
+pSection n = mapM_ (\i -> do { let { (d, l, e, divZero) = evalGen 70 i (pivotCase (i `mod` 4)) }; res <- if divZero then pure "SKIPDIV0" else guarded (showD (pivot l e d)); putStrLn ("P." ++ show i ++ " " ++ showD d ++ " " ++ show l ++ " " ++ show e ++ " -> " ++ res) }) [0 .. n - 1]
+
+-- ---------------------------------------------------------------- S: simplexPivot
+-- Proper: a feasible dictionary (basic and non-basic variables disjoint,
+-- constants non-negative) with its objective row under id 20. Malformed:
+-- anything goes, including a missing objective row.
+spCase :: Integer -> Bool -> Gen (Var, Dict)
+spCase kind malformed = do
+  roles <- mapM (\v -> do { r <- below 3; pure (v, r) }) [0 .. 8]
+  let basics = [v | (v, r) <- roles, r == 0 || (malformed && r == 2)]
+      cols = [v | (v, r) <- roles, r >= 1]
+  d0 <- genDict basics cols 5 kind (not malformed)
+  objRow <- genMap cols 6 kind
+  objConst <- genNum kind
+  ovChoice <- below 12
+  ins <- chance 5 6
+  let ov = if malformed then fromIntegral ovChoice else 20
+  pure (ov, if not malformed || ins then M.insert ov (DictValue objRow objConst) d0 else d0)
+
+sSection :: Integer -> Bool -> Integer -> IO ()
+sSection sec malformed n = mapM_ (\i -> do { let { (ov, d) = evalGen sec i (spCase (i `mod` 4) malformed) }; res <- counted 300 (showMD <$> simplexPivot 1 ov d); putStrLn ("S" ++ show sec ++ "." ++ show i ++ " " ++ show ov ++ " " ++ showD d ++ " -> " ++ res) }) [0 .. n - 1]
+
+-- ---------------------------------------------------------------- PH: phase one, called directly
+phCase :: Integer -> Gen (Set.Set Var, [PolyConstraint])
+phCase kind = do
+  (_, _, cs) <- genCase 4 5 0 kind 0 6 3
+  nr <- below 4
+  rv <- times nr (pick [0, 1, 2, 9, 10, 11, 12, 50, 51, 1000, 70000])
+  pure (Set.fromList rv, cs)
+
+phSection :: Integer -> IO ()
+phSection n = mapM_ (\i -> do { let { (rv, cs) = evalGen 90 i (phCase ([0, 2, 1] !! fromIntegral (i `mod` 3))) }; r1 <- counted 2000 (showMFS <$> runPhaseOne rv cs); r2 <- counted 2000 (showMFS <$> findFeasibleSolutionReserving rv cs); r3 <- counted 2000 (showMFS <$> findFeasibleSolution cs); putStrLn ("PH." ++ show i ++ " " ++ showSet rv ++ " " ++ showCs cs ++ " -> " ++ r1 ++ " ; " ++ r2 ++ " ; " ++ r3) }) [0 .. n - 1]
+
+-- ---------------------------------------------------------------- O: phase two, called directly
+-- On a FeasibleSystem that phase one would not produce: arbitrary slack and
+-- artificial lists, an objective id that may be a column or a basic variable.
+o2Case :: Integer -> Gen (FeasibleSystem, ObjectiveFunction, ObjectiveFunction, [VarTransform], Set.Set Var)
+o2Case kind = do
+  (_, d) <- spCase kind False
+  keepObj <- chance 1 2
+  ns <- below 3
+  slack <- times ns (fromIntegral <$> below 9)
+  na <- below 3
+  art <- times na (fromIntegral <$> below 9)
+  ovc <- below 6
+  mx <- chance 1 2
+  ol <- genMap ([0 .. 8] ++ [20]) 4 kind
+  o2l <- genMap [0 .. 8] 3 kind
+  nt <- below 3
+  ts <- times nt (genTransform kind)
+  vsl <- mapM (\v -> do { keep <- chance 2 3; pure (if keep then [v] else []) }) ([0 .. 8] ++ [20])
+  let dict = if keepObj then d else M.delete 20 d
+      ov = if ovc == 0 then 5 else 20
+  pure (FeasibleSystem dict slack art ov, if mx then Max ol else Min ol, if mx then Min o2l else Max o2l, ts, Set.fromList (concat vsl))
+
+o2Section :: Integer -> IO ()
+o2Section n = mapM_ (\i -> do { let { (fs, o1, o2, ts, vs) = evalGen 100 i (o2Case (i `mod` 4)) }; r1 <- counted 300 (showOut <$> optimizeFeasibleSystem o1 fs); r2 <- counted 300 (showORs <$> optimizeAllObjectives vs ts fs [(o1, o2), (o2, o1)]); putStrLn ("O2." ++ show i ++ " " ++ showFS fs ++ " " ++ showO o1 ++ " " ++ showO o2 ++ " " ++ showTrs ts ++ " " ++ showSet vs ++ " -> " ++ r1 ++ " ; " ++ r2) }) [0 .. n - 1]
+
+-- On the FeasibleSystem phase one gives, with an objective that may mention
+-- slack, artificial and objective ids.
+o3Case :: Integer -> Gen ([PolyConstraint], ObjectiveFunction)
+o3Case kind = do
+  (_, _, cs) <- genCase 4 5 0 kind 0 7 2
+  mx <- chance 1 2
+  ol <- genMap [0 .. 14] 3 kind
+  pure (cs, if mx then Max ol else Min ol)
+
+o3Run :: ObjectiveFunction -> [PolyConstraint] -> LoggingT IO String
+o3Run obj cs = do
+  mfs <- findFeasibleSolution cs
+  case mfs of
+    Nothing -> pure "Nothing"
+    Just fs -> showOut <$> optimizeFeasibleSystem obj fs
+
+o3Section :: Integer -> IO ()
+o3Section n = mapM_ (\i -> do { let { (cs, obj) = evalGen 110 i (o3Case ([0, 2, 1] !! fromIntegral (i `mod` 3))) }; res <- counted 300 (o3Run obj cs); putStrLn ("O3." ++ show i ++ " " ++ showO obj ++ " " ++ showCs cs ++ " -> " ++ res) }) [0 .. n - 1]
+:}

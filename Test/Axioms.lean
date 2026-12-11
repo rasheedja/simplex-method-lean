@@ -65,3 +65,29 @@ info: 'Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok
+
+/-! ## A further objective (`Proofs/FurtherObjective.lean`) -/
+
+/--
+info: 'Linear.Simplex.twoPhaseSimplex_transforms_originalVars' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplex_transforms_originalVars
+
+/--
+info: 'Linear.Simplex.twoPhaseSimplex_further_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplex_further_optimal
+
+/--
+info: 'Linear.Simplex.twoPhaseSimplex_further_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplex_further_keys
+
+/--
+info: 'Linear.Simplex.twoPhaseSimplex_further_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplex_further_unbounded

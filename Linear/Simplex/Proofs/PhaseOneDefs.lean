@@ -8,7 +8,8 @@ import Linear.Simplex.Proofs.Feasible
 `some fs` ("feasible, and here is a dictionary to optimise over") or an error.
 This file has the definitions the theorems about those answers are stated
 with, and the cut of `runPhaseOne` into two halves that the proofs follow. The
-proofs about the second half are in `Proofs/PhaseOneFinish.lean`.
+proofs are in `Proofs/PhaseOneFinish.lean`, `Proofs/PhaseOneRows.lean`,
+`Proofs/PhaseOneStart.lean` and `Proofs/PhaseOne.lean`.
 
 ## The definitions a reader has to trust
 
@@ -21,8 +22,8 @@ proofs about the second half are in `Proofs/PhaseOneFinish.lean`.
   `cs`: every solution extends to one (`extend`), and every one satisfies `cs`
   (`restrict`).
 
-These two appear in the statements of the main theorems about phase one and
-in what phase two and the assembly build on them.
+These two appear in the statements of the main theorems of
+`Proofs/PhaseOne.lean` and in what phase two and the assembly build on them.
 
 ## The two halves, for the proofs only
 
@@ -40,7 +41,7 @@ value that passes between the two is a `FeasibleSystem`.
 
 `phaseOneStart`, `phaseOneFinish`, `IsPhaseOneStart` and the helper
 definitions of the other phase-one files are for the proofs of the phase-one
-files only. A file that is not about phase one should not mention them.
+files only. No main theorem mentions them, and a later file should not either.
 
 ## Design decisions
 

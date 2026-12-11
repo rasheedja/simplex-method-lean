@@ -63,8 +63,8 @@ and `d₃` the last state of the fold of `removeBasic`.
 ## Conventions
 
 * `stripRows`, `phase1System` and `RemoveInv` are definitions for the proofs
-  of the phase-one files only. A file that is not about phase one should not
-  mention them.
+  of the phase-one files only. No main theorem of `Proofs/PhaseOne.lean`
+  mentions them, and a later file should not either.
 * No lemma here is `@[simp]`; they are used by name.
 * As in `Proofs/Pivot.lean`: an argument that a hypothesis determines is
   implicit, and `Rat` arithmetic is closed by `grind` or a named `Rat.*`

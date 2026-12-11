@@ -232,6 +232,14 @@ theorem getElem?_eq_some_coeff {expr : VarLitMapSum} {v : Var} (h : v ∈ expr) 
     cases h
   | some c => rw [coeff_of_getElem?_eq_some hc]
 
+/-- The lookup of a variable with a nonzero coefficient, in terms of `coeff`:
+such a variable is a key. This goes from a fact about a coefficient, such as
+the `coeff row.varMapSum e < 0` of the ratio test, back to the lookup
+`row.varMapSum[e]? = some c` that `pivot` matches on. -/
+theorem getElem?_eq_some_coeff_of_coeff_ne_zero {expr : VarLitMapSum} {v : Var}
+    (h : coeff expr v ≠ 0) : expr[v]? = some (coeff expr v) :=
+  getElem?_eq_some_coeff (mem_of_coeff_ne_zero h)
+
 /-! ## `coeff` of each edit -/
 
 /-- The empty expression has all coefficients 0. -/

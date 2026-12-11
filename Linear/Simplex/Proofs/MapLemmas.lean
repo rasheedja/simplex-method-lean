@@ -364,6 +364,21 @@ theorem mapAccumL_append (f : σ → α → σ × β) (s : σ) (xs ys : List α)
   | nil => rfl
   | cons x xs ih => rw [List.cons_append, mapAccumL_cons, ih, mapAccumL_cons, List.cons_append]
 
+/-- Every output of `mapAccumL` is the output of the step at some input, from
+some state. This is for a property of the outputs that holds whatever the
+state is: it then needs no invariant of the run (`simplifySystem` emits only
+constraints that follow from the input, from any state). -/
+theorem mem_mapAccumL_snd (f : σ → α → σ × β) (s : σ) (xs : List α) (y : β)
+    (h : y ∈ (mapAccumL f s xs).2) : ∃ s' x, x ∈ xs ∧ y = (f s' x).2 := by
+  induction xs generalizing s with
+  | nil => exact absurd h List.not_mem_nil
+  | cons x xs ih =>
+    rw [mapAccumL_cons, List.mem_cons] at h
+    rcases h with h | h
+    · exact ⟨s, x, List.mem_cons_self, h⟩
+    · obtain ⟨s', x', hx, hy⟩ := ih _ h
+      exact ⟨s', x', List.mem_cons_of_mem _ hx, hy⟩
+
 end MapAccumL
 
 /-! ## `mapAccumLM` in `Except` -/

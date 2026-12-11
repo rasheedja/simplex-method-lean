@@ -11,3 +11,5 @@ import Linear.Simplex.Proofs.ExceptLemmas
 import Linear.Simplex.Proofs.Fuel
 import Linear.Simplex.Proofs.Dict
 import Linear.Simplex.Proofs.Pivot
+import Linear.Simplex.Proofs.Feasible
+import Linear.Simplex.Proofs.SimplexPivot

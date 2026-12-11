@@ -6,9 +6,11 @@ import Linear.Simplex.SpecSanity
 
 `SpecTermination.lean`, like `Spec.lean`, has to be read and agreed with by a
 human. This file helps with that reading. It adds nothing to the
-specification. Every statement below is a fact *about* the definitions in
-`SpecTermination.lean`, and Lean has checked each one, so the reader need not
-take it on trust. Nothing here is about a particular solver.
+specification. One construction of it is used by a solver: the port's total
+solver is `totalByDoubling` applied to `solve` (`Solver/Total.lean`). Every
+statement below is a fact *about* the definitions in `SpecTermination.lean`,
+and Lean has checked each one, so the reader need not take it on trust.
+Nothing here is about a particular solver.
 
 How to read it: look only at the statements (the text between `theorem` and
 `:=`), not at the proofs after `:=`. If the file compiles, the statements are

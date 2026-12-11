@@ -1,0 +1,11 @@
+:set -XOverloadedRecordDot
+import qualified Data.Map as M
+import Linear.Simplex.Types hiding (EQ)
+import qualified Linear.Simplex.Types as T
+import Linear.Simplex.Util
+putStrLn "== step0-1 simplifySystem [LEQ l r, GEQ l r, LEQ l r], l = fromList [(1,1),(2,3)], r = 5"
+let l = M.fromList [(1, 1), (2, 3)] :: VarLitMapSum
+print (simplifySystem [LEQ l 5, GEQ l 5, LEQ l 5])
+putStrLn "== step0-2 tableauInDictionaryForm: basic coefficient 2 in row 1; row 4 does not hold its basic variable"
+let t = M.fromList [(1, TableauRow (M.fromList [(1, 2), (2, -4), (3, 1)]) 6), (4, TableauRow (M.fromList [(2, 3), (5, 1/2)]) 7)] :: Tableau
+print (tableauInDictionaryForm t)

@@ -1,0 +1,6 @@
+name = "simplex-method"
+version = "0.1.0"
+defaultTargets = ["Linear"]
+
+[[lean_lib]]
+name = "Linear"

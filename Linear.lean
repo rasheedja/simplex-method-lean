@@ -21,3 +21,4 @@ import Linear.Simplex.Proofs.PhaseOneDefs
 import Linear.Simplex.Proofs.PhaseOneFinish
 import Linear.Simplex.Proofs.PhaseOneRows
 import Linear.Simplex.Proofs.PhaseOneStart
+import Linear.Simplex.Proofs.PhaseOne

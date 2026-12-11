@@ -1,0 +1,11 @@
+base (fd728b2): 1891 constants of Linear.*
+head (working tree): 1897 constants of Linear.*
+removed: 0
+changed (module, kind, hash of type, or hash of a definition's value): 0
+added: 6
+  Linear.Simplex.Solver.Total	Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok	theorem
+  Linear.Simplex.Proofs.Termination	Linear.Simplex.solve_correct	theorem
+  Linear.Simplex.Proofs.Termination	Linear.Simplex.solve_terminates	theorem
+  Linear.Simplex.Solver.Total	Linear.Simplex.twoPhaseSimplexTotal	def
+  Linear.Simplex.Solver.Total	Linear.Simplex.twoPhaseSimplexTotal_agrees	theorem
+  Linear.Simplex.Solver.Total	Linear.Simplex.twoPhaseSimplexTotal_sound	theorem

@@ -1,0 +1,91 @@
+== 1. Banned words, whole word, in Linear/, Linear.lean, Test/, Test.lean
+(exit status of grep: 1; 1 means no hit)
+
+== 2. Files that must not change: git diff --stat against HEAD (empty means unchanged)
+(end of diff --stat)
+and against fd728b2, the reviewed commit of proof/bland:
+(end of diff --stat)
+
+== 3. Every file that differs from HEAD, outside docs/
+ M Linear.lean
+ M Linear/Simplex/Proofs/Bland.lean
+ M Linear/Simplex/Proofs/MapLemmas.lean
+ M Linear/Simplex/Proofs/SimplexPivot.lean
+ M Linear/Simplex/Proofs/SimplexPivotTermination.lean
+ M Linear/Simplex/Proofs/Sound.lean
+ M Linear/Simplex/Proofs/Termination.lean
+ M Linear/Simplex/SpecTerminationSanity.lean
+ M Test.lean
+?? Linear/Simplex/Solver/Total.lean
+?? README.md
+?? Test/Total.lean
+
+== 4. SpecTerminationSanity.lean: the diff, by word
+diff --git a/Linear/Simplex/SpecTerminationSanity.lean b/Linear/Simplex/SpecTerminationSanity.lean
+index 18efdf4..7693ab9 100644
+--- a/Linear/Simplex/SpecTerminationSanity.lean
++++ b/Linear/Simplex/SpecTerminationSanity.lean
+@@ -5,10 +5,12 @@ import Linear.Simplex.SpecSanity
+# Checked facts about the termination specification
+
+`SpecTermination.lean`, like `Spec.lean`, has to be read and agreed with by a
+human. This file helps with that reading. It adds nothing to the
+[-specification-]
+[-and no-]{+specification. One construction of it is used by a solver: the port's total+}
+solver [-depends on it.-]{+is `totalByDoubling` applied to `solve` (`Solver/Total.lean`).+} Every
+statement below is a fact *about* the definitions in `SpecTermination.lean`,
+and Lean has checked each one, so the reader need not take it on trust.
+Nothing here is about a particular solver.
+
+How to read it: look only at the statements (the text between `theorem` and
+`:=`), not at the proofs after `:=`. If the file compiles, the statements are
+
+== 5. Edited files: what changed outside comments
+Linear/Simplex/SpecTerminationSanity.lean: comments only (241 lines of code, identical)
+Linear/Simplex/Proofs/Sound.lean: comments only (198 lines of code, identical)
+Linear/Simplex/Proofs/SimplexPivot.lean: comments only (264 lines of code, identical)
+Linear/Simplex/Proofs/SimplexPivotTermination.lean: comments only (184 lines of code, identical)
+Linear/Simplex/Proofs/MapLemmas.lean: comments only (441 lines of code, identical)
+Linear/Simplex/Proofs/Bland.lean: comments only (334 lines of code, identical)
+Linear/Simplex/Proofs/Termination.lean: CODE DIFFERS (69 -> 76 lines of code)
+--- HEAD:Linear/Simplex/Proofs/Termination.lean (code)
++++ Linear/Simplex/Proofs/Termination.lean (code)
+@@ -1,2 +1,3 @@
+ import Linear.Simplex.Proofs.Sound
++import Linear.Simplex.Proofs.SimplexPivotTermination
+ namespace Linear.Simplex
+@@ -68,2 +69,8 @@
+ end Terminates
++section Correct
++theorem solve_terminates : Terminates solve :=
++  terminates_of_simplexPivot simplexPivot_terminates
++theorem solve_correct : Correct solve :=
++  solve_correct_of_simplexPivot simplexPivot_terminates
++end Correct
+ end Linear.Simplex
+Linear.lean: CODE DIFFERS (29 -> 30 lines of code)
+--- HEAD:Linear.lean (code)
++++ Linear.lean (code)
+@@ -29 +29,2 @@
+ import Linear.Simplex.Proofs.SimplexPivotTermination
++import Linear.Simplex.Solver.Total
+Test.lean: CODE DIFFERS (3 -> 4 lines of code)
+--- HEAD:Test.lean (code)
++++ Test.lean (code)
+@@ -3 +3,2 @@
+ import Test.TwoPhase
++import Test.Total
+(exit status: 1; 1 because the last three files have code changes, shown above)
+
+== 6. Test/Total.lean is what the generator writes from Test/TwoPhase.lean
+Test/Total.lean: 20 guards, identical to the generator's output
+(exit status: 0)
+
+== 7. Guard counts
+Test/TwoPhase.lean: 327
+Test/Util.lean: 77
+Test/Total.lean: 20
+
+== 8. The README's Lean example is a guard of Test/Total.lean, verbatim
+first lean block of README.md: 13 lines, starts with '#guard'
+occurs in Test/Total.lean: 1 time(s), followed by a blank line: True

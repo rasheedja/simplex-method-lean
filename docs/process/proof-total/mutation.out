@@ -1,0 +1,5 @@
+Mutation check of Test/Total.lean (files in the session scratch directory, not kept).
+control: the 20 guards unchanged, compiled as one file: exit 0, no output
+mutants: the 20 guards with the last number of each expected value increased by one
+         (or, for an infeasible result, `none` replaced by a feasible system): exit 1,
+         20 errors, of which 20 are "did not evaluate to `true`"

@@ -498,6 +498,21 @@ theorem evalLinear_nonpos (expr : VarLitMapSum) (x : Assignment)
   rw [sum_map_neg] at hneg
   grind
 
+section PositiveTerm
+
+/-- An expression with a positive value has a positive term. The
+contrapositive of `evalLinear_nonpos`. In the termination proof
+(`Proofs/Bland.lean`) the expression is an objective row and `x` the direction
+of a ray, and the positive term names the variable the argument goes on
+with. -/
+theorem exists_mul_pos_of_evalLinear_pos (expr : VarLitMapSum) (x : Assignment)
+    (h : 0 < evalLinear expr x) : ∃ v, 0 < coeff expr v * x v :=
+  Classical.byContradiction fun hno =>
+    Rat.not_le.mpr h (evalLinear_nonpos expr x fun v =>
+      Rat.not_lt.mp fun hv => hno ⟨v, hv⟩)
+
+end PositiveTerm
+
 /-! ## The value under each edit -/
 
 /-- The expression with one term. `applyTransformToConstraints` builds
@@ -888,6 +903,22 @@ theorem minKey?_filter_eq_none (expr : VarLitMapSum) (p : Var → SimplexNum →
   | false => rfl
   | true =>
     exact absurd (by simp only [Option.filter, hp, ↓reduceIte, Option.isSome_some]) hk
+
+section LeastKey
+
+/-- The selection picks the least key that passes the test: a key whose entry
+passes is not below the selected one. With the test `c > 0` this is the
+entering half of Bland's rule, which the termination proof
+(`Proofs/Bland.lean`) uses; the truth of an answer does not depend on it. -/
+theorem le_of_minKey?_filter_eq_some (expr : VarLitMapSum) (p : Var → SimplexNum → Bool)
+    (k : Var) (h : (expr.filter p).minKey? = some k) (v : Var) (c : SimplexNum)
+    (hc : expr[v]? = some c) (hp : p v c = true) : k ≤ v := by
+  have hv : v ∈ expr.filter p := by
+    rw [TreeMap.mem_iff_isSome_getElem?, TreeMap.getElem?_filter', hc]
+    simp only [Option.filter, hp, ↓reduceIte, Option.isSome_some]
+  exact Nat.isLE_compare.mp ((TreeMap.minKey?_eq_some_iff_mem_and_forall.mp h).2 v hv)
+
+end LeastKey
 
 /-- A selected variable is a key whose coefficient passes the test: the form of
 `minKey?_filter_eq_some` without the lookup. -/

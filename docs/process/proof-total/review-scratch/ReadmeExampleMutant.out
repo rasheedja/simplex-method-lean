@@ -1,0 +1,13 @@
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/head'
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleMutant.lean:7:0: error: Expression
+  twoPhaseSimplexTotal (varDomainMap [(1, { lowerBound := some 0, upperBound := none })])
+      [ObjectiveFunction.max (varLitMap [(1, 1)])] [PolyConstraint.leq (varLitMap [(1, 1)]) 15] ==
+    {
+      feasibleSystem :=
+        some
+          { dict := dict [(2, { varMapSum := varLitMap [(1, -1)], constant := 15 })], slackVars := [2],
+            artificialVars := [], objectiveVar := 3 },
+      objectiveResults :=
+        [{ objectiveFunction := ObjectiveFunction.max (varLitMap [(1, 1)]),
+            outcome := OptimisationOutcome.optimal (varLitMap [(1, 16)]) }] }
+did not evaluate to `true`

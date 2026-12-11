@@ -1,0 +1,23 @@
+guards: Test/Total.lean 20, Test/TwoPhase.lean 327, Test/Util.lean 77
+bland-1: same tokens; 624 tokens; feasible, 3 objective result(s), 3 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+simple-1: same tokens; 119 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+made-easy-p50-1: same tokens; 286 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+polypaver-1: same tokens; 521 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 1 artificial variable(s) left in the system
+infeasible-1: same tokens; 73 tokens; infeasible, 0 objective result(s), 0 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+infeasible-4: same tokens; 92 tokens; infeasible, 0 objective result(s), 0 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+made-easy-p50-3: same tokens; 325 tokens; feasible, 1 objective result(s), 0 optimal, 1 unbounded, 4 artificial variable(s) left in the system
+made-easy-p49-1: same tokens; 288 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 2 artificial variable(s) left in the system
+two-phase-3: same tokens; 351 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 1 artificial variable(s) left in the system
+artificial-1: same tokens; 378 tokens; feasible, 4 objective result(s), 4 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+zero-objective-1: same tokens; 126 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 1 artificial variable(s) left in the system
+objectives-1: same tokens; 250 tokens; feasible, 2 objective result(s), 2 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+objectives-5: same tokens; 118 tokens; feasible, 2 objective result(s), 1 optimal, 1 unbounded, 0 artificial variable(s) left in the system
+objectives-2: same tokens; 80 tokens; feasible, 0 objective result(s), 0 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+empty-7: same tokens; 43 tokens; feasible, 0 objective result(s), 0 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+shift-1: same tokens; 122 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+split-1: same tokens; 166 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+fix-1: same tokens; 164 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+upper-3: same tokens; 193 tokens; feasible, 1 objective result(s), 1 optimal, 0 unbounded, 0 artificial variable(s) left in the system
+mixed-6: same tokens; 669 tokens; feasible, 2 objective result(s), 2 optimal, 0 unbounded, 1 artificial variable(s) left in the system
+guards that are not copies: 0
+README example (13 lines): byte-identical to the guard(s) ['simple-1']

@@ -1,0 +1,12 @@
+base: 1891 constants ({'theorem': 1241, 'def': 562, 'inductive': 24, 'constructor': 40, 'recursor': 24})
+head: 1897 constants ({'theorem': 1246, 'def': 563, 'inductive': 24, 'constructor': 40, 'recursor': 24})
+removed: 0
+changed (module, kind, hash of the type, or hash of the value; the value of a theorem is its proof): 0
+added: 6
+   Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok Linear.Simplex.Solver.Total theorem
+   Linear.Simplex.solve_correct Linear.Simplex.Proofs.Termination theorem
+   Linear.Simplex.solve_terminates Linear.Simplex.Proofs.Termination theorem
+   Linear.Simplex.twoPhaseSimplexTotal Linear.Simplex.Solver.Total def
+   Linear.Simplex.twoPhaseSimplexTotal_agrees Linear.Simplex.Solver.Total theorem
+   Linear.Simplex.twoPhaseSimplexTotal_sound Linear.Simplex.Solver.Total theorem
+theorems with the same statement and the same proof term on both sides: 1241

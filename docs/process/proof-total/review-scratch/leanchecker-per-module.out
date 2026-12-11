@@ -1,0 +1,33 @@
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/head'
+/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/lc-each.sh: line 4: 37799 Segmentation fault: 11     leanchecker "$m" > "$out/lc-stdout.txt" 2> "$out/lc-err.txt"
+139 Linear 
+0 Linear.Simplex.Proofs.Bland 
+0 Linear.Simplex.Proofs.Dict 
+0 Linear.Simplex.Proofs.ExceptLemmas 
+0 Linear.Simplex.Proofs.Feasible 
+0 Linear.Simplex.Proofs.Fuel 
+0 Linear.Simplex.Proofs.LinearExpr 
+0 Linear.Simplex.Proofs.MapLemmas 
+0 Linear.Simplex.Proofs.Nonneg 
+0 Linear.Simplex.Proofs.PhaseOne 
+0 Linear.Simplex.Proofs.PhaseOneDefs 
+0 Linear.Simplex.Proofs.PhaseOneFinish 
+0 Linear.Simplex.Proofs.PhaseOneRows 
+0 Linear.Simplex.Proofs.PhaseOneStart 
+0 Linear.Simplex.Proofs.PhaseTwo 
+0 Linear.Simplex.Proofs.Pivot 
+0 Linear.Simplex.Proofs.Preprocess 
+0 Linear.Simplex.Proofs.SimplexPivot 
+0 Linear.Simplex.Proofs.SimplexPivotTermination 
+0 Linear.Simplex.Proofs.SimplifySystem 
+0 Linear.Simplex.Proofs.Sound 
+0 Linear.Simplex.Proofs.Termination 
+0 Linear.Simplex.Proofs.Transforms 
+0 Linear.Simplex.Solver.Total 
+0 Linear.Simplex.Solver.TwoPhase 
+0 Linear.Simplex.Spec 
+0 Linear.Simplex.SpecSanity 
+0 Linear.Simplex.SpecTermination 
+0 Linear.Simplex.SpecTerminationSanity 
+0 Linear.Simplex.Types 
+0 Linear.Simplex.Util 

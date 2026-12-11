@@ -4,9 +4,13 @@ A two-phase simplex solver for linear programs over exact rationals, with a
 machine-checked proof that every answer it gives is true and that it always
 gives one.
 
-The solver is a port of the Haskell library `simplex-method`. It ports the
-modules `Linear.Simplex.Types`, `Linear.Simplex.Util` and
-`Linear.Simplex.Solver.TwoPhase`, function for function, without the logging.
+The solver is a port of the Haskell library `simplex-method` as it was at
+commit `7e29aee` of its branch `fix/objective-var-id-collision` (not yet
+merged when this was written). It ports the modules `Linear.Simplex.Types`,
+`Linear.Simplex.Util` and `Linear.Simplex.Solver.TwoPhase`, function for
+function, without the logging. The fourth module, the pretty-printer
+`Linear.Simplex.Prettify`, is not ported.
+
 The proofs are about the Lean code. That the Lean code behaves like the
 Haskell is tested, not proved; see "Agreement with the Haskell library".
 
@@ -41,14 +45,34 @@ How to read it:
   is a map from variables to coefficients, so `varLitMap [(1, 1)]` is `1·x1`.
 - `⟨some 0, none⟩` is a domain: lower bound 0, no upper bound. A variable
   that is not in the domain map has no bounds.
-- `objectiveResults` has one result per objective, in order. Each is
-  `.optimal` with a point, here `x1 = 15`, or `.unbounded`. A variable absent
-  from the point is 0.
+- When the problem is feasible, `objectiveResults` has one result per
+  objective, in order; when it is infeasible, the list is empty. Each result
+  is `.optimal` with a point, here `x1 = 15`, or `.unbounded`. A variable
+  absent from the point is 0.
 - `feasibleSystem` is `none` when the problem is infeasible. When it is
   `some`, its contents describe the solver's internal problem, not yours.
 - `varDomainMap`, `varLitMap` and `dict` are helpers of `Test/Support.lean`
-  that build a `Std.TreeMap` from a list. That file also derives the `BEq`
-  instances that `==` uses. They are not part of the library.
+  that build the maps from lists. That file also derives the `BEq` instances
+  that `==` uses. They are not part of the library: to run this guard in a
+  file of your own, add `import Test.Support` and
+  `open Linear.Simplex Linear.Simplex.Test`.
+
+With `import Linear` alone, write the maps with `Std.TreeMap.ofList` and give
+the type of the entries (a bare `[(1, 1)]` is read as pairs of `Nat`), and
+print the result:
+
+```lean
+import Linear
+open Linear.Simplex
+
+def x1 : VarLitMapSum := .ofList [(1, (1 : SimplexNum))]
+def domains : VarDomainMap := ⟨.ofList [(1, nonNegative)]⟩
+
+#eval twoPhaseSimplexTotal domains [.max x1] [.leq x1 15]
+```
+
+`Test/Readme.lean` holds exactly these lines, so the build checks that they
+compile.
 
 `twoPhaseSimplex`, the direct port of the Haskell function, is also there. It
 takes a fuel argument first, which bounds the pivots of each run of the
@@ -84,6 +108,8 @@ theorem twoPhaseSimplexTotal_sound : Sound twoPhaseSimplexTotal.toSolver
 always answers, and the theorem says the answer is true. The exact meaning of
 "feasible" is the definition `Feasible` in `Spec.lean`. In particular, the
 domain of a variable that no objective and no constraint mentions is ignored.
+A variable is mentioned when it is a key of an objective or of a constraint,
+even with coefficient 0.
 
 The steps towards it. None rests on an assumption that is left unproved.
 
@@ -93,7 +119,7 @@ The steps towards it. None rests on an assumption that is left unproved.
 | `twoPhaseSimplex_error` | `Proofs/Termination.lean` | The only error of `twoPhaseSimplex` is running out of fuel. |
 | `simplexPivot_terminates` | `Proofs/SimplexPivotTermination.lean` | The pivoting loop stops on every feasible dictionary that has its objective row. |
 | `solve_terminates : Terminates solve` | `Proofs/Termination.lean` | Every problem gets an answer with some amount of fuel. |
-| `solve_correct : Correct solve` | `Proofs/Termination.lean` | The three together: answers are true, some fuel is enough, and more fuel never changes an answer. |
+| `solve_correct : Correct solve` | `Proofs/Termination.lean` | Total correctness of the fueled solver: answers are true (`solve_sound`), some fuel is enough (`solve_terminates`), and more fuel never changes an answer (`solve_fuelMonotone`, `Proofs/Fuel.lean`). |
 | `twoPhaseSimplexTotal_agrees` | `Solver/Total.lean` | Whenever the fueled solver answers, the total solver returns that answer. |
 | `exists_fuel_twoPhaseSimplex_eq_ok` | `Solver/Total.lean` | For every problem, from some amount of fuel on, `twoPhaseSimplex` returns the total solver's answer. |
 
@@ -106,8 +132,8 @@ specific to that rule (`Proofs/Bland.lean`).
 
 No theorem named above depends on an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`. `docs/process/proof-total/Axioms.lean`
-asks Lean for the axioms of each, and `docs/process/proof-total/axioms.out`
-is its output.
+asks Lean for the axioms of the end result and of the seven theorems of the
+table, and `docs/process/proof-total/axioms.out` is its output.
 
 ## What is not proved
 
@@ -126,27 +152,30 @@ is its output.
 
 This is tested, not proved.
 
-- The test files hold 404 recorded cases (327 in `Test/TwoPhase.lean`, 77 in
-  `Test/Util.lean`). Each is a `#guard` made from a recorded run of the
-  Haskell library: it calls a Lean function on the arguments of that run and
-  compares the result with what the run printed. Fuel is the exception,
-  since the Haskell has none. For 8 runs the fuel is taken from the pivots
-  the Haskell logged, and further guards check that one unit less gives no
-  answer and that more fuel changes nothing. The scripts and their output
-  are in `docs/process/port-algorithm/haskell-expected/` and
+- The test files hold 404 guards (327 in `Test/TwoPhase.lean`, 77 in
+  `Test/Util.lean`), made from 378 recorded runs of the Haskell library. A
+  guard calls a Lean function on the arguments of a run and compares the
+  result with what the run printed. Fuel is the exception, since the Haskell
+  has none. For 8 runs the fuel is taken from the pivots the Haskell logged,
+  and 26 further guards check that one unit less gives no answer and that
+  more fuel changes nothing. The scripts and their output are in
+  `docs/process/port-algorithm/haskell-expected/` and
   `docs/process/port-two-phase/haskell-expected/`.
 - The reviewers of the port ran the two libraries side by side on generated
-  and enumerated inputs and compared the output. Their reviews report byte-identical output
-  on 105,253 inputs for `Util.lean`
+  and enumerated inputs and compared the output. Their reviews report
+  byte-identical output on 105,253 inputs for `Util.lean`
   (`docs/process/port-algorithm/review-round1.md`) and on 1,411,956 cases for
   `Solver/TwoPhase.lean` (`docs/process/port-two-phase/review-round1.md`).
   These runs are not part of the build.
 
 The same two reviews list the known differences. Among them: variable ids
-are `Nat` where the Haskell has `Int`. Division by zero gives 0 where the Haskell
-throws; the inputs on which the Haskell throws were left out of the
-comparison. Where the Haskell does not terminate or calls `error`, the Lean
-returns an error value.
+are `Nat` where the Haskell, at that commit, has `Int`. Division by zero
+gives 0 where the Haskell throws; the inputs on which the Haskell throws were
+left out of the comparison. The Lean functions that pivot take a fuel
+argument, which the Haskell does not have, and return `.outOfFuel` when it is
+too small. Where the Haskell calls `error`, the Lean returns `.impossible`
+with the fixed text of the message; `twoPhaseSimplex` itself never does
+(`twoPhaseSimplex_error`).
 
 `Test/Total.lean` has 20 more guards. They run `twoPhaseSimplexTotal` on
 cases copied from `Test/TwoPhase.lean`.
@@ -186,6 +215,24 @@ nix develop -c lake build Test   # the tests
 
 The tests are `#guard` commands. Lean evaluates each one while it compiles
 the file, and a guard that is false fails the build.
+
+With `elan` installed, `lake build` and `lake build Test` do the same without
+nix.
+
+To have Lean's kernel check the compiled declarations once more, without the
+elaborator, run `leanchecker` on each module after a build. It comes with the
+toolchain.
+
+```
+for m in $(find Linear -name '*.lean' | sed 's/\.lean$//' | tr / .); do
+  nix develop -c lake env leanchecker "$m" || echo "FAILED $m"
+done
+```
+
+The loop gives it one module per call. Given two modules in one call, or the
+root module `Linear`, the `leanchecker` of this toolchain crashes.
+`docs/process/proof-total/leanchecker.out` records one run: every module
+passes.
 
 ## Layout
 

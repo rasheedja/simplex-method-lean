@@ -1,0 +1,49 @@
+Every backticked token of README.md that looks like a path (has a `/` or ends in a file extension), at HEAD:
+  Bland.lean                                              NOT FOUND
+  Linear/Simplex/Solver/Total.lean                        exists at this path
+  Linear/Simplex/Spec.lean                                exists at this path
+  Linear/Simplex/SpecTermination.lean                     exists at this path
+  Linear/Simplex/Types.lean                               exists at this path
+  Proofs/                                                 exists as Linear/Simplex/Proofs/ (short form)
+  Proofs/Bland.lean                                       exists as Linear/Simplex/Proofs/Bland.lean (short form)
+  Proofs/SimplexPivotTermination.lean                     exists as Linear/Simplex/Proofs/SimplexPivotTermination.lean (short form)
+  Proofs/Sound.lean                                       exists as Linear/Simplex/Proofs/Sound.lean (short form)
+  Proofs/Termination.lean                                 exists as Linear/Simplex/Proofs/Termination.lean (short form)
+  Solver/Total.lean                                       exists as Linear/Simplex/Solver/Total.lean (short form)
+  Solver/TwoPhase.lean                                    exists as Linear/Simplex/Solver/TwoPhase.lean (short form)
+  Sound.lean                                              NOT FOUND
+  Spec.lean                                               exists as Linear/Simplex/Spec.lean (short form)
+  SpecSanity.lean                                         exists as Linear/Simplex/SpecSanity.lean (short form)
+  SpecTerminationSanity.lean                              exists as Linear/Simplex/SpecTerminationSanity.lean (short form)
+  Termination.lean                                        NOT FOUND
+  Test/Support.lean                                       exists at this path
+  Test/Total.lean                                         exists at this path
+  Test/TwoPhase.lean                                      exists at this path
+  Test/Util.lean                                          exists at this path
+  Util.lean                                               exists as Linear/Simplex/Util.lean (short form)
+  docs/process/port-algorithm/haskell-expected/           exists at this path
+  docs/process/port-algorithm/review-round1.md            exists at this path
+  docs/process/port-two-phase/haskell-expected/           exists at this path
+  docs/process/port-two-phase/review-round1.md            exists at this path
+  docs/process/proof-total/Axioms.lean                    exists at this path
+  docs/process/proof-total/axioms.out                     exists at this path
+  flake.nix                                               exists at this path
+  lean-toolchain                                          exists at this path
+
+The layout block:
+  Linear/Simplex/                               exists
+  Linear/Simplex/Spec.lean                      exists
+  Linear/Simplex/SpecSanity.lean                exists
+  Linear/Simplex/SpecTermination.lean           exists
+  Linear/Simplex/SpecTerminationSanity.lean     exists
+  Linear/Simplex/Types.lean                     exists
+  Linear/Simplex/Util.lean                      exists
+  Linear/Simplex/Solver/TwoPhase.lean           exists
+  Linear/Simplex/Solver/Total.lean              exists
+  Linear/Simplex/Proofs/                        exists
+  Test/                                         exists
+  docs/process/                                 exists
+
+Files directly under Linear/Simplex/ that the layout does not list: []
+Files under Linear/Simplex/Solver/: ['Linear/Simplex/Solver/Total.lean', 'Linear/Simplex/Solver/TwoPhase.lean']
+Top-level entries at HEAD: ['.envrc', '.gitignore', 'Linear', 'Linear.lean', 'README.md', 'Test', 'Test.lean', 'docs', 'flake.lock', 'flake.nix', 'lake-manifest.json', 'lakefile.toml', 'lean-toolchain']

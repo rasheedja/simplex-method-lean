@@ -1,0 +1,10 @@
+base: 1891 constants; head: 1897 constants
+removed: 0
+changed (module, kind, type hash or value hash): 0
+added: 6
+   Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok Linear.Simplex.Solver.Total theorem
+   Linear.Simplex.solve_correct Linear.Simplex.Proofs.Termination theorem
+   Linear.Simplex.solve_terminates Linear.Simplex.Proofs.Termination theorem
+   Linear.Simplex.twoPhaseSimplexTotal Linear.Simplex.Solver.Total def
+   Linear.Simplex.twoPhaseSimplexTotal_agrees Linear.Simplex.Solver.Total theorem
+   Linear.Simplex.twoPhaseSimplexTotal_sound Linear.Simplex.Solver.Total theorem

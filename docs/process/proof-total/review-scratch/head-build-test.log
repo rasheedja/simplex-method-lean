@@ -1,0 +1,8 @@
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/head'
+✔ [62/72] Built Test.Support (298ms)
+✔ [64/72] Built Test.Util (587ms)
+✔ [66/72] Built Test.Total (579ms)
+✔ [68/72] Built Test.TwoPhase (2.7s)
+✔ [70/72] Built Test (206ms)
+Build completed successfully (72 jobs).
+exit status: 0

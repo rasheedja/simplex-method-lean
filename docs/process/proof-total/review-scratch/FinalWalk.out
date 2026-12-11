@@ -1,0 +1,760 @@
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/head'
+'Linear.Simplex.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_terminates_of_varsBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Linear.Simplex.solve_correct [Linear.Simplex.Proofs.Termination] : Linear.Simplex.Correct Linear.Simplex.solve
+constants of the statement:
+  Linear.Simplex.Correct  [Linear.Simplex.SpecTermination]
+  Linear.Simplex.solve  [Linear.Simplex.Solver.TwoPhase]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.Solver.TwoPhase: 54 named constants
+  Linear.Simplex.Spec: 16 named constants
+  Linear.Simplex.SpecTermination: 5 named constants
+  Linear.Simplex.Types: 66 named constants
+  Linear.Simplex.Util: 40 named constants
+theorem Linear.Simplex.solve_terminates [Linear.Simplex.Proofs.Termination] : Linear.Simplex.Terminates Linear.Simplex.solve
+constants of the statement:
+  Linear.Simplex.Terminates  [Linear.Simplex.SpecTermination]
+  Linear.Simplex.solve  [Linear.Simplex.Solver.TwoPhase]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.Solver.TwoPhase: 54 named constants
+  Linear.Simplex.Spec: 1 named constants
+  Linear.Simplex.SpecTermination: 2 named constants
+  Linear.Simplex.Types: 62 named constants
+  Linear.Simplex.Util: 40 named constants
+def Linear.Simplex.twoPhaseSimplexTotal [Linear.Simplex.Solver.Total] : Linear.Simplex.TotalSolver
+constants of the statement:
+  Linear.Simplex.TotalSolver  [Linear.Simplex.SpecTermination]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.SpecTermination: 1 named constants
+  Linear.Simplex.Types: 27 named constants
+theorem Linear.Simplex.twoPhaseSimplexTotal_sound [Linear.Simplex.Solver.Total] : Linear.Simplex.Sound Linear.Simplex.twoPhaseSimplexTotal.toSolver
+constants of the statement:
+  Linear.Simplex.Sound  [Linear.Simplex.Spec]
+  Linear.Simplex.TotalSolver.toSolver  [Linear.Simplex.SpecTermination]
+  Linear.Simplex.twoPhaseSimplexTotal  [Linear.Simplex.Solver.Total]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.Proofs.Fuel: 1 named constants
+  Linear.Simplex.Proofs.Termination: 1 named constants
+  Linear.Simplex.Solver.Total: 1 named constants
+  Linear.Simplex.Solver.TwoPhase: 54 named constants
+  Linear.Simplex.Spec: 16 named constants
+  Linear.Simplex.SpecTermination: 5 named constants
+  Linear.Simplex.SpecTerminationSanity: 2 named constants
+  Linear.Simplex.Types: 66 named constants
+  Linear.Simplex.Util: 40 named constants
+theorem Linear.Simplex.twoPhaseSimplexTotal_agrees [Linear.Simplex.Solver.Total] : ∀ {fuel : Nat} {domainMap : Linear.Simplex.VarDomainMap} {objs : List Linear.Simplex.ObjectiveFunction}
+  {constraints : List Linear.Simplex.PolyConstraint} {result : Linear.Simplex.SimplexResult},
+  Linear.Simplex.solve fuel domainMap objs constraints = some result →
+    Linear.Simplex.twoPhaseSimplexTotal domainMap objs constraints = result
+constants of the statement:
+  Eq  [Init.Prelude]
+  Linear.Simplex.ObjectiveFunction  [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint  [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult  [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap  [Linear.Simplex.Types]
+  Linear.Simplex.solve  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.twoPhaseSimplexTotal  [Linear.Simplex.Solver.Total]
+  List  [Init.Prelude]
+  Nat  [Init.Prelude]
+  Option  [Init.Prelude]
+  Option.some  [Init.Prelude]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.Proofs.Fuel: 1 named constants
+  Linear.Simplex.Proofs.Termination: 1 named constants
+  Linear.Simplex.Solver.Total: 1 named constants
+  Linear.Simplex.Solver.TwoPhase: 54 named constants
+  Linear.Simplex.Spec: 1 named constants
+  Linear.Simplex.SpecTermination: 4 named constants
+  Linear.Simplex.SpecTerminationSanity: 2 named constants
+  Linear.Simplex.Types: 62 named constants
+  Linear.Simplex.Util: 40 named constants
+theorem Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok [Linear.Simplex.Solver.Total] : ∀ (domainMap : Linear.Simplex.VarDomainMap) (objs : List Linear.Simplex.ObjectiveFunction)
+  (constraints : List Linear.Simplex.PolyConstraint),
+  ∃ fuel,
+    ∀ (fuel' : Nat),
+      fuel ≤ fuel' →
+        Linear.Simplex.twoPhaseSimplex fuel' domainMap objs constraints =
+          Except.ok (Linear.Simplex.twoPhaseSimplexTotal domainMap objs constraints)
+constants of the statement:
+  Eq  [Init.Prelude]
+  Except  [Init.Prelude]
+  Except.ok  [Init.Prelude]
+  Exists  [Init.Core]
+  LE.le  [Init.Prelude]
+  Linear.Simplex.ObjectiveFunction  [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint  [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError  [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap  [Linear.Simplex.Types]
+  Linear.Simplex.twoPhaseSimplex  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.twoPhaseSimplexTotal  [Linear.Simplex.Solver.Total]
+  List  [Init.Prelude]
+  Nat  [Init.Prelude]
+  instLENat  [Init.Prelude]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.Proofs.Fuel: 1 named constants
+  Linear.Simplex.Proofs.Termination: 1 named constants
+  Linear.Simplex.Solver.Total: 1 named constants
+  Linear.Simplex.Solver.TwoPhase: 54 named constants
+  Linear.Simplex.Spec: 1 named constants
+  Linear.Simplex.SpecTermination: 4 named constants
+  Linear.Simplex.SpecTerminationSanity: 2 named constants
+  Linear.Simplex.Types: 62 named constants
+  Linear.Simplex.Util: 40 named constants
+theorem Linear.Simplex.solve_sound [Linear.Simplex.Proofs.Sound] : ∀ (fuel : Nat), Linear.Simplex.Sound (Linear.Simplex.solve fuel)
+constants of the statement:
+  Linear.Simplex.Sound  [Linear.Simplex.Spec]
+  Linear.Simplex.solve  [Linear.Simplex.Solver.TwoPhase]
+  Nat  [Init.Prelude]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.Solver.TwoPhase: 54 named constants
+  Linear.Simplex.Spec: 16 named constants
+  Linear.Simplex.Types: 66 named constants
+  Linear.Simplex.Util: 40 named constants
+theorem Linear.Simplex.simplexPivot_terminates [Linear.Simplex.Proofs.SimplexPivotTermination] : ∀ (z : Linear.Simplex.Var) (d : Linear.Simplex.Dict),
+  Linear.Simplex.Dict.Feasible z d → z ∈ d → ∃ fuel r, Linear.Simplex.simplexPivot fuel z d = Except.ok r
+constants of the statement:
+  Eq  [Init.Prelude]
+  Except  [Init.Prelude]
+  Except.ok  [Init.Prelude]
+  Exists  [Init.Core]
+  Linear.Simplex.Dict  [Linear.Simplex.Types]
+  Linear.Simplex.Dict.Feasible  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.DictValue  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError  [Linear.Simplex.Types]
+  Linear.Simplex.Var  [Linear.Simplex.Types]
+  Linear.Simplex.simplexPivot  [Linear.Simplex.Solver.TwoPhase]
+  Membership.mem  [Init.Prelude]
+  Nat  [Init.Prelude]
+  Option  [Init.Prelude]
+  Ord.compare  [Init.Data.Ord.Basic]
+  Std.TreeMap.instMembership  [Std.Data.TreeMap.Basic]
+  instOrdNat  [Init.Data.Ord.Basic]
+modules of the library the statement rests on, through definitions:
+  Linear.Simplex.Proofs.Dict: 1 named constants
+  Linear.Simplex.Proofs.Feasible: 2 named constants
+  Linear.Simplex.Proofs.LinearExpr: 1 named constants
+  Linear.Simplex.Solver.TwoPhase: 9 named constants
+  Linear.Simplex.Types: 12 named constants
+  Linear.Simplex.Util: 2 named constants
+closure of Linear.Simplex.solve_correct: 8444 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 5294
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 42
+  module Linear.Simplex.Proofs.ExceptLemmas: 17
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 130
+  module Linear.Simplex.Proofs.MapLemmas: 71
+  module Linear.Simplex.Proofs.Nonneg: 16
+  module Linear.Simplex.Proofs.PhaseOne: 10
+  module Linear.Simplex.Proofs.PhaseOneDefs: 26
+  module Linear.Simplex.Proofs.PhaseOneFinish: 56
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 25
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.Preprocess: 91
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 56
+  module Linear.Simplex.Proofs.Sound: 20
+  module Linear.Simplex.Proofs.Termination: 6
+  module Linear.Simplex.Proofs.Transforms: 93
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 18
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 5
+  module Linear.Simplex.Types: 79
+  module Linear.Simplex.Util: 53
+  module Std: 1990
+of the library: 1160
+closure of Linear.Simplex.solve_terminates: 7736 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 4889
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 41
+  module Linear.Simplex.Proofs.ExceptLemmas: 15
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 23
+  module Linear.Simplex.Proofs.LinearExpr: 114
+  module Linear.Simplex.Proofs.MapLemmas: 63
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 23
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 10
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 55
+  module Linear.Simplex.Proofs.Sound: 3
+  module Linear.Simplex.Proofs.Termination: 5
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 5
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 2
+  module Linear.Simplex.Types: 68
+  module Linear.Simplex.Util: 53
+  module Std: 1988
+of the library: 859
+closure of Linear.Simplex.twoPhaseSimplexTotal: 7761 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 4895
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 41
+  module Linear.Simplex.Proofs.ExceptLemmas: 15
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 114
+  module Linear.Simplex.Proofs.MapLemmas: 63
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 23
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 10
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 55
+  module Linear.Simplex.Proofs.Sound: 3
+  module Linear.Simplex.Proofs.Termination: 5
+  module Linear.Simplex.Solver.Total: 1
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 5
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 4
+  module Linear.Simplex.SpecTerminationSanity: 9
+  module Linear.Simplex.Types: 68
+  module Linear.Simplex.Util: 53
+  module Std: 1988
+of the library: 878
+closure of Linear.Simplex.twoPhaseSimplexTotal_sound: 8476 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 5300
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 42
+  module Linear.Simplex.Proofs.ExceptLemmas: 17
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 130
+  module Linear.Simplex.Proofs.MapLemmas: 71
+  module Linear.Simplex.Proofs.Nonneg: 16
+  module Linear.Simplex.Proofs.PhaseOne: 10
+  module Linear.Simplex.Proofs.PhaseOneDefs: 26
+  module Linear.Simplex.Proofs.PhaseOneFinish: 56
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 25
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.Preprocess: 91
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 56
+  module Linear.Simplex.Proofs.Sound: 20
+  module Linear.Simplex.Proofs.Termination: 7
+  module Linear.Simplex.Proofs.Transforms: 93
+  module Linear.Simplex.Solver.Total: 2
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 24
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 10
+  module Linear.Simplex.SpecTerminationSanity: 12
+  module Linear.Simplex.Types: 79
+  module Linear.Simplex.Util: 53
+  module Std: 1990
+of the library: 1186
+closure of Linear.Simplex.twoPhaseSimplexTotal_agrees: 7764 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 4895
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 41
+  module Linear.Simplex.Proofs.ExceptLemmas: 15
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 114
+  module Linear.Simplex.Proofs.MapLemmas: 63
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 23
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 10
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 55
+  module Linear.Simplex.Proofs.Sound: 3
+  module Linear.Simplex.Proofs.Termination: 5
+  module Linear.Simplex.Solver.Total: 2
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 5
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 4
+  module Linear.Simplex.SpecTerminationSanity: 11
+  module Linear.Simplex.Types: 68
+  module Linear.Simplex.Util: 53
+  module Std: 1988
+of the library: 881
+closure of Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok: 7763 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 4895
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 41
+  module Linear.Simplex.Proofs.ExceptLemmas: 15
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 114
+  module Linear.Simplex.Proofs.MapLemmas: 63
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 23
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 10
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 55
+  module Linear.Simplex.Proofs.Sound: 3
+  module Linear.Simplex.Proofs.Termination: 5
+  module Linear.Simplex.Solver.Total: 2
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 5
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 4
+  module Linear.Simplex.SpecTerminationSanity: 10
+  module Linear.Simplex.Types: 68
+  module Linear.Simplex.Util: 53
+  module Std: 1988
+of the library: 880
+closure of Linear.Simplex.solve_sound: 8259 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 5264
+  module Linear.Simplex.Proofs.Dict: 37
+  module Linear.Simplex.Proofs.ExceptLemmas: 15
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 10
+  module Linear.Simplex.Proofs.LinearExpr: 124
+  module Linear.Simplex.Proofs.MapLemmas: 64
+  module Linear.Simplex.Proofs.Nonneg: 16
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 26
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 20
+  module Linear.Simplex.Proofs.Pivot: 36
+  module Linear.Simplex.Proofs.Preprocess: 91
+  module Linear.Simplex.Proofs.SimplexPivot: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 56
+  module Linear.Simplex.Proofs.Sound: 20
+  module Linear.Simplex.Proofs.Transforms: 93
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 18
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.Types: 76
+  module Linear.Simplex.Util: 53
+  module Std: 1976
+of the library: 1019
+closure of Linear.Simplex.simplexPivot_terminates: 6569 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+opaque constants of core or Std: #[String.Internal.append, Lean.opaqueId]
+unsafe or partial constants: #[]
+sorryAx / native_decide marks in the closure: []
+names used but not in the environment: #[]
+  module Init: 4541
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 27
+  module Linear.Simplex.Proofs.ExceptLemmas: 2
+  module Linear.Simplex.Proofs.Feasible: 4
+  module Linear.Simplex.Proofs.Fuel: 9
+  module Linear.Simplex.Proofs.LinearExpr: 75
+  module Linear.Simplex.Proofs.MapLemmas: 27
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 20
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Solver.TwoPhase: 16
+  module Linear.Simplex.Spec: 2
+  module Linear.Simplex.SpecSanity: 3
+  module Linear.Simplex.Types: 15
+  module Linear.Simplex.Util: 4
+  module Std: 1710
+of the library: 318
+constants of Linear.*: 1897
+  constructor: 40
+  def: 563
+  inductive: 24
+  recursor: 24
+  theorem: 1246
+axiom, opaque, unsafe, partial, implemented_by or extern: #[Linear.Simplex.SolverError.ctorIdx._impl: #[unsafe], Linear.Simplex.VarTransform.ctorIdx._impl: #[unsafe], Linear.Simplex.SolverError.ctorIdx: #[implemented_by], Linear.Simplex.ObjectiveFunction.ctorIdx: #[implemented_by], Linear.Simplex.FreshFor._unsafe_rec: #[partial], Linear.Simplex.OptimisationOutcome.ctorIdx._impl: #[unsafe], Linear.Simplex.mapAccumL._unsafe_rec: #[partial], Linear.Simplex.VarTransform.ctorIdx: #[implemented_by], Linear.Simplex.BoundsHold._unsafe_rec: #[partial], Linear.Simplex.basisCode._unsafe_rec: #[partial], Linear.Simplex.ObjectiveFunction.ctorIdx._impl: #[unsafe], Linear.Simplex.PolyConstraint.ctorIdx._impl: #[unsafe], Linear.Simplex.SpecTerminationSanity.firstFrom._unsafe_rec: #[partial], Linear.Simplex.RelationKind.ctorIdx._impl: #[unsafe], Linear.Simplex.simplexPivot._unsafe_rec: #[partial], Linear.Simplex.OptimisationOutcome.ctorIdx: #[implemented_by], Linear.Simplex.mapAccumLM._unsafe_rec: #[partial], Linear.Simplex.RelationKind.ctorIdx: #[implemented_by], Linear.Simplex.PolyConstraint.ctorIdx: #[implemented_by]]
+instances (29):
+  Linear.Simplex.DictValue._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.RelationKind._sizeOf_inst [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary._sizeOf_inst [Linear.Simplex.Util]
+  Linear.Simplex.SimplexResult._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.SolverError._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform._sizeOf_inst [Linear.Simplex.Types]
+  Linear.Simplex.instDecidableEqRelationKind [Linear.Simplex.Util]
+  Linear.Simplex.instReprDictValue [Linear.Simplex.Types]
+  Linear.Simplex.instReprFeasibleSystem [Linear.Simplex.Types]
+  Linear.Simplex.instReprObjectiveFunction [Linear.Simplex.Types]
+  Linear.Simplex.instReprObjectiveResult [Linear.Simplex.Types]
+  Linear.Simplex.instReprOptimisationOutcome [Linear.Simplex.Types]
+  Linear.Simplex.instReprPolyConstraint [Linear.Simplex.Types]
+  Linear.Simplex.instReprRelationKind [Linear.Simplex.Util]
+  Linear.Simplex.instReprRelationSummary [Linear.Simplex.Util]
+  Linear.Simplex.instReprSimplexResult [Linear.Simplex.Types]
+  Linear.Simplex.instReprSolverError [Linear.Simplex.Types]
+  Linear.Simplex.instReprTableauRow [Linear.Simplex.Types]
+  Linear.Simplex.instReprVarDomain [Linear.Simplex.Types]
+  Linear.Simplex.instReprVarDomainMap [Linear.Simplex.Types]
+  Linear.Simplex.instReprVarTransform [Linear.Simplex.Types]
+named simp lemmas (116):
+  Linear.Simplex.DictValue.mk.injEq [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.mk.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.mk.injEq [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.mk.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.max.injEq [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.max.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.min.injEq [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.min.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.mk.injEq [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.mk.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.optimal.injEq [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.optimal.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.unbounded.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.eq.injEq [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.eq.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.geq.injEq [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.geq.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.leq.injEq [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.leq.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.RelationKind.relationEq.sizeOf_spec [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.relationGeq.sizeOf_spec [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.relationLeq.sizeOf_spec [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.mk.injEq [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.mk.sizeOf_spec [Linear.Simplex.Util]
+  Linear.Simplex.SimplexResult.mk.injEq [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.mk.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.impossible.injEq [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.impossible.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.outOfFuel.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.mk.injEq [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.mk.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.mk.injEq [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.mk.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.mk.injEq [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.mk.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.addUpperBound.injEq [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.addUpperBound.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.fix.injEq [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.fix.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.shift.injEq [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.shift.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.split.injEq [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.split.sizeOf_spec [Linear.Simplex.Types]
+  Linear.Simplex.assignmentOf_empty [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.assignmentOf_erase [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.assignmentOf_insert [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.assignmentOf_restrictKeys [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.assignmentOf_withoutKeys [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_alter [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_combineVarLitMapSums [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_empty [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_erase [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_filter [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_foldVarLitMap [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_insert [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_insertWith_add [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_restrictKeys [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.coeff_withoutKeys [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.constraintKind_withLhs [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.constraintKind_withRhs [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.decode_cons [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.decode_nil [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.encode_cons [Linear.Simplex.Proofs.Preprocess]
+  Linear.Simplex.encode_nil [Linear.Simplex.Proofs.Preprocess]
+  Linear.Simplex.evalLinear_combineVarLitMapSums [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_empty [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_erase [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_foldVarLitMap [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_insert [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_insertWith_add [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_map_div [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_map_id [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_map_mul_left [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_map_mul_right [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_map_neg [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_map_neg_div [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_map_zero [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.evalLinear_singleton [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.getElem?_insertWith [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.getElem?_insertWith_self [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.getElem?_restrictKeys [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.getElem?_withoutKeys [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.getElem_insertWith_self [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.getElem_restrictKeys [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.getElem_withoutKeys [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.isMax_applyTransformToObjective [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.isMax_foldr_applyTransformToObjective [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.isMax_withObjective [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.length_mapAccumL [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.lhs_withLhs [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.lhs_withRhs [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.mapAccumLM_nil [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mapAccumL_nil [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_combineVarLitMapSums [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_foldVarLitMap [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_insertWith [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_keysSet [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_restrictKeys [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_unions [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_unions_append [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_unions_map [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.mem_withoutKeys [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.minimumBy_eq_none_iff [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.minimumBy_nil [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.objective_withObjective [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.pure_eq_ok [Linear.Simplex.Proofs.ExceptLemmas]
+  Linear.Simplex.pure_ne_error [Linear.Simplex.Proofs.ExceptLemmas]
+  Linear.Simplex.rhs_withLhs [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.rhs_withRhs [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.signum_eq_neg_one_iff [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.signum_eq_one_iff [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.signum_eq_zero_iff [Linear.Simplex.Proofs.MapLemmas]
+  Linear.Simplex.throw_eq_error [Linear.Simplex.Proofs.ExceptLemmas]
+  Linear.Simplex.throw_ne_ok [Linear.Simplex.Proofs.ExceptLemmas]
+  Linear.Simplex.transformConstraints_nil [Linear.Simplex.Proofs.Transforms]
+  Linear.Simplex.transformObjectives_nil [Linear.Simplex.Proofs.Transforms]
+named constants with a reducibility other than the default (175):
+  Linear.Simplex.Assignment (reducible) [Linear.Simplex.Spec]
+  Linear.Simplex.Block.casesOn (reducible) [Linear.Simplex.Proofs.Preprocess]
+  Linear.Simplex.Block.recOn (reducible) [Linear.Simplex.Proofs.Preprocess]
+  Linear.Simplex.ConstraintKey (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.Correct.casesOn (reducible) [Linear.Simplex.SpecTermination]
+  Linear.Simplex.Correct.recOn (reducible) [Linear.Simplex.SpecTermination]
+  Linear.Simplex.Dict (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.Dict.Feasible.casesOn (reducible) [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.Dict.Feasible.recOn (reducible) [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.DictValue.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.constant (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.mk.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.varMapSum (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.Represents.casesOn (reducible) [Linear.Simplex.Proofs.PhaseOneDefs]
+  Linear.Simplex.FeasibleSystem.Represents.recOn (reducible) [Linear.Simplex.Proofs.PhaseOneDefs]
+  Linear.Simplex.FeasibleSystem.artificialVars (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.dict (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.mk.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.objectiveVar (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FeasibleSystem.slackVars (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.FueledSolver (reducible) [Linear.Simplex.SpecTermination]
+  Linear.Simplex.GenInv.casesOn (reducible) [Linear.Simplex.Proofs.Preprocess]
+  Linear.Simplex.GenInv.recOn (reducible) [Linear.Simplex.Proofs.Preprocess]
+  Linear.Simplex.IsPhaseOneStart.casesOn (reducible) [Linear.Simplex.Proofs.PhaseOneDefs]
+  Linear.Simplex.IsPhaseOneStart.recOn (reducible) [Linear.Simplex.Proofs.PhaseOneDefs]
+  Linear.Simplex.ObjectiveFunction.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.ctorElim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.ctorElimType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.max.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.max.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.min.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.min.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveFunction.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.mk.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.objectiveFunction (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.outcome (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.ObjectiveResult.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.ctorElim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.ctorElimType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.optimal.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.optimal.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.OptimisationOutcome.unbounded.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.ctorElim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.ctorElimType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.eq.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.eq.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.geq.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.geq.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.leq.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.leq.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.PolyConstraint.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.RelationKind.casesOn (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.ctorElim (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.ctorElimType (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.noConfusion (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.noConfusionType (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.recOn (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.relationEq.elim (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.relationGeq.elim (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationKind.relationLeq.elim (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.casesOn (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.firstKind (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.firstKindCount (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.mk.noConfusion (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.noConfusion (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.noConfusionType (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.otherKindPresent (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RelationSummary.recOn (reducible) [Linear.Simplex.Util]
+  Linear.Simplex.RemoveInv.casesOn (reducible) [Linear.Simplex.Proofs.PhaseOneFinish]
+  Linear.Simplex.RemoveInv.recOn (reducible) [Linear.Simplex.Proofs.PhaseOneFinish]
+  Linear.Simplex.SimplexNum (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.feasibleSystem (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.mk.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.objectiveResults (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SimplexResult.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.Solver (reducible) [Linear.Simplex.Spec]
+  Linear.Simplex.SolverError.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.ctorElim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.ctorElimType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.impossible.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.impossible.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.outOfFuel.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.Sound.casesOn (reducible) [Linear.Simplex.Spec]
+  Linear.Simplex.Sound.recOn (reducible) [Linear.Simplex.Spec]
+  Linear.Simplex.SpecSanity.SoundExceptKeys.casesOn (reducible) [Linear.Simplex.SpecSanity]
+  Linear.Simplex.SpecSanity.SoundExceptKeys.recOn (reducible) [Linear.Simplex.SpecSanity]
+  Linear.Simplex.SpecTerminationSanity.firstFrom (irreducible) [Linear.Simplex.SpecTerminationSanity]
+  Linear.Simplex.SummaryOf.casesOn (reducible) [Linear.Simplex.Proofs.SimplifySystem]
+  Linear.Simplex.SummaryOf.recOn (reducible) [Linear.Simplex.Proofs.SimplifySystem]
+  Linear.Simplex.Tableau (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.lhs (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.mk.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TableauRow.rhs (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.TotalSolver (reducible) [Linear.Simplex.SpecTermination]
+  Linear.Simplex.Var (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.lowerBound (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.mk.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomain.upperBound (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.mk.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarDomainMap.unVarDomainMap (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarLitMap (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarLitMapSum (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.addUpperBound.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.addUpperBound.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.casesOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.ctorElim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.ctorElimType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.fix.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.fix.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.noConfusionType (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.recOn (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.shift.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.shift.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.split.elim (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.VarTransform.split.noConfusion (reducible) [Linear.Simplex.Types]
+  Linear.Simplex.artCoeff (reducible) [Linear.Simplex.Proofs.PhaseOneRows]
+  Linear.Simplex.dictRow (reducible) [Linear.Simplex.Proofs.PhaseOneRows]
+  Linear.Simplex.instDecidableEqRelationKind (other) [Linear.Simplex.Util]
+  Linear.Simplex.instOrdConstraintKey (other) [Linear.Simplex.Util]
+  Linear.Simplex.instOrdProdVarSimplexNum (other) [Linear.Simplex.Util]
+  Linear.Simplex.instOrdRat_linear (other) [Linear.Simplex.Util]
+  Linear.Simplex.instReprDictValue (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprFeasibleSystem (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprObjectiveFunction (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprObjectiveResult (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprOptimisationOutcome (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprPolyConstraint (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprRelationKind (other) [Linear.Simplex.Util]
+  Linear.Simplex.instReprRelationSummary (other) [Linear.Simplex.Util]
+  Linear.Simplex.instReprSimplexResult (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprSolverError (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprTableauRow (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprVarDomain (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprVarDomainMap (other) [Linear.Simplex.Types]
+  Linear.Simplex.instReprVarTransform (other) [Linear.Simplex.Types]
+  Linear.Simplex.phase1System (reducible) [Linear.Simplex.Proofs.PhaseOneFinish]
+  Linear.Simplex.tableauOf (reducible) [Linear.Simplex.Proofs.PhaseOneStart]

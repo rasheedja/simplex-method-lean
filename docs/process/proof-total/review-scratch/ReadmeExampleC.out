@@ -1,0 +1,8 @@
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/head'
+{ feasibleSystem := some { dict := Std.TreeMap.ofList [(2,
+                                { varMapSum := Std.TreeMap.ofList [(1, -1)], constant := 15 })],
+                      slackVars := [2],
+                      artificialVars := [],
+                      objectiveVar := 3 },
+  objectiveResults := [{ objectiveFunction := Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)]),
+                         outcome := Linear.Simplex.OptimisationOutcome.optimal (Std.TreeMap.ofList [(1, 15)]) }] }

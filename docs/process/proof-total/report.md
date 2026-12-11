@@ -126,8 +126,8 @@ expected value can have been recomputed.
 | Optimal | `simple-1`, `made-easy-p50-1`, `polypaver-1` |
 | Infeasible | `infeasible-1`, `infeasible-4` |
 | Unbounded | `made-easy-p50-3` |
-| Artificial variables | `made-easy-p49-1`, `two-phase-3`, `artificial-1`, `zero-objective-1` |
-| Several objectives, and none | `objectives-1`, `objectives-5`, `objectives-2`, `empty-7` |
+| Artificial variables | `made-easy-p49-1`, `two-phase-3`, `zero-objective-1` |
+| Several objectives, and none | `artificial-1`, `objectives-1`, `objectives-5`, `objectives-2`, `empty-7` |
 | Each transform | `shift-1`, `split-1`, `fix-1`, `upper-3`, `mixed-6` |
 
 `simple-1` is the README's example.
@@ -212,3 +212,113 @@ because the plan lists three.
 - I looked for other sentences in `Linear/` that the new theorems make out of
   date (a search for "not proved", "yet", "terminat", "Bland") and found none
   outside the files the plan names.
+
+---
+
+# Fix round 1
+
+**Status: done.** Everything `fix-brief-round1.md` lists is applied. No
+statement, definition or proof changed, and no git write was made. One thing
+about item 5 needs the orchestrator's eye: how the build without nix was
+confirmed, under "The build without nix".
+
+## What changed
+
+| Item | File | Done as |
+| --- | --- | --- |
+| Finding 1 | `README.md` | the opening is the brief's text, as a paragraph of its own; "variable ids are `Nat` where the Haskell, at that commit, has `Int`" |
+| Finding 2 | `README.md` | the bullet replaced; the `import Linear`-only snippet added after the list, with the sentence that `Test/Readme.lean` holds exactly these lines |
+| Finding 2 | `Test/Readme.lean` (new), `Test.lean` | the snippet's seven lines and nothing else; it imports `Linear` only; `Test.lean` imports it last |
+| Finding 3 | `README.md` | the review's sentence |
+| Finding 4 | `README.md` | the review's two sentences |
+| Finding 5 | `README.md` | the review's two sentences, and "26 further guards check" |
+| Finding 6 | `README.md` | the review's description of `solve_correct` |
+| Finding 7 | `gen_total_tests.py`, `Test/Total.lean`, this report | `artificial-1` moved to "Several objectives, and none"; the generator rerun; the table of groups above corrected |
+| Outsider 2 | `README.md` | the `leanchecker` loop under "Building and testing" |
+| Outsider 3 | `README.md` | the review's sentence, after "is ignored." |
+| Outsider 4 | `README.md` | the review's sentence, after the paragraph about the tests |
+
+No URL and no licence text was added.
+
+Two things I added that the brief does not spell out, both in the README:
+
+- **After the `leanchecker` loop**, two sentences: the loop gives it one
+  module per call, and with two modules in one call or with the root module
+  `Linear` the `leanchecker` of this toolchain crashes. I checked both here
+  (exit 139 each time, exit 0 for one module). Without them a reader would
+  try `leanchecker Linear` first.
+- **The sentence about `Axioms.lean`** said it asks Lean for the axioms "of
+  each" theorem named above. Finding 6 names one more theorem,
+  `solve_fuelMonotone`, which `Axioms.lean` does not list and which I may not
+  edit. The sentence now says "of the end result and of the seven theorems of
+  the table". The sentence before it, that no theorem named above depends on
+  another axiom, still holds: `#print axioms` of `solve_fuelMonotone` gives
+  the same three (run once, not kept).
+
+`Test/Readme.lean` has no module comment and its two definitions have no doc
+comments, because the brief asks for exactly the snippet's lines. Its `#eval`
+prints the result as an `info` message during `lake build Test`. That is not
+a warning, and the printed value is the expected value of the guard
+`simple-1`.
+
+## What was checked
+
+The builds ran in a fresh copy of the working tree (`rsync`, without `.lake`
+and `.git`), made after the last edit of a Lean file. The copy was compared
+with the working tree afterwards: no difference in `Linear`, `Test`, the two
+root modules or the README.
+
+| Check | Result | Output |
+| --- | --- | --- |
+| `nix develop -c lake build`, clean directory | success, 64 jobs, no warning | `fix-round1-build.log` |
+| `nix develop -c lake build Test`, clean directory | success, 76 jobs, no warning | `fix-round1-build-test.log` |
+| `leanchecker`, one call per module of `Linear/`, in that build | 30 of 30 exit 0 | `leanchecker.out` |
+| The README's loop, as printed | prints no `FAILED` line | |
+| `lake build` and `lake build Test` with no nix shell | success, 64 and 76 jobs, no warning | `fix-round1-nonix-build.log`, `fix-round1-nonix-build-test.log` |
+| `Test/Total.lean` against the generator | identical, 20 guards | |
+| The README's first Lean block against `Test/Total.lean` | occurs once, verbatim | |
+| The README's second Lean block against `Test/Readme.lean` | equal, byte for byte | |
+| Whole-word search for the banned words in `Linear/`, `Linear.lean`, `Test/`, `Test.lean` | no hit | |
+| Files that differ from 71bb5e0 | `README.md`, `Test.lean`, `Test/Total.lean`, `gen_total_tests.py`, this report; new: `Test/Readme.lean` and the output files named here | |
+
+Notes:
+
+- **76 jobs, not 72**: `Test.Readme` is one more module.
+- **30 modules, where the review says 29.** `find Linear -name '*.lean'`
+  lists 30 files, and each passes.
+- **The figures of finding 5** hold by my count of the `== ` lines of the
+  recorded outputs: 2, 75, 151, 126, 8, 12 and 4, which is 378.
+- **Finding 1** matches the Haskell clone `simplex-worktrees/hs-fix`, read
+  only: `7e29aee` is on the local branch `fix/objective-var-id-collision`, on
+  no remote-tracking branch, its `src` has four modules, and `Types.hs` has
+  `type Var = Int`.
+- `checks.out` and `checks.sh` are not edited. `checks.out` is the record of
+  the first round; I reran `checks.sh` to the terminal for the three rows
+  above that it covers.
+
+## The build without nix
+
+`elan` is not installed on this machine outside nix. `which elan lake` finds
+nothing in the ordinary shell, and `~/.elan` holds only the toolchain that
+the flake's `elan` downloaded. So I could not test a separately installed
+`elan`.
+
+What I ran instead: in a clean copy, with an empty environment and a `PATH`
+of the `elan` package's `bin` directory in the nix store, `/usr/bin` and
+`/bin`, and no `nix develop`:
+
+    env -i HOME=$HOME PATH=<elan 4.1.2>/bin:/usr/bin:/bin lake build
+    env -i HOME=$HOME PATH=<elan 4.1.2>/bin:/usr/bin:/bin lake build Test
+
+Both succeed, with no warning. That is `elan`'s own `lake`, reading
+`lean-toolchain`, with nothing else of the flake's shell. I took it as
+confirming the sentence and added it. It does not show that a fresh `elan`
+installation would download the toolchain correctly, since the toolchain was
+already there. If that is not enough, the sentence is one paragraph of the
+README and comes out cleanly.
+
+## Not done
+
+- No git write.
+- The copies and their builds are in the session's scratch directory and are
+  not kept. The two logs of the build without nix were copied here.

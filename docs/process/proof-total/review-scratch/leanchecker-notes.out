@@ -1,0 +1,19 @@
+leanchecker (shipped with the 4.36.0 toolchain), run inside `nix develop -c lake env` in the
+clean build of 71bb5e0. Exit statuses read from leanchecker directly, not through a pipe.
+
+One module per call (lc-each.sh, output in leanchecker-per-module.out):
+  all 29 modules of Linear/ that declare something: exit 0
+  Test.Support, Test.Total: exit 0
+
+More than one module in one call:
+  leanchecker Linear                          (the root module, imports only)   exit 139, segmentation fault, no output
+  leanchecker Test                            (the root module, imports only)   exit 139, the same
+  leanchecker Linear.Simplex.Proofs           (a prefix, not a module)          exit 139, the same
+  leanchecker Linear.Simplex.Solver           (a prefix, not a module)          exit 139, the same
+  leanchecker Linear.Simplex.Solver.Total Linear.Simplex.Proofs.Termination     exit 139, the same
+  leanchecker Linear.Simplex.Solver.Total                                       exit 0
+  leanchecker Linear.Simplex.Proofs.Termination                                 exit 0
+  the same with `ulimit -s 65520` for `leanchecker Linear`                      exit 139
+
+So the crash is in the tool whenever one call has several modules to replay; two modules that
+each pass alone crash together. It is not tied to any module of this library.

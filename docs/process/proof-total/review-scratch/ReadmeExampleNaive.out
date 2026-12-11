@@ -1,0 +1,9 @@
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/head'
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleNaive.lean:8:8: error: Application type mismatch: The argument
+  Std.TreeMap.ofList [(1, 1)] compare
+has type
+  Std.TreeMap Nat Nat compare
+but is expected to have type
+  VarLitMapSum
+in the application
+  PolyConstraint.leq (Std.TreeMap.ofList [(1, 1)] compare)

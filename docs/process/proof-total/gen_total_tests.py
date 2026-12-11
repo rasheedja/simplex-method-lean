@@ -29,10 +29,9 @@ GROUPS = [
     ("Optimal", ["simple-1", "made-easy-p50-1", "polypaver-1"]),
     ("Infeasible", ["infeasible-1", "infeasible-4"]),
     ("Unbounded", ["made-easy-p50-3"]),
-    ("Artificial variables", ["made-easy-p49-1", "two-phase-3", "artificial-1",
-                              "zero-objective-1"]),
-    ("Several objectives, and none", ["objectives-1", "objectives-5", "objectives-2",
-                                      "empty-7"]),
+    ("Artificial variables", ["made-easy-p49-1", "two-phase-3", "zero-objective-1"]),
+    ("Several objectives, and none", ["artificial-1", "objectives-1", "objectives-5",
+                                      "objectives-2", "empty-7"]),
     ("The transforms: shift, split, fix, upper bound, and all at once",
      ["shift-1", "split-1", "fix-1", "upper-3", "mixed-6"]),
 ]

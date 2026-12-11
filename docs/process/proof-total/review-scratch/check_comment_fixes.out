@@ -1,0 +1,15 @@
+finding 1              SimplexPivotTermination.lean     as proposed
+finding 2              MapLemmas.lean                   as proposed
+finding 3              Bland.lean                       as proposed
+finding 4              Bland.lean                       as proposed
+finding 5              Bland.lean                       as proposed
+finding 6              Bland.lean                       as proposed
+finding 7              SimplexPivotTermination.lean     as proposed
+P2, first              SimplexPivot.lean                as proposed
+P2, second             SimplexPivot.lean                as proposed
+P3, code block         Termination.lean                 as proposed
+Sound.lean sentence    Sound.lean                       as proposed
+sanity file sentence   SpecTerminationSanity.lean       as proposed
+
+`simplexPivot_error` is in SimplexPivot.lean: True
+`pivot_constant` and `PivotStep.constants` exist: True True

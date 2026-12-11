@@ -215,6 +215,23 @@ namespace Linear.Simplex.Test
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1), (2, -1), (3, 1)])
                                    outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ] }
 
+-- zero-objective-1 (`solver.ghci`): Max of the empty objective after artificial variables (spec 944)
+#guard
+  twoPhaseSimplexTotal
+      (varDomainMap [(1, ⟨some 0, none⟩)])
+      [.max (varLitMap [])]
+      [.geq (varLitMap [(1, 1)]) 1]
+    ==
+         { feasibleSystem := some
+             { dict := dict [(1, ⟨varLitMap [(2, 1)], 1⟩), (4, ⟨varLitMap [(2, 0)], 0⟩)]
+               slackVars := [2]
+               artificialVars := [3]
+               objectiveVar := 4 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [])
+                                   outcome := .optimal (varLitMap [(1, 1)]) } ] }
+
+/-! ## Several objectives, and none -/
+
 -- artificial-1 (`solver.ghci`): zero artificial basics stay fixed (spec 186)
 #guard
   twoPhaseSimplexTotal
@@ -242,23 +259,6 @@ namespace Linear.Simplex.Test
                                    outcome := .optimal (varLitMap [(1, 1), (2, 1)]) }
                                , { objectiveFunction := .max (varLitMap [(2, 1)])
                                    outcome := .optimal (varLitMap [(1, 1), (2, 1)]) } ] }
-
--- zero-objective-1 (`solver.ghci`): Max of the empty objective after artificial variables (spec 944)
-#guard
-  twoPhaseSimplexTotal
-      (varDomainMap [(1, ⟨some 0, none⟩)])
-      [.max (varLitMap [])]
-      [.geq (varLitMap [(1, 1)]) 1]
-    ==
-         { feasibleSystem := some
-             { dict := dict [(1, ⟨varLitMap [(2, 1)], 1⟩), (4, ⟨varLitMap [(2, 0)], 0⟩)]
-               slackVars := [2]
-               artificialVars := [3]
-               objectiveVar := 4 }
-           objectiveResults := [ { objectiveFunction := .max (varLitMap [])
-                                   outcome := .optimal (varLitMap [(1, 1)]) } ] }
-
-/-! ## Several objectives, and none -/
 
 -- objectives-1 (`solver.ghci`): two objectives over one feasible region (spec 2831)
 #guard

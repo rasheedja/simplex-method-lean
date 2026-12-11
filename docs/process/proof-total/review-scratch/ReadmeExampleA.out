@@ -1,0 +1,12 @@
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-total/cba99ca4-3e27-4bc7-a4ad-7bfab4932189/scratchpad/head'
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:9:7: error(lean.unknownIdentifier): Unknown identifier `varDomainMap`
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:10:13: error(lean.unknownIdentifier): Unknown identifier `varLitMap`
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:11:13: error(lean.unknownIdentifier): Unknown identifier `varLitMap`
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:8:2: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  BEq SimplexResult
+
+Hint: Adding the command `deriving instance BEq for Linear.Simplex.SimplexResult` may allow Lean to derive the missing instance.
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:14:23: error(lean.unknownIdentifier): Unknown identifier `dict`
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:18:62: error(lean.unknownIdentifier): Unknown identifier `varLitMap`
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:19:56: error(lean.unknownIdentifier): Unknown identifier `varLitMap`
+/Users/junaid/Documents/personal/git/simplex-worktrees/lean-total/docs/process/proof-total/review-scratch/ReadmeExampleA.lean:7:0: error: cannot evaluate code because 'sorryAx' uses 'sorry' and/or contains errors

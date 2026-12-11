@@ -1,0 +1,11 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-sound'
+'Linear.Simplex.simplexPivot_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_terminates_of_varsBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.IsRun.basis_ne_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.Dict.coeff_eq_evalLinear_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Linear.Simplex.solve_correct : Linear.Simplex.Correct Linear.Simplex.solve
+'Linear.Simplex.solve_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.sound_totalSolver' depends on axioms: [propext, Classical.choice, Quot.sound]
+statement of Linear.Simplex.solve_correct: constants outside the spec, types, solver and Util: #[]
+statement of Linear.Simplex.solve_terminates: constants outside the spec, types, solver and Util: #[]

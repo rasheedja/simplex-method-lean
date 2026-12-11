@@ -1,0 +1,14 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-sound'
+def Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok.match_1_1
+def Linear.Simplex.not_feasibleNonneg_of_findFeasibleSolutionReserving_eq_none.match_1_1
+def Linear.Simplex.terminates_of_simplexPivot.match_1_1
+def Linear.Simplex.exists_fuel_forall_mem.match_1_1
+theorem (generated) Linear.Simplex.value_phase2ObjectiveRow_substitute._proof_1_1
+theorem (generated) Linear.Simplex.value_phase2ObjectiveRow_substitute._proof_1_2
+def Linear.Simplex.FeasibleSystem.Represents.exists_feasibleNonneg.match_1_1
+def Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok.match_1_1
+def Linear.Simplex.optimizeAllObjectives_eq_ok_of_forall.match_1_1
+theorem (generated) Linear.Simplex.optimizeFeasibleSystem.displayResults.valueOf.eq_1
+theorem (generated) Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.eq_1
+def Linear.Simplex.exists_reserved_twoPhaseSimplex_iff.match_1_1
+def Linear.Simplex.exists_reserved_twoPhaseSimplex_iff._sparseCasesOn_1_1

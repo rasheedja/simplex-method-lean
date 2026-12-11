@@ -10,9 +10,14 @@ theorem solve_sound (fuel : Nat) : Sound (solve fuel)
 ```
 
 `Sound` is the specification of `Spec.lean`, and `solve fuel` is the solver of
-`Solver/TwoPhase.lean` run with a budget of `fuel` pivots per descent. The
-theorem has no hypothesis: it holds for every amount of fuel, every domain
-map, every list of objectives and every list of constraints.
+`Solver/TwoPhase.lean` run with the fuel `fuel`, which bounds the pivots of
+each run of the pivoting loop (`n` pivots need fuel `n + 1`). The theorem has
+no hypothesis: it holds for every amount of fuel, every domain map, every list
+of objectives and every list of constraints.
+
+The statement is written with `Spec.lean`, `Types.lean` and the solver only.
+No definition of a proof file occurs in it, so a reader who agrees with
+`Spec.lean` needs to trust nothing else that this development defines.
 
 ## What is proved
 
@@ -33,8 +38,10 @@ These are the six fields of `Sound`.
 
 **That an answer is given.** `solve fuel` returns `none` when the fuel runs
 out, and `Sound` allows `none` always: a solver that never answers is sound.
-So this file says nothing about termination, and in particular `solve_sound 0`
-is a true statement about a solver that never answers. What is known about
+So this file says nothing about termination. With too little fuel the solver
+gives no answer, and the theorem is still true of it: with fuel 0, for
+example, it answers only the problems it can decide without pivoting, and
+`solve_sound 0` says only that those few answers are true. What is known about
 answers being given is in `Proofs/Termination.lean`: the solver never reaches
 an "impossible" state, and it answers every problem with some fuel provided
 `simplexPivot` stops, which is not proved yet.
@@ -88,7 +95,8 @@ file puts them together and proves nothing about the mathematics of any step.
    (`exists_reserved_twoPhaseSimplex_iff`): a run answers exactly when phase
    one says "infeasible", or phase one returns a feasible system and every
    objective is optimised over it; and a run fails exactly when one of the two
-   fails. This is the only place where `twoPhaseSimplex` is unfolded.
+   fails. This is the only place outside `Proofs/Fuel.lean` where
+   `twoPhaseSimplex` is unfolded.
 2. **The phases, in the terms of the transformed problem.** The theorems of
    the phases speak of solutions that are non-negative at every variable
    (`NonnegSolution`). The theorems about `preprocess` and `postprocess` speak
@@ -137,7 +145,8 @@ phase one gives a feasible system and every objective pair is optimised over
 it. A run fails exactly when phase one fails or the optimisation of the
 objective pairs does. The set of reserved ids is fixed by the problem before
 the fuel is chosen, and it holds every key of every transformed objective.
-This is the only place where `twoPhaseSimplex` is unfolded. -/
+This is the only place outside `Proofs/Fuel.lean` where `twoPhaseSimplex` is
+unfolded. -/
 theorem exists_reserved_twoPhaseSimplex_iff
     (hpre : preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts)) :
     ∃ reserved : TreeSet Var, (∀ o ∈ tObjs, ∀ v, v ∈ o.objective → v ∈ reserved) ∧

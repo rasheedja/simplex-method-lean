@@ -50,6 +50,12 @@ is not proved in this development yet. So `Terminates solve` and
 implications whose hypothesis is open. The hypothesis is written out in both
 statements, and not given a name, so that a reader sees what is assumed.
 
+The hypothesis is written with three definitions of the proof files:
+`Dict.Feasible` (`Proofs/Feasible.lean`), `Dict.WellFormed`
+(`Proofs/Dict.lean`) and `coeff` (`Proofs/LinearExpr.lean`). A reader of the
+two conditional theorems has to read those; they leave the statement when the
+hypothesis is proved.
+
 ## How the proofs are organised
 
 Both proofs take the solver apart with `exists_reserved_twoPhaseSimplex_iff`
@@ -58,14 +64,16 @@ of `Proofs/Sound.lean` and cite the theorems of the phases.
 * An error of the solver is an error of phase one
   (`findFeasibleSolutionReserving_error`) or of phase two for one objective
   (`optimizeFeasibleSystem_error`).
-* For termination, each phase makes one run of `simplexPivot` on a feasible
-  dictionary that has its objective row and is fixed before the fuel is
-  chosen, and answers when that run does
+* For termination, each phase comes with a feasible dictionary that has its
+  objective row and is fixed before the fuel is chosen, and the phase answers
+  with every fuel with which `simplexPivot` answers on that dictionary
   (`exists_dict_findFeasibleSolutionReserving_ok`,
-  `exists_dict_optimizeFeasibleSystem_ok`). The hypothesis gives each run a
-  fuel. There is one run for phase one and one per objective; the largest of
-  their fuels serves all of them (`exists_fuel_forall_mem`), because more fuel
-  keeps an answer (the `_eq_ok_of_le` lemmas of `Proofs/Fuel.lean`).
+  `exists_dict_optimizeFeasibleSystem_ok`). Phase two makes exactly that run;
+  phase one makes it when it needs artificial variables and otherwise answers
+  without pivoting. The hypothesis gives each dictionary a fuel. There is one
+  for phase one and one per objective; the largest of their fuels serves all
+  of them (`exists_fuel_forall_mem`), because more fuel keeps an answer (the
+  `_eq_ok_of_le` lemmas of `Proofs/Fuel.lean`).
 
 ## Conventions
 

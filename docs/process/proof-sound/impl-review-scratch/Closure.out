@@ -1,0 +1,1121 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-sound'
+solve_sound : ∀ (fuel : Nat), Sound (solve fuel)
+'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.terminates_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+== statement of Linear.Simplex.solve_sound : ∀ (fuel : Nat), Sound (solve fuel)
+constants of Linear it is written with (146; proofs appearing in it: #[]):
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyFixToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.collectAllVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.contradictingConstantConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.findFeasibleSolutionReserving
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.generateTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform.boundTransforms
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isConstantConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isContradiction
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives.optimizeOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.restoreSign
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.valueOf
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.filterOutEnteringVarTerm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow.divideByNegatedEnteringVariableCoeff
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.updatedRows
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.postprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.preprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.createArtificialObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics.removeBasic
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.toStandardEquation
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.withSlackVar
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.artificialRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.toTableauRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.shiftVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest.ratios
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.solve
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.splitVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.twoPhaseSimplex
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformsToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withLhs
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withRhs
+  Linear.Simplex.Spec: def Linear.Simplex.Assignment
+  Linear.Simplex.Spec: def Linear.Simplex.Feasible
+  Linear.Simplex.Spec: def Linear.Simplex.IsOptimal
+  Linear.Simplex.Spec: def Linear.Simplex.IsUnbounded
+  Linear.Simplex.Spec: def Linear.Simplex.Mentions
+  Linear.Simplex.Spec: def Linear.Simplex.ObjectiveFunction.Beats
+  Linear.Simplex.Spec: def Linear.Simplex.ObjectiveFunction.NoWorse
+  Linear.Simplex.Spec: def Linear.Simplex.ObjectiveFunction.value
+  Linear.Simplex.Spec: def Linear.Simplex.PolyConstraint.Holds
+  Linear.Simplex.Spec: def Linear.Simplex.Solver
+  Linear.Simplex.Spec: def Linear.Simplex.VarDomain.Contains
+  Linear.Simplex.Spec: def Linear.Simplex.VarDomainMap.domainOf
+  Linear.Simplex.Spec: def Linear.Simplex.assignmentOf
+  Linear.Simplex.Spec: def Linear.Simplex.evalLinear
+  Linear.Simplex.Spec: inductive Linear.Simplex.Sound
+  Linear.Simplex.Types: def Linear.Simplex.Dict
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.constant
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.varMapSum
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.artificialVars
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.dict
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.objectiveVar
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.slackVars
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.objective
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveResult.objectiveFunction
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveResult.outcome
+  Linear.Simplex.Types: def Linear.Simplex.OptimisationOutcome.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.lhs
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.rhs
+  Linear.Simplex.Types: def Linear.Simplex.SimplexNum
+  Linear.Simplex.Types: def Linear.Simplex.SimplexResult.feasibleSystem
+  Linear.Simplex.Types: def Linear.Simplex.SimplexResult.objectiveResults
+  Linear.Simplex.Types: def Linear.Simplex.Tableau
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.lhs
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.rhs
+  Linear.Simplex.Types: def Linear.Simplex.Var
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.lowerBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.upperBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomainMap.unVarDomainMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMapSum
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.ctorIdx
+  Linear.Simplex.Types: def Linear.Simplex.unbounded
+  Linear.Simplex.Types: inductive Linear.Simplex.DictValue
+  Linear.Simplex.Types: inductive Linear.Simplex.FeasibleSystem
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveFunction
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveResult
+  Linear.Simplex.Types: inductive Linear.Simplex.OptimisationOutcome
+  Linear.Simplex.Types: inductive Linear.Simplex.PolyConstraint
+  Linear.Simplex.Types: inductive Linear.Simplex.SimplexResult
+  Linear.Simplex.Types: inductive Linear.Simplex.SolverError
+  Linear.Simplex.Types: inductive Linear.Simplex.TableauRow
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomain
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomainMap
+  Linear.Simplex.Types: inductive Linear.Simplex.VarTransform
+  Linear.Simplex.Util: def Linear.Simplex.ConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.casesOn
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.ctorIdx
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKind
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKindCount
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.otherKindPresent
+  Linear.Simplex.Util: def Linear.Simplex.combineVarLitMapSums
+  Linear.Simplex.Util: def Linear.Simplex.constraintKey
+  Linear.Simplex.Util: def Linear.Simplex.constraintKind
+  Linear.Simplex.Util: def Linear.Simplex.foldVarLitMap
+  Linear.Simplex.Util: def Linear.Simplex.insertWith
+  Linear.Simplex.Util: def Linear.Simplex.instDecidableEqRelationKind
+  Linear.Simplex.Util: def Linear.Simplex.instOrdConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.instOrdProdVarSimplexNum
+  Linear.Simplex.Util: def Linear.Simplex.instOrdRat_linear
+  Linear.Simplex.Util: def Linear.Simplex.isMax
+  Linear.Simplex.Util: def Linear.Simplex.keysSet
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumL
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumLM
+  Linear.Simplex.Util: def Linear.Simplex.mergeRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.minimumBy
+  Linear.Simplex.Util: def Linear.Simplex.restrictKeys
+  Linear.Simplex.Util: def Linear.Simplex.signum
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitAtKey
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitted
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.firstOccurrence
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.repeatsFirstKind
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.summaries
+  Linear.Simplex.Util: def Linear.Simplex.singleRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.tableauInDictionaryForm
+  Linear.Simplex.Util: def Linear.Simplex.unions
+  Linear.Simplex.Util: def Linear.Simplex.withoutKeys
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationKind
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationSummary
+== statement of Linear.Simplex.twoPhaseSimplex_error : ∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {err : SolverError},
+  twoPhaseSimplex fuel dm objs cs = Except.error err → err = SolverError.outOfFuel
+constants of Linear it is written with (126; proofs appearing in it: #[]):
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyFixToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.collectAllVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.contradictingConstantConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.findFeasibleSolutionReserving
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.generateTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform.boundTransforms
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isConstantConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isContradiction
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives.optimizeOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.restoreSign
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.valueOf
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.filterOutEnteringVarTerm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow.divideByNegatedEnteringVariableCoeff
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.updatedRows
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.postprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.preprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.createArtificialObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics.removeBasic
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.toStandardEquation
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.withSlackVar
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.artificialRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.toTableauRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.shiftVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest.ratios
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.splitVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.twoPhaseSimplex
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformsToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withLhs
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withRhs
+  Linear.Simplex.Types: def Linear.Simplex.Dict
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.constant
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.varMapSum
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.artificialVars
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.dict
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.objectiveVar
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.slackVars
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.objective
+  Linear.Simplex.Types: def Linear.Simplex.OptimisationOutcome.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.lhs
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.rhs
+  Linear.Simplex.Types: def Linear.Simplex.SimplexNum
+  Linear.Simplex.Types: def Linear.Simplex.Tableau
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.lhs
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.rhs
+  Linear.Simplex.Types: def Linear.Simplex.Var
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.lowerBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.upperBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomainMap.unVarDomainMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMapSum
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.ctorIdx
+  Linear.Simplex.Types: def Linear.Simplex.unbounded
+  Linear.Simplex.Types: inductive Linear.Simplex.DictValue
+  Linear.Simplex.Types: inductive Linear.Simplex.FeasibleSystem
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveFunction
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveResult
+  Linear.Simplex.Types: inductive Linear.Simplex.OptimisationOutcome
+  Linear.Simplex.Types: inductive Linear.Simplex.PolyConstraint
+  Linear.Simplex.Types: inductive Linear.Simplex.SimplexResult
+  Linear.Simplex.Types: inductive Linear.Simplex.SolverError
+  Linear.Simplex.Types: inductive Linear.Simplex.TableauRow
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomain
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomainMap
+  Linear.Simplex.Types: inductive Linear.Simplex.VarTransform
+  Linear.Simplex.Util: def Linear.Simplex.ConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.casesOn
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.ctorIdx
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKind
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKindCount
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.otherKindPresent
+  Linear.Simplex.Util: def Linear.Simplex.combineVarLitMapSums
+  Linear.Simplex.Util: def Linear.Simplex.constraintKey
+  Linear.Simplex.Util: def Linear.Simplex.constraintKind
+  Linear.Simplex.Util: def Linear.Simplex.foldVarLitMap
+  Linear.Simplex.Util: def Linear.Simplex.insertWith
+  Linear.Simplex.Util: def Linear.Simplex.instDecidableEqRelationKind
+  Linear.Simplex.Util: def Linear.Simplex.instOrdConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.instOrdProdVarSimplexNum
+  Linear.Simplex.Util: def Linear.Simplex.instOrdRat_linear
+  Linear.Simplex.Util: def Linear.Simplex.isMax
+  Linear.Simplex.Util: def Linear.Simplex.keysSet
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumL
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumLM
+  Linear.Simplex.Util: def Linear.Simplex.mergeRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.minimumBy
+  Linear.Simplex.Util: def Linear.Simplex.restrictKeys
+  Linear.Simplex.Util: def Linear.Simplex.signum
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitAtKey
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitted
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.firstOccurrence
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.repeatsFirstKind
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.summaries
+  Linear.Simplex.Util: def Linear.Simplex.singleRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.tableauInDictionaryForm
+  Linear.Simplex.Util: def Linear.Simplex.unions
+  Linear.Simplex.Util: def Linear.Simplex.withoutKeys
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationKind
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationSummary
+== statement of Linear.Simplex.terminates_of_simplexPivot : (∀ (z : Var) (d : Dict), Dict.Feasible z d → z ∈ d → ∃ fuel r, simplexPivot fuel z d = Except.ok r) → Terminates solve
+constants of Linear it is written with (133; proofs appearing in it: #[]):
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.WellFormed
+  Linear.Simplex.Proofs.Feasible: inductive Linear.Simplex.Dict.Feasible
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.coeff
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyFixToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.collectAllVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.contradictingConstantConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.findFeasibleSolutionReserving
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.generateTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform.boundTransforms
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isConstantConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isContradiction
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives.optimizeOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.restoreSign
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.valueOf
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.filterOutEnteringVarTerm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow.divideByNegatedEnteringVariableCoeff
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.updatedRows
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.postprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.preprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.createArtificialObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics.removeBasic
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.toStandardEquation
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.withSlackVar
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.artificialRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.toTableauRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.shiftVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest.ratios
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.solve
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.splitVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.twoPhaseSimplex
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformsToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withLhs
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withRhs
+  Linear.Simplex.Spec: def Linear.Simplex.Solver
+  Linear.Simplex.SpecTermination: def Linear.Simplex.FueledSolver
+  Linear.Simplex.SpecTermination: def Linear.Simplex.Terminates
+  Linear.Simplex.Types: def Linear.Simplex.Dict
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.constant
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.varMapSum
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.artificialVars
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.dict
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.objectiveVar
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.slackVars
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.objective
+  Linear.Simplex.Types: def Linear.Simplex.OptimisationOutcome.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.lhs
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.rhs
+  Linear.Simplex.Types: def Linear.Simplex.SimplexNum
+  Linear.Simplex.Types: def Linear.Simplex.Tableau
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.lhs
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.rhs
+  Linear.Simplex.Types: def Linear.Simplex.Var
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.lowerBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.upperBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomainMap.unVarDomainMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMapSum
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.ctorIdx
+  Linear.Simplex.Types: def Linear.Simplex.unbounded
+  Linear.Simplex.Types: inductive Linear.Simplex.DictValue
+  Linear.Simplex.Types: inductive Linear.Simplex.FeasibleSystem
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveFunction
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveResult
+  Linear.Simplex.Types: inductive Linear.Simplex.OptimisationOutcome
+  Linear.Simplex.Types: inductive Linear.Simplex.PolyConstraint
+  Linear.Simplex.Types: inductive Linear.Simplex.SimplexResult
+  Linear.Simplex.Types: inductive Linear.Simplex.SolverError
+  Linear.Simplex.Types: inductive Linear.Simplex.TableauRow
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomain
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomainMap
+  Linear.Simplex.Types: inductive Linear.Simplex.VarTransform
+  Linear.Simplex.Util: def Linear.Simplex.ConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.casesOn
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.ctorIdx
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKind
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKindCount
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.otherKindPresent
+  Linear.Simplex.Util: def Linear.Simplex.combineVarLitMapSums
+  Linear.Simplex.Util: def Linear.Simplex.constraintKey
+  Linear.Simplex.Util: def Linear.Simplex.constraintKind
+  Linear.Simplex.Util: def Linear.Simplex.foldVarLitMap
+  Linear.Simplex.Util: def Linear.Simplex.insertWith
+  Linear.Simplex.Util: def Linear.Simplex.instDecidableEqRelationKind
+  Linear.Simplex.Util: def Linear.Simplex.instOrdConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.instOrdProdVarSimplexNum
+  Linear.Simplex.Util: def Linear.Simplex.instOrdRat_linear
+  Linear.Simplex.Util: def Linear.Simplex.isMax
+  Linear.Simplex.Util: def Linear.Simplex.keysSet
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumL
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumLM
+  Linear.Simplex.Util: def Linear.Simplex.mergeRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.minimumBy
+  Linear.Simplex.Util: def Linear.Simplex.restrictKeys
+  Linear.Simplex.Util: def Linear.Simplex.signum
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitAtKey
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitted
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.firstOccurrence
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.repeatsFirstKind
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.summaries
+  Linear.Simplex.Util: def Linear.Simplex.singleRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.tableauInDictionaryForm
+  Linear.Simplex.Util: def Linear.Simplex.unions
+  Linear.Simplex.Util: def Linear.Simplex.withoutKeys
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationKind
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationSummary
+== statement of Linear.Simplex.solve_correct_of_simplexPivot : (∀ (z : Var) (d : Dict), Dict.Feasible z d → z ∈ d → ∃ fuel r, simplexPivot fuel z d = Except.ok r) → Correct solve
+constants of Linear it is written with (153; proofs appearing in it: #[]):
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.WellFormed
+  Linear.Simplex.Proofs.Feasible: inductive Linear.Simplex.Dict.Feasible
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.coeff
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyFixToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyShiftToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applySplitToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.applyTransformToObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.collectAllVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.contradictingConstantConstraints
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.findFeasibleSolutionReserving
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.generateTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.getTransform.boundTransforms
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isConstantConstraint
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.isContradiction
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeAllObjectives.optimizeOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.restoreSign
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.displayResults.valueOf
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.optimizeFeasibleSystem.phase2ObjectiveRow.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.filterOutEnteringVarTerm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.pivotEnteringRow.divideByNegatedEnteringVariableCoeff
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.substitute
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.pivot.updatedRows
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.postprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.preprocess
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.createArtificialObjectiveRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.removeArtificialBasics.removeBasic
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.toStandardEquation
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemInStandardForm.withSlackVar
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.artificialRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.runPhaseOne.systemWithArtificialVars.toTableauRow
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.shiftVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.simplexPivot.ratioTest.ratios
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.solve
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.splitVarInMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.twoPhaseSimplex
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.unapplyTransformsToVarMap
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withLhs
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withObjective
+  Linear.Simplex.Solver.TwoPhase: def Linear.Simplex.withRhs
+  Linear.Simplex.Spec: def Linear.Simplex.Assignment
+  Linear.Simplex.Spec: def Linear.Simplex.Feasible
+  Linear.Simplex.Spec: def Linear.Simplex.IsOptimal
+  Linear.Simplex.Spec: def Linear.Simplex.IsUnbounded
+  Linear.Simplex.Spec: def Linear.Simplex.Mentions
+  Linear.Simplex.Spec: def Linear.Simplex.ObjectiveFunction.Beats
+  Linear.Simplex.Spec: def Linear.Simplex.ObjectiveFunction.NoWorse
+  Linear.Simplex.Spec: def Linear.Simplex.ObjectiveFunction.value
+  Linear.Simplex.Spec: def Linear.Simplex.PolyConstraint.Holds
+  Linear.Simplex.Spec: def Linear.Simplex.Solver
+  Linear.Simplex.Spec: def Linear.Simplex.VarDomain.Contains
+  Linear.Simplex.Spec: def Linear.Simplex.VarDomainMap.domainOf
+  Linear.Simplex.Spec: def Linear.Simplex.assignmentOf
+  Linear.Simplex.Spec: def Linear.Simplex.evalLinear
+  Linear.Simplex.Spec: inductive Linear.Simplex.Sound
+  Linear.Simplex.SpecTermination: def Linear.Simplex.FuelMonotone
+  Linear.Simplex.SpecTermination: def Linear.Simplex.FueledSolver
+  Linear.Simplex.SpecTermination: def Linear.Simplex.Terminates
+  Linear.Simplex.SpecTermination: inductive Linear.Simplex.Correct
+  Linear.Simplex.Types: def Linear.Simplex.Dict
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.constant
+  Linear.Simplex.Types: def Linear.Simplex.DictValue.varMapSum
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.artificialVars
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.dict
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.objectiveVar
+  Linear.Simplex.Types: def Linear.Simplex.FeasibleSystem.slackVars
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveFunction.objective
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveResult.objectiveFunction
+  Linear.Simplex.Types: def Linear.Simplex.ObjectiveResult.outcome
+  Linear.Simplex.Types: def Linear.Simplex.OptimisationOutcome.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.lhs
+  Linear.Simplex.Types: def Linear.Simplex.PolyConstraint.rhs
+  Linear.Simplex.Types: def Linear.Simplex.SimplexNum
+  Linear.Simplex.Types: def Linear.Simplex.SimplexResult.feasibleSystem
+  Linear.Simplex.Types: def Linear.Simplex.SimplexResult.objectiveResults
+  Linear.Simplex.Types: def Linear.Simplex.Tableau
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.lhs
+  Linear.Simplex.Types: def Linear.Simplex.TableauRow.rhs
+  Linear.Simplex.Types: def Linear.Simplex.Var
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.lowerBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomain.upperBound
+  Linear.Simplex.Types: def Linear.Simplex.VarDomainMap.unVarDomainMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMap
+  Linear.Simplex.Types: def Linear.Simplex.VarLitMapSum
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.casesOn
+  Linear.Simplex.Types: def Linear.Simplex.VarTransform.ctorIdx
+  Linear.Simplex.Types: def Linear.Simplex.unbounded
+  Linear.Simplex.Types: inductive Linear.Simplex.DictValue
+  Linear.Simplex.Types: inductive Linear.Simplex.FeasibleSystem
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveFunction
+  Linear.Simplex.Types: inductive Linear.Simplex.ObjectiveResult
+  Linear.Simplex.Types: inductive Linear.Simplex.OptimisationOutcome
+  Linear.Simplex.Types: inductive Linear.Simplex.PolyConstraint
+  Linear.Simplex.Types: inductive Linear.Simplex.SimplexResult
+  Linear.Simplex.Types: inductive Linear.Simplex.SolverError
+  Linear.Simplex.Types: inductive Linear.Simplex.TableauRow
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomain
+  Linear.Simplex.Types: inductive Linear.Simplex.VarDomainMap
+  Linear.Simplex.Types: inductive Linear.Simplex.VarTransform
+  Linear.Simplex.Util: def Linear.Simplex.ConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.casesOn
+  Linear.Simplex.Util: def Linear.Simplex.RelationKind.ctorIdx
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKind
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.firstKindCount
+  Linear.Simplex.Util: def Linear.Simplex.RelationSummary.otherKindPresent
+  Linear.Simplex.Util: def Linear.Simplex.combineVarLitMapSums
+  Linear.Simplex.Util: def Linear.Simplex.constraintKey
+  Linear.Simplex.Util: def Linear.Simplex.constraintKind
+  Linear.Simplex.Util: def Linear.Simplex.foldVarLitMap
+  Linear.Simplex.Util: def Linear.Simplex.insertWith
+  Linear.Simplex.Util: def Linear.Simplex.instDecidableEqRelationKind
+  Linear.Simplex.Util: def Linear.Simplex.instOrdConstraintKey
+  Linear.Simplex.Util: def Linear.Simplex.instOrdProdVarSimplexNum
+  Linear.Simplex.Util: def Linear.Simplex.instOrdRat_linear
+  Linear.Simplex.Util: def Linear.Simplex.isMax
+  Linear.Simplex.Util: def Linear.Simplex.keysSet
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumL
+  Linear.Simplex.Util: def Linear.Simplex.mapAccumLM
+  Linear.Simplex.Util: def Linear.Simplex.mergeRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.minimumBy
+  Linear.Simplex.Util: def Linear.Simplex.restrictKeys
+  Linear.Simplex.Util: def Linear.Simplex.signum
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitAtKey
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.emitted
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.firstOccurrence
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.repeatsFirstKind
+  Linear.Simplex.Util: def Linear.Simplex.simplifySystem.summaries
+  Linear.Simplex.Util: def Linear.Simplex.singleRelationSummary
+  Linear.Simplex.Util: def Linear.Simplex.tableauInDictionaryForm
+  Linear.Simplex.Util: def Linear.Simplex.unions
+  Linear.Simplex.Util: def Linear.Simplex.withoutKeys
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationKind
+  Linear.Simplex.Util: inductive Linear.Simplex.RelationSummary
+== closure of Linear.Simplex.solve_sound: 8259 constants
+axioms, and opaque constants of Linear: #[Classical.choice, Quot.sound, propext]
+sorryAx / ofReduceBool / trustCompiler / reduceBool: #[]
+  module Init: 5264
+  module Linear.Simplex.Proofs.Dict: 37
+  module Linear.Simplex.Proofs.ExceptLemmas: 15
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 10
+  module Linear.Simplex.Proofs.LinearExpr: 124
+  module Linear.Simplex.Proofs.MapLemmas: 64
+  module Linear.Simplex.Proofs.Nonneg: 16
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 26
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 20
+  module Linear.Simplex.Proofs.Pivot: 36
+  module Linear.Simplex.Proofs.Preprocess: 91
+  module Linear.Simplex.Proofs.SimplexPivot: 27
+  module Linear.Simplex.Proofs.SimplifySystem: 56
+  module Linear.Simplex.Proofs.Sound: 20
+  module Linear.Simplex.Proofs.Transforms: 93
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 18
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.Types: 76
+  module Linear.Simplex.Util: 53
+  module Std: 1976
+definitions of the proof files used somewhere in the proof: 44
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.Sat
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.WellFormed
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.extend
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.DictValue.value
+  Linear.Simplex.Proofs.Feasible: def Linear.Simplex.Dict.FeasiblePoint
+  Linear.Simplex.Proofs.Feasible: inductive Linear.Simplex.Dict.Feasible
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.coeff
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.keyBound
+  Linear.Simplex.Proofs.Nonneg: def Linear.Simplex.FeasibleNonneg
+  Linear.Simplex.Proofs.Nonneg: def Linear.Simplex.IsOptimalNonneg
+  Linear.Simplex.Proofs.Nonneg: def Linear.Simplex.IsUnboundedNonneg
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.NonnegSolution
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneFinish
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneStart
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.FeasibleSystem.Represents
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.IsPhaseOneStart
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.phase1System
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.stripRows
+  Linear.Simplex.Proofs.PhaseOneFinish: inductive Linear.Simplex.RemoveInv
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsRow
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsStd
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.WellShaped
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.artCoeff
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.dictRow
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.RowCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.SlackCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.tableauOf
+  Linear.Simplex.Proofs.Preprocess: def Linear.Simplex.Block.casesOn
+  Linear.Simplex.Proofs.Preprocess: def Linear.Simplex.VarTransform.encode
+  Linear.Simplex.Proofs.Preprocess: def Linear.Simplex.encode
+  Linear.Simplex.Proofs.Preprocess: inductive Linear.Simplex.Block
+  Linear.Simplex.Proofs.Preprocess: inductive Linear.Simplex.GenInv
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.RelationKind.Rel
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummariesInv
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummaryOf.casesOn
+  Linear.Simplex.Proofs.SimplifySystem: inductive Linear.Simplex.SummaryOf
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.BoundsHold
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.FreshFor
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.VarTransform.BoundHolds
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.VarTransform.Fresh
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.VarTransform.decode
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.decode
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.transformConstraints
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.transformObjectives
+== closure of Linear.Simplex.twoPhaseSimplex_error: 7570 constants
+axioms, and opaque constants of Linear: #[Classical.choice, Quot.sound, propext]
+sorryAx / ofReduceBool / trustCompiler / reduceBool: #[]
+  module Init: 4852
+  module Linear.Simplex.Proofs.Dict: 35
+  module Linear.Simplex.Proofs.ExceptLemmas: 12
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 9
+  module Linear.Simplex.Proofs.LinearExpr: 108
+  module Linear.Simplex.Proofs.MapLemmas: 56
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 23
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 7
+  module Linear.Simplex.Proofs.Pivot: 36
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplifySystem: 55
+  module Linear.Simplex.Proofs.Sound: 3
+  module Linear.Simplex.Proofs.Termination: 1
+  module Linear.Simplex.Solver.TwoPhase: 83
+  module Linear.Simplex.Spec: 4
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.Types: 65
+  module Linear.Simplex.Util: 53
+  module Std: 1987
+definitions of the proof files used somewhere in the proof: 28
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.Sat
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.WellFormed
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.extend
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.DictValue.value
+  Linear.Simplex.Proofs.Feasible: def Linear.Simplex.Dict.FeasiblePoint
+  Linear.Simplex.Proofs.Feasible: inductive Linear.Simplex.Dict.Feasible
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.coeff
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.keyBound
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.NonnegSolution
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneFinish
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneStart
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.FeasibleSystem.Represents
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.IsPhaseOneStart
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.phase1System
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.stripRows
+  Linear.Simplex.Proofs.PhaseOneFinish: inductive Linear.Simplex.RemoveInv
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsRow
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsStd
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.WellShaped
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.artCoeff
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.dictRow
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.RowCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.SlackCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.tableauOf
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.RelationKind.Rel
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummariesInv
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummaryOf.casesOn
+  Linear.Simplex.Proofs.SimplifySystem: inductive Linear.Simplex.SummaryOf
+== closure of Linear.Simplex.terminates_of_simplexPivot: 7598 constants
+axioms, and opaque constants of Linear: #[Classical.choice, Quot.sound, propext]
+sorryAx / ofReduceBool / trustCompiler / reduceBool: #[]
+  module Init: 4853
+  module Linear.Simplex.Proofs.Dict: 35
+  module Linear.Simplex.Proofs.ExceptLemmas: 15
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 23
+  module Linear.Simplex.Proofs.LinearExpr: 108
+  module Linear.Simplex.Proofs.MapLemmas: 56
+  module Linear.Simplex.Proofs.PhaseOne: 8
+  module Linear.Simplex.Proofs.PhaseOneDefs: 23
+  module Linear.Simplex.Proofs.PhaseOneFinish: 55
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 10
+  module Linear.Simplex.Proofs.Pivot: 36
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplifySystem: 55
+  module Linear.Simplex.Proofs.Sound: 3
+  module Linear.Simplex.Proofs.Termination: 4
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 5
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 2
+  module Linear.Simplex.Types: 65
+  module Linear.Simplex.Util: 53
+  module Std: 1987
+definitions of the proof files used somewhere in the proof: 29
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.Sat
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.WellFormed
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.extend
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.DictValue.value
+  Linear.Simplex.Proofs.Feasible: def Linear.Simplex.Dict.FeasiblePoint
+  Linear.Simplex.Proofs.Feasible: inductive Linear.Simplex.Dict.Feasible
+  Linear.Simplex.Proofs.Fuel: def Linear.Simplex.Refines
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.coeff
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.keyBound
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.NonnegSolution
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneFinish
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneStart
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.FeasibleSystem.Represents
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.IsPhaseOneStart
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.phase1System
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.stripRows
+  Linear.Simplex.Proofs.PhaseOneFinish: inductive Linear.Simplex.RemoveInv
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsRow
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsStd
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.WellShaped
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.artCoeff
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.dictRow
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.RowCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.SlackCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.tableauOf
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.RelationKind.Rel
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummariesInv
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummaryOf.casesOn
+  Linear.Simplex.Proofs.SimplifySystem: inductive Linear.Simplex.SummaryOf
+== closure of Linear.Simplex.solve_correct_of_simplexPivot: 8314 constants
+axioms, and opaque constants of Linear: #[Classical.choice, Quot.sound, propext]
+sorryAx / ofReduceBool / trustCompiler / reduceBool: #[]
+  module Init: 5265
+  module Linear.Simplex.Proofs.Dict: 37
+  module Linear.Simplex.Proofs.ExceptLemmas: 17
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 124
+  module Linear.Simplex.Proofs.MapLemmas: 64
+  module Linear.Simplex.Proofs.Nonneg: 16
+  module Linear.Simplex.Proofs.PhaseOne: 10
+  module Linear.Simplex.Proofs.PhaseOneDefs: 26
+  module Linear.Simplex.Proofs.PhaseOneFinish: 56
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.PhaseTwo: 25
+  module Linear.Simplex.Proofs.Pivot: 36
+  module Linear.Simplex.Proofs.Preprocess: 91
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplifySystem: 56
+  module Linear.Simplex.Proofs.Sound: 20
+  module Linear.Simplex.Proofs.Termination: 5
+  module Linear.Simplex.Proofs.Transforms: 93
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 18
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 5
+  module Linear.Simplex.Types: 76
+  module Linear.Simplex.Util: 53
+  module Std: 1989
+definitions of the proof files used somewhere in the proof: 45
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.Sat
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.WellFormed
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.Dict.extend
+  Linear.Simplex.Proofs.Dict: def Linear.Simplex.DictValue.value
+  Linear.Simplex.Proofs.Feasible: def Linear.Simplex.Dict.FeasiblePoint
+  Linear.Simplex.Proofs.Feasible: inductive Linear.Simplex.Dict.Feasible
+  Linear.Simplex.Proofs.Fuel: def Linear.Simplex.Refines
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.coeff
+  Linear.Simplex.Proofs.LinearExpr: def Linear.Simplex.keyBound
+  Linear.Simplex.Proofs.Nonneg: def Linear.Simplex.FeasibleNonneg
+  Linear.Simplex.Proofs.Nonneg: def Linear.Simplex.IsOptimalNonneg
+  Linear.Simplex.Proofs.Nonneg: def Linear.Simplex.IsUnboundedNonneg
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.NonnegSolution
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneFinish
+  Linear.Simplex.Proofs.PhaseOneDefs: def Linear.Simplex.phaseOneStart
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.FeasibleSystem.Represents
+  Linear.Simplex.Proofs.PhaseOneDefs: inductive Linear.Simplex.IsPhaseOneStart
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.phase1System
+  Linear.Simplex.Proofs.PhaseOneFinish: def Linear.Simplex.stripRows
+  Linear.Simplex.Proofs.PhaseOneFinish: inductive Linear.Simplex.RemoveInv
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsRow
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.IsStd
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.WellShaped
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.artCoeff
+  Linear.Simplex.Proofs.PhaseOneRows: def Linear.Simplex.dictRow
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.RowCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.SlackCompat
+  Linear.Simplex.Proofs.PhaseOneStart: def Linear.Simplex.tableauOf
+  Linear.Simplex.Proofs.Preprocess: def Linear.Simplex.Block.casesOn
+  Linear.Simplex.Proofs.Preprocess: def Linear.Simplex.VarTransform.encode
+  Linear.Simplex.Proofs.Preprocess: def Linear.Simplex.encode
+  Linear.Simplex.Proofs.Preprocess: inductive Linear.Simplex.Block
+  Linear.Simplex.Proofs.Preprocess: inductive Linear.Simplex.GenInv
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.RelationKind.Rel
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummariesInv
+  Linear.Simplex.Proofs.SimplifySystem: def Linear.Simplex.SummaryOf.casesOn
+  Linear.Simplex.Proofs.SimplifySystem: inductive Linear.Simplex.SummaryOf
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.BoundsHold
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.FreshFor
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.VarTransform.BoundHolds
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.VarTransform.Fresh
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.VarTransform.decode
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.decode
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.transformConstraints
+  Linear.Simplex.Proofs.Transforms: def Linear.Simplex.transformObjectives
+== inventory
+  Linear.Simplex.Proofs.LinearExpr theorem: 1
+  Linear.Simplex.Proofs.PhaseTwo theorem: 24
+  Linear.Simplex.Proofs.Sound theorem: 15
+  Linear.Simplex.Proofs.Termination theorem: 4
+  internal: 13
+instances declared in the new modules: []
+simp lemmas among them: #[]
+TYPE Linear.Simplex.FeasibleSystem.Represents.exists_feasibleNonneg #456595858 levels []
+∀ {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {fs : FeasibleSystem},
+  fs.Represents reserved cs → ∀ (objs : List ObjectiveFunction), ∃ y, FeasibleNonneg objs cs y
+TYPE Linear.Simplex.FeasibleSystem.Represents.exists_feasiblePoint_phase2 #848978948 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {y : Assignment},
+        NonnegSolution cs y →
+          ∃ x,
+            Dict.FeasiblePoint fs.objectiveVar
+                (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) x ∧
+              x fs.objectiveVar = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) y
+TYPE Linear.Simplex.FeasibleSystem.Represents.feasible_insert_phase2ObjectiveRow #537859956 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      Dict.Feasible fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
+TYPE Linear.Simplex.FeasibleSystem.Represents.holds_of_feasiblePoint_phase2 #1521246678 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {x : Assignment},
+        Dict.FeasiblePoint fs.objectiveVar
+            (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) x →
+          (∀ (c : PolyConstraint), c ∈ cs → PolyConstraint.Holds x c) ∧
+            x fs.objectiveVar = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x
+TYPE Linear.Simplex.FeasibleSystem.Represents.objectiveVar_not_mem #3167804887 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) → ¬fs.objectiveVar ∈ obj.objective
+TYPE Linear.Simplex.coeff_phase2ObjectiveRow_eq_zero #3099477282 levels []
+∀ {d : Dict} {b : Var} (obj : ObjectiveFunction),
+  (∀ (v : Var) (row : DictValue), d[v]? = some row → coeff row.varMapSum b = 0) →
+    b ∈ d ∨ ¬b ∈ obj.objective → coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj d).varMapSum b = 0
+TYPE Linear.Simplex.evalLinear_signedObjective #1568221983 levels []
+∀ (obj : ObjectiveFunction) (x : Assignment),
+  evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x =
+    if isMax obj = true then obj.value x else -obj.value x
+TYPE Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok #1217681107 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∃ z d,
+        Dict.Feasible z d ∧
+          z ∈ d ∧
+            ∀ (fuel : Nat),
+              (∃ r, simplexPivot fuel z d = Except.ok r) → ∃ o, optimizeFeasibleSystem fuel obj fs = Except.ok o
+TYPE Linear.Simplex.exists_displayResults_eq_optimal #3258489672 levels []
+∀ (obj : ObjectiveFunction) (slack art : List Var) (z : Var) (d : Dict),
+  ∃ m,
+    optimizeFeasibleSystem.displayResults obj slack art z d = OptimisationOutcome.optimal m ∧
+      ∀ (v : Var), v ≠ z → assignmentOf m v = if v ∈ slack ∨ v ∈ art then 0 else d.extend (fun x => 0) v
+TYPE Linear.Simplex.exists_fuel_forall_mem #4048552106 levels []
+∀ {α : Type} {P : Nat → α → Prop},
+  (∀ {fuel fuel' : Nat} {a : α}, fuel ≤ fuel' → P fuel a → P fuel' a) →
+    ∀ (l : List α), (∀ (a : α), a ∈ l → ∃ fuel, P fuel a) → ∃ fuel, ∀ (a : α), a ∈ l → P fuel a
+TYPE Linear.Simplex.exists_of_mem_objectiveResults #304640343 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∃ tObjs tCs ts reserved fs tObj outcome,
+          preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts) ∧
+            (∀ (o : ObjectiveFunction), o ∈ tObjs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) ∧
+              fs.Represents reserved tCs ∧
+                (r.objectiveFunction, tObj) ∈ objs.zip tObjs ∧
+                  optimizeFeasibleSystem fuel tObj fs = Except.ok outcome ∧
+                    r.outcome = postprocess (collectAllVars objs cs) ts outcome
+TYPE Linear.Simplex.exists_of_mem_of_optimizeAllObjectives_eq_ok #2291944760 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)} {rs : List ObjectiveResult},
+  optimizeAllObjectives fuel vars ts fs pairs = Except.ok rs →
+    ∀ {r : ObjectiveResult},
+      r ∈ rs →
+        ∃ pair,
+          pair ∈ pairs ∧
+            ∃ outcome,
+              optimizeFeasibleSystem fuel pair.snd fs = Except.ok outcome ∧
+                r = { objectiveFunction := pair.fst, outcome := postprocess vars ts outcome }
+TYPE Linear.Simplex.exists_of_optimizeAllObjectives_eq_error #1234549791 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)} {err : SolverError},
+  optimizeAllObjectives fuel vars ts fs pairs = Except.error err →
+    ∃ pair, pair ∈ pairs ∧ optimizeFeasibleSystem fuel pair.snd fs = Except.error err
+TYPE Linear.Simplex.exists_reserved_twoPhaseSimplex_iff #1058592271 levels []
+∀ {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {tObjs : List ObjectiveFunction}
+  {tCs : List PolyConstraint} {ts : List VarTransform},
+  preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts) →
+    ∃ reserved,
+      (∀ (o : ObjectiveFunction), o ∈ tObjs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) ∧
+        (∀ (fuel : Nat) (result : SimplexResult),
+            twoPhaseSimplex fuel dm objs cs = Except.ok result ↔
+              findFeasibleSolutionReserving fuel reserved tCs = Except.ok none ∧
+                  result = { feasibleSystem := none, objectiveResults := [] } ∨
+                ∃ fs rs,
+                  findFeasibleSolutionReserving fuel reserved tCs = Except.ok (some fs) ∧
+                    optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = Except.ok rs ∧
+                      result = { feasibleSystem := some fs, objectiveResults := rs }) ∧
+          ∀ (fuel : Nat) (err : SolverError),
+            twoPhaseSimplex fuel dm objs cs = Except.error err ↔
+              findFeasibleSolutionReserving fuel reserved tCs = Except.error err ∨
+                ∃ fs,
+                  findFeasibleSolutionReserving fuel reserved tCs = Except.ok (some fs) ∧
+                    optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = Except.error err
+TYPE Linear.Simplex.foldr_induction #1277689569 levels [u]
+∀ {σ : Type u} (expr : VarLitMapSum) (step : Var → SimplexNum → σ → σ) (init : σ) (P : σ → Prop),
+  P init →
+    (∀ (v : Var) (c : SimplexNum) (acc : σ), expr[v]? = some c → P acc → P (step v c acc)) →
+      P (Std.TreeMap.foldr step init expr)
+TYPE Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok #308989119 levels []
+∀ {fuel : Nat} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {fs : FeasibleSystem}
+  {objs : List ObjectiveFunction} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (o : ObjectiveFunction), o ∈ objs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) →
+      obj ∈ objs →
+        ∀ {m : VarLitMap},
+          optimizeFeasibleSystem fuel obj fs = Except.ok (OptimisationOutcome.optimal m) →
+            IsOptimalNonneg objs cs obj (assignmentOf m)
+TYPE Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok #3139068460 levels []
+∀ {fuel : Nat} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {fs : FeasibleSystem}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved) →
+      optimizeFeasibleSystem fuel obj fs = Except.ok OptimisationOutcome.unbounded →
+        ∀ (objs : List ObjectiveFunction), IsUnboundedNonneg objs cs obj
+TYPE Linear.Simplex.map_objectiveFunction_of_optimizeAllObjectives_eq_ok #153122291 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)} {rs : List ObjectiveResult},
+  optimizeAllObjectives fuel vars ts fs pairs = Except.ok rs →
+    List.map (fun x => x.objectiveFunction) rs = List.map Prod.fst pairs
+TYPE Linear.Simplex.mem_signedObjective #1612354038 levels []
+∀ (obj : ObjectiveFunction) (v : Var),
+  v ∈ optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj ↔ v ∈ obj.objective
+TYPE Linear.Simplex.not_feasibleNonneg_of_findFeasibleSolutionReserving_eq_none #536280115 levels []
+∀ {fuel : Nat} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint},
+  findFeasibleSolutionReserving fuel reserved cs = Except.ok none →
+    ∀ (objs : List ObjectiveFunction) (y : Assignment), ¬FeasibleNonneg objs cs y
+TYPE Linear.Simplex.optimizeAllObjectives_eq_ok_of_forall #2925349476 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)},
+  (∀ (pair : ObjectiveFunction × ObjectiveFunction),
+      pair ∈ pairs → ∃ o, optimizeFeasibleSystem fuel pair.snd fs = Except.ok o) →
+    ∃ rs, optimizeAllObjectives fuel vars ts fs pairs = Except.ok rs
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_error #3707184506 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem} {err : SolverError},
+  optimizeFeasibleSystem fuel obj fs = Except.error err ↔
+    simplexPivot fuel fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+      Except.error err
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok #2366553162 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem} {r : Option Dict},
+  simplexPivot fuel fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+      Except.ok r →
+    ∃ o, optimizeFeasibleSystem fuel obj fs = Except.ok o
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_ok_optimal #529316152 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem} {m : VarLitMap},
+  optimizeFeasibleSystem fuel obj fs = Except.ok (OptimisationOutcome.optimal m) ↔
+    ∃ d',
+      simplexPivot fuel fs.objectiveVar
+            (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+          Except.ok (some d') ∧
+        optimizeFeasibleSystem.displayResults obj fs.slackVars fs.artificialVars fs.objectiveVar d' =
+          OptimisationOutcome.optimal m
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_ok_unbounded #2300290877 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem},
+  optimizeFeasibleSystem fuel obj fs = Except.ok OptimisationOutcome.unbounded ↔
+    simplexPivot fuel fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+      Except.ok none
+TYPE Linear.Simplex.optimizeFeasibleSystem_error #833390074 levels []
+∀ {fuel : Nat} {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {err : SolverError}, optimizeFeasibleSystem fuel obj fs = Except.error err → err = SolverError.outOfFuel
+TYPE Linear.Simplex.optimizeFeasibleSystem_optimal #562011005 levels []
+∀ {fuel : Nat} {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {m : VarLitMap},
+        optimizeFeasibleSystem fuel obj fs = Except.ok (OptimisationOutcome.optimal m) →
+          (∀ (c : PolyConstraint), c ∈ cs → PolyConstraint.Holds (assignmentOf m) c) ∧
+            (∀ (v : Var), v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
+              ∀ (y : Assignment), NonnegSolution cs y → obj.NoWorse (assignmentOf m) y
+TYPE Linear.Simplex.optimizeFeasibleSystem_unbounded #761249507 levels []
+∀ {fuel : Nat} {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      optimizeFeasibleSystem fuel obj fs = Except.ok OptimisationOutcome.unbounded →
+        ∀ (bound : SimplexNum), ∃ y, NonnegSolution cs y ∧ obj.Beats y bound
+TYPE Linear.Simplex.optimizeOne_eq_ok #2410961672 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pair : ObjectiveFunction × ObjectiveFunction} {r : ObjectiveResult},
+  optimizeAllObjectives.optimizeOne fuel vars ts fs pair = Except.ok r ↔
+    ∃ outcome,
+      optimizeFeasibleSystem fuel pair.snd fs = Except.ok outcome ∧
+        r = { objectiveFunction := pair.fst, outcome := postprocess vars ts outcome }
+TYPE Linear.Simplex.solve_correct_of_simplexPivot #3873398659 levels []
+(∀ (z : Var) (d : Dict), Dict.Feasible z d → z ∈ d → ∃ fuel r, simplexPivot fuel z d = Except.ok r) → Correct solve
+TYPE Linear.Simplex.solve_sound #1460439368 levels []
+∀ (fuel : Nat), Sound (solve fuel)
+TYPE Linear.Simplex.terminates_of_simplexPivot #2426100978 levels []
+(∀ (z : Var) (d : Dict), Dict.Feasible z d → z ∈ d → ∃ fuel r, simplexPivot fuel z d = Except.ok r) → Terminates solve
+TYPE Linear.Simplex.twoPhaseSimplex_eq_ok_cases #2417295805 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∃ tObjs tCs ts reserved,
+      preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts) ∧
+        (∀ (o : ObjectiveFunction), o ∈ tObjs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) ∧
+          (findFeasibleSolutionReserving fuel reserved tCs = Except.ok none ∧
+              result = { feasibleSystem := none, objectiveResults := [] } ∨
+            ∃ fs rs,
+              fs.Represents reserved tCs ∧
+                optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = Except.ok rs ∧
+                  result = { feasibleSystem := some fs, objectiveResults := rs })
+TYPE Linear.Simplex.twoPhaseSimplex_error #4228320224 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {err : SolverError},
+  twoPhaseSimplex fuel dm objs cs = Except.error err → err = SolverError.outOfFuel
+TYPE Linear.Simplex.twoPhaseSimplex_feasible #3382925271 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result → result.feasibleSystem.isSome = true → ∃ x, Feasible dm objs cs x
+TYPE Linear.Simplex.twoPhaseSimplex_infeasible #2952848256 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.feasibleSystem = none → ∀ (x : Assignment), ¬Feasible dm objs cs x
+TYPE Linear.Simplex.twoPhaseSimplex_keys #3808514569 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∀ {m : VarLitMap}, r.outcome = OptimisationOutcome.optimal m → ∀ (var : Var), var ∈ m → Mentions objs cs var
+TYPE Linear.Simplex.twoPhaseSimplex_objectives #224467847 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.feasibleSystem.isSome = true → List.map (fun x => x.objectiveFunction) result.objectiveResults = objs
+TYPE Linear.Simplex.twoPhaseSimplex_optimal #1878516627 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∀ {m : VarLitMap},
+          r.outcome = OptimisationOutcome.optimal m → IsOptimal dm objs cs r.objectiveFunction (assignmentOf m)
+TYPE Linear.Simplex.twoPhaseSimplex_optimal_and_keys #832257449 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∀ {m : VarLitMap},
+          r.outcome = OptimisationOutcome.optimal m →
+            IsOptimal dm objs cs r.objectiveFunction (assignmentOf m) ∧ ∀ (var : Var), var ∈ m → Mentions objs cs var
+TYPE Linear.Simplex.twoPhaseSimplex_unbounded #322488019 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        r.outcome = OptimisationOutcome.unbounded → IsUnbounded dm objs cs r.objectiveFunction
+TYPE Linear.Simplex.value_phase2ObjectiveRow #4170942905 levels []
+∀ (obj : ObjectiveFunction) (d : Dict) (x : Assignment),
+  (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x =
+    evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) (d.extend x)
+TYPE Linear.Simplex.value_phase2ObjectiveRow_of_sat #1429155296 levels []
+∀ {d : Dict} {z : Var} {obj : ObjectiveFunction},
+  ¬z ∈ obj.objective →
+    ∀ {x : Assignment},
+      Dict.Sat (Std.TreeMap.erase d z) x →
+        (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x =
+          evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x
+TYPE Linear.Simplex.value_phase2ObjectiveRow_substitute #602907676 levels []
+∀ (d : Dict) (x : Assignment) (v : Var) (c : SimplexNum) (acc : DictValue),
+  (optimizeFeasibleSystem.phase2ObjectiveRow.substitute d v c acc).value x = acc.value x + c * d.extend x v

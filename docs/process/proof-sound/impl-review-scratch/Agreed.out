@@ -1,0 +1,271 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-sound'
+TYPE Linear.Simplex.FeasibleSystem.Represents.exists_feasibleNonneg #456595858 levels []
+∀ {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {fs : FeasibleSystem},
+  fs.Represents reserved cs → ∀ (objs : List ObjectiveFunction), ∃ y, FeasibleNonneg objs cs y
+TYPE Linear.Simplex.FeasibleSystem.Represents.exists_feasiblePoint_phase2 #848978948 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {y : Assignment},
+        NonnegSolution cs y →
+          ∃ x,
+            Dict.FeasiblePoint fs.objectiveVar
+                (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) x ∧
+              x fs.objectiveVar = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) y
+TYPE Linear.Simplex.FeasibleSystem.Represents.feasible_insert_phase2ObjectiveRow #537859956 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      Dict.Feasible fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
+TYPE Linear.Simplex.FeasibleSystem.Represents.holds_of_feasiblePoint_phase2 #1521246678 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {x : Assignment},
+        Dict.FeasiblePoint fs.objectiveVar
+            (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) x →
+          (∀ (c : PolyConstraint), c ∈ cs → PolyConstraint.Holds x c) ∧
+            x fs.objectiveVar = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x
+TYPE Linear.Simplex.FeasibleSystem.Represents.objectiveVar_not_mem #3167804887 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) → ¬fs.objectiveVar ∈ obj.objective
+TYPE Linear.Simplex.coeff_phase2ObjectiveRow_eq_zero #3099477282 levels []
+∀ {d : Dict} {b : Var} (obj : ObjectiveFunction),
+  (∀ (v : Var) (row : DictValue), d[v]? = some row → coeff row.varMapSum b = 0) →
+    b ∈ d ∨ ¬b ∈ obj.objective → coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj d).varMapSum b = 0
+TYPE Linear.Simplex.evalLinear_signedObjective #1568221983 levels []
+∀ (obj : ObjectiveFunction) (x : Assignment),
+  evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x =
+    if isMax obj = true then obj.value x else -obj.value x
+TYPE Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok #1217681107 levels []
+∀ {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∃ z d,
+        Dict.Feasible z d ∧
+          z ∈ d ∧
+            ∀ (fuel : Nat),
+              (∃ r, simplexPivot fuel z d = Except.ok r) → ∃ o, optimizeFeasibleSystem fuel obj fs = Except.ok o
+TYPE Linear.Simplex.exists_displayResults_eq_optimal #3258489672 levels []
+∀ (obj : ObjectiveFunction) (slack art : List Var) (z : Var) (d : Dict),
+  ∃ m,
+    optimizeFeasibleSystem.displayResults obj slack art z d = OptimisationOutcome.optimal m ∧
+      ∀ (v : Var), v ≠ z → assignmentOf m v = if v ∈ slack ∨ v ∈ art then 0 else d.extend (fun x => 0) v
+TYPE Linear.Simplex.exists_fuel_forall_mem #4048552106 levels []
+∀ {α : Type} {P : Nat → α → Prop},
+  (∀ {fuel fuel' : Nat} {a : α}, fuel ≤ fuel' → P fuel a → P fuel' a) →
+    ∀ (l : List α), (∀ (a : α), a ∈ l → ∃ fuel, P fuel a) → ∃ fuel, ∀ (a : α), a ∈ l → P fuel a
+TYPE Linear.Simplex.exists_of_mem_objectiveResults #304640343 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∃ tObjs tCs ts reserved fs tObj outcome,
+          preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts) ∧
+            (∀ (o : ObjectiveFunction), o ∈ tObjs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) ∧
+              fs.Represents reserved tCs ∧
+                (r.objectiveFunction, tObj) ∈ objs.zip tObjs ∧
+                  optimizeFeasibleSystem fuel tObj fs = Except.ok outcome ∧
+                    r.outcome = postprocess (collectAllVars objs cs) ts outcome
+TYPE Linear.Simplex.exists_of_mem_of_optimizeAllObjectives_eq_ok #2291944760 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)} {rs : List ObjectiveResult},
+  optimizeAllObjectives fuel vars ts fs pairs = Except.ok rs →
+    ∀ {r : ObjectiveResult},
+      r ∈ rs →
+        ∃ pair,
+          pair ∈ pairs ∧
+            ∃ outcome,
+              optimizeFeasibleSystem fuel pair.snd fs = Except.ok outcome ∧
+                r = { objectiveFunction := pair.fst, outcome := postprocess vars ts outcome }
+TYPE Linear.Simplex.exists_of_optimizeAllObjectives_eq_error #1234549791 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)} {err : SolverError},
+  optimizeAllObjectives fuel vars ts fs pairs = Except.error err →
+    ∃ pair, pair ∈ pairs ∧ optimizeFeasibleSystem fuel pair.snd fs = Except.error err
+TYPE Linear.Simplex.exists_reserved_twoPhaseSimplex_iff #1058592271 levels []
+∀ {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {tObjs : List ObjectiveFunction}
+  {tCs : List PolyConstraint} {ts : List VarTransform},
+  preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts) →
+    ∃ reserved,
+      (∀ (o : ObjectiveFunction), o ∈ tObjs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) ∧
+        (∀ (fuel : Nat) (result : SimplexResult),
+            twoPhaseSimplex fuel dm objs cs = Except.ok result ↔
+              findFeasibleSolutionReserving fuel reserved tCs = Except.ok none ∧
+                  result = { feasibleSystem := none, objectiveResults := [] } ∨
+                ∃ fs rs,
+                  findFeasibleSolutionReserving fuel reserved tCs = Except.ok (some fs) ∧
+                    optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = Except.ok rs ∧
+                      result = { feasibleSystem := some fs, objectiveResults := rs }) ∧
+          ∀ (fuel : Nat) (err : SolverError),
+            twoPhaseSimplex fuel dm objs cs = Except.error err ↔
+              findFeasibleSolutionReserving fuel reserved tCs = Except.error err ∨
+                ∃ fs,
+                  findFeasibleSolutionReserving fuel reserved tCs = Except.ok (some fs) ∧
+                    optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = Except.error err
+TYPE Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok #308989119 levels []
+∀ {fuel : Nat} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {fs : FeasibleSystem}
+  {objs : List ObjectiveFunction} {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (o : ObjectiveFunction), o ∈ objs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) →
+      obj ∈ objs →
+        ∀ {m : VarLitMap},
+          optimizeFeasibleSystem fuel obj fs = Except.ok (OptimisationOutcome.optimal m) →
+            IsOptimalNonneg objs cs obj (assignmentOf m)
+TYPE Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok #3139068460 levels []
+∀ {fuel : Nat} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint} {fs : FeasibleSystem}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved) →
+      optimizeFeasibleSystem fuel obj fs = Except.ok OptimisationOutcome.unbounded →
+        ∀ (objs : List ObjectiveFunction), IsUnboundedNonneg objs cs obj
+TYPE Linear.Simplex.map_objectiveFunction_of_optimizeAllObjectives_eq_ok #153122291 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)} {rs : List ObjectiveResult},
+  optimizeAllObjectives fuel vars ts fs pairs = Except.ok rs →
+    List.map (fun x => x.objectiveFunction) rs = List.map Prod.fst pairs
+TYPE Linear.Simplex.mem_signedObjective #1612354038 levels []
+∀ (obj : ObjectiveFunction) (v : Var),
+  v ∈ optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj ↔ v ∈ obj.objective
+TYPE Linear.Simplex.not_feasibleNonneg_of_findFeasibleSolutionReserving_eq_none #536280115 levels []
+∀ {fuel : Nat} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint},
+  findFeasibleSolutionReserving fuel reserved cs = Except.ok none →
+    ∀ (objs : List ObjectiveFunction) (y : Assignment), ¬FeasibleNonneg objs cs y
+TYPE Linear.Simplex.optimizeAllObjectives_eq_ok_of_forall #2925349476 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pairs : List (ObjectiveFunction × ObjectiveFunction)},
+  (∀ (pair : ObjectiveFunction × ObjectiveFunction),
+      pair ∈ pairs → ∃ o, optimizeFeasibleSystem fuel pair.snd fs = Except.ok o) →
+    ∃ rs, optimizeAllObjectives fuel vars ts fs pairs = Except.ok rs
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_error #3707184506 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem} {err : SolverError},
+  optimizeFeasibleSystem fuel obj fs = Except.error err ↔
+    simplexPivot fuel fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+      Except.error err
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok #2366553162 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem} {r : Option Dict},
+  simplexPivot fuel fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+      Except.ok r →
+    ∃ o, optimizeFeasibleSystem fuel obj fs = Except.ok o
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_ok_optimal #529316152 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem} {m : VarLitMap},
+  optimizeFeasibleSystem fuel obj fs = Except.ok (OptimisationOutcome.optimal m) ↔
+    ∃ d',
+      simplexPivot fuel fs.objectiveVar
+            (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+          Except.ok (some d') ∧
+        optimizeFeasibleSystem.displayResults obj fs.slackVars fs.artificialVars fs.objectiveVar d' =
+          OptimisationOutcome.optimal m
+TYPE Linear.Simplex.optimizeFeasibleSystem_eq_ok_unbounded #2300290877 levels []
+∀ {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem},
+  optimizeFeasibleSystem fuel obj fs = Except.ok OptimisationOutcome.unbounded ↔
+    simplexPivot fuel fs.objectiveVar
+        (Std.TreeMap.insert fs.dict fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) =
+      Except.ok none
+TYPE Linear.Simplex.optimizeFeasibleSystem_error #833390074 levels []
+∀ {fuel : Nat} {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {err : SolverError}, optimizeFeasibleSystem fuel obj fs = Except.error err → err = SolverError.outOfFuel
+TYPE Linear.Simplex.optimizeFeasibleSystem_optimal #562011005 levels []
+∀ {fuel : Nat} {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      ∀ {m : VarLitMap},
+        optimizeFeasibleSystem fuel obj fs = Except.ok (OptimisationOutcome.optimal m) →
+          (∀ (c : PolyConstraint), c ∈ cs → PolyConstraint.Holds (assignmentOf m) c) ∧
+            (∀ (v : Var), v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
+              ∀ (y : Assignment), NonnegSolution cs y → obj.NoWorse (assignmentOf m) y
+TYPE Linear.Simplex.optimizeFeasibleSystem_unbounded #761249507 levels []
+∀ {fuel : Nat} {fs : FeasibleSystem} {reserved : Std.TreeSet Var compare} {cs : List PolyConstraint}
+  {obj : ObjectiveFunction},
+  fs.Represents reserved cs →
+    (∀ (v : Var), v ∈ obj.objective → v ∈ reserved ∨ ∃ c, c ∈ cs ∧ v ∈ c.lhs) →
+      optimizeFeasibleSystem fuel obj fs = Except.ok OptimisationOutcome.unbounded →
+        ∀ (bound : SimplexNum), ∃ y, NonnegSolution cs y ∧ obj.Beats y bound
+TYPE Linear.Simplex.optimizeOne_eq_ok #2410961672 levels []
+∀ {fuel : Nat} {vars : Std.TreeSet Var compare} {ts : List VarTransform} {fs : FeasibleSystem}
+  {pair : ObjectiveFunction × ObjectiveFunction} {r : ObjectiveResult},
+  optimizeAllObjectives.optimizeOne fuel vars ts fs pair = Except.ok r ↔
+    ∃ outcome,
+      optimizeFeasibleSystem fuel pair.snd fs = Except.ok outcome ∧
+        r = { objectiveFunction := pair.fst, outcome := postprocess vars ts outcome }
+TYPE Linear.Simplex.solve_correct_of_simplexPivot #3873398659 levels []
+(∀ (z : Var) (d : Dict), Dict.Feasible z d → z ∈ d → ∃ fuel r, simplexPivot fuel z d = Except.ok r) → Correct solve
+TYPE Linear.Simplex.solve_sound #1460439368 levels []
+∀ (fuel : Nat), Sound (solve fuel)
+TYPE Linear.Simplex.terminates_of_simplexPivot #2426100978 levels []
+(∀ (z : Var) (d : Dict), Dict.Feasible z d → z ∈ d → ∃ fuel r, simplexPivot fuel z d = Except.ok r) → Terminates solve
+TYPE Linear.Simplex.twoPhaseSimplex_eq_ok_cases #2417295805 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∃ tObjs tCs ts reserved,
+      preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts) ∧
+        (∀ (o : ObjectiveFunction), o ∈ tObjs → ∀ (v : Var), v ∈ o.objective → v ∈ reserved) ∧
+          (findFeasibleSolutionReserving fuel reserved tCs = Except.ok none ∧
+              result = { feasibleSystem := none, objectiveResults := [] } ∨
+            ∃ fs rs,
+              fs.Represents reserved tCs ∧
+                optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = Except.ok rs ∧
+                  result = { feasibleSystem := some fs, objectiveResults := rs })
+TYPE Linear.Simplex.twoPhaseSimplex_error #4228320224 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {err : SolverError},
+  twoPhaseSimplex fuel dm objs cs = Except.error err → err = SolverError.outOfFuel
+TYPE Linear.Simplex.twoPhaseSimplex_feasible #3382925271 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result → result.feasibleSystem.isSome = true → ∃ x, Feasible dm objs cs x
+TYPE Linear.Simplex.twoPhaseSimplex_infeasible #2952848256 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.feasibleSystem = none → ∀ (x : Assignment), ¬Feasible dm objs cs x
+TYPE Linear.Simplex.twoPhaseSimplex_keys #3808514569 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∀ {m : VarLitMap}, r.outcome = OptimisationOutcome.optimal m → ∀ (var : Var), var ∈ m → Mentions objs cs var
+TYPE Linear.Simplex.twoPhaseSimplex_objectives #224467847 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.feasibleSystem.isSome = true → List.map (fun x => x.objectiveFunction) result.objectiveResults = objs
+TYPE Linear.Simplex.twoPhaseSimplex_optimal #1878516627 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∀ {m : VarLitMap},
+          r.outcome = OptimisationOutcome.optimal m → IsOptimal dm objs cs r.objectiveFunction (assignmentOf m)
+TYPE Linear.Simplex.twoPhaseSimplex_optimal_and_keys #832257449 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        ∀ {m : VarLitMap},
+          r.outcome = OptimisationOutcome.optimal m →
+            IsOptimal dm objs cs r.objectiveFunction (assignmentOf m) ∧ ∀ (var : Var), var ∈ m → Mentions objs cs var
+TYPE Linear.Simplex.twoPhaseSimplex_unbounded #322488019 levels []
+∀ {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyConstraint} {result : SimplexResult},
+  twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    ∀ {r : ObjectiveResult},
+      r ∈ result.objectiveResults →
+        r.outcome = OptimisationOutcome.unbounded → IsUnbounded dm objs cs r.objectiveFunction
+TYPE Linear.Simplex.value_phase2ObjectiveRow #4170942905 levels []
+∀ (obj : ObjectiveFunction) (d : Dict) (x : Assignment),
+  (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x =
+    evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) (d.extend x)
+TYPE Linear.Simplex.value_phase2ObjectiveRow_of_sat #1429155296 levels []
+∀ {d : Dict} {z : Var} (obj : ObjectiveFunction),
+  ¬z ∈ obj.objective →
+    ∀ {x : Assignment},
+      Dict.Sat (Std.TreeMap.erase d z) x →
+        (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x =
+          evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x
+TYPE Linear.Simplex.value_phase2ObjectiveRow_substitute #602907676 levels []
+∀ (d : Dict) (x : Assignment) (v : Var) (c : SimplexNum) (acc : DictValue),
+  (optimizeFeasibleSystem.phase2ObjectiveRow.substitute d v c acc).value x = acc.value x + c * d.extend x v

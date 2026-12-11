@@ -1,0 +1,19 @@
+agreed statements: 43 ; library theorems: 44
+identical type (pretty-printed text and hash): 42
+in the agreed list, missing from the library: []
+in the library, not in the agreed list: ['Linear.Simplex.foldr_induction']
+DIFFERS: Linear.Simplex.value_phase2ObjectiveRow_of_sat
+  agreed : Linear.Simplex.value_phase2ObjectiveRow_of_sat #1429155296 levels []
+    ∀ {d : Dict} {z : Var} (obj : ObjectiveFunction),
+      ¬z ∈ obj.objective →
+        ∀ {x : Assignment},
+          Dict.Sat (Std.TreeMap.erase d z) x →
+            (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x =
+              evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x
+  library: Linear.Simplex.value_phase2ObjectiveRow_of_sat #1429155296 levels []
+    ∀ {d : Dict} {z : Var} {obj : ObjectiveFunction},
+      ¬z ∈ obj.objective →
+        ∀ {x : Assignment},
+          Dict.Sat (Std.TreeMap.erase d z) x →
+            (optimizeFeasibleSystem.phase2ObjectiveRow obj d).value x =
+              evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x

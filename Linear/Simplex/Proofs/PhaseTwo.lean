@@ -102,7 +102,8 @@ once and displays the last dictionary.
    variable, an artificial variable or the objective variable.
 5. **`optimizeFeasibleSystem`, taken apart**: four statements that say which
    answer of the one run of `simplexPivot` gives which answer of phase two.
-   They are the only place where `optimizeFeasibleSystem` is unfolded.
+   They are the only place outside `Proofs/Fuel.lean` where
+   `optimizeFeasibleSystem` is unfolded.
 6. **The main theorems**: `simplexPivot_optimal`, `simplexPivot_unbounded` and
    `simplexPivot_error` on the start dictionary, carried to the problem by 3
    and 4.
@@ -370,7 +371,8 @@ end Display
 /-! ## `optimizeFeasibleSystem`, taken apart
 
 It is one run of `simplexPivot` on the start dictionary and a `pure`. These
-four statements are the only place where it is unfolded. -/
+four statements are the only place outside `Proofs/Fuel.lean` where it is
+unfolded. -/
 
 section Inversion
 
@@ -566,8 +568,8 @@ end Main
 
 A `mapM` of `optimizeOne` over the pairs (original objective, transformed
 objective). `optimizeOne` runs phase two for the transformed objective and
-postprocesses the outcome. These five statements are the only place where the
-two are unfolded. -/
+postprocesses the outcome. These five statements are the only place outside
+`Proofs/Fuel.lean` where the two are unfolded. -/
 
 section AllObjectives
 

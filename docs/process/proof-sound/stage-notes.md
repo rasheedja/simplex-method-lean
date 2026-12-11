@@ -45,8 +45,11 @@ terms of the transformed problem, `twoPhaseSimplex_eq_ok_cases`,
 the end. No statement differs from Revision 2 and the round-2 review; the
 proofs are the scratch's, which had no bare `simp` here, with two over-long
 lines rewrapped. The module doc says what is proved (every answer true, for
-every fuel) and what is not (that an answer is given; `solve_sound 0` is about
-a solver that never answers).
+every fuel) and what is not (that an answer is given; with fuel 0 the solver
+answers only the problems it can decide without pivoting, and `solve_sound 0`
+says only that those few answers are true). (This sentence first said that
+`solve 0` never answers, which is false; corrected after review round 1,
+finding 1, with the module doc.)
 
 ## Stage 4: `Proofs/Termination.lean`
 

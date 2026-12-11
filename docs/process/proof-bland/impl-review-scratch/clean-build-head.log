@@ -1,0 +1,43 @@
+# clean export of fd728b2 (git archive), nix develop -c lake build
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-bland/81cf0114-91a9-4473-9855-e21d8f02a87c/scratchpad/export-head'
+✔ [2/62] Built Linear.Simplex.Proofs.ExceptLemmas (241ms)
+✔ [4/62] Built Linear.Simplex.Types (343ms)
+✔ [6/62] Built Linear.Simplex.Spec (201ms)
+✔ [8/62] Built Linear.Simplex.Util (292ms)
+✔ [10/62] Built Linear.Simplex.SpecSanity (297ms)
+✔ [12/62] Built Linear.Simplex.SpecTermination (208ms)
+✔ [14/62] Built Linear.Simplex.Proofs.MapLemmas (355ms)
+✔ [16/62] Built Linear.Simplex.SpecTerminationSanity (285ms)
+✔ [18/62] Built Linear.Simplex.Solver.TwoPhase (387ms)
+✔ [20/62] Built Linear.Simplex.Proofs.LinearExpr (414ms)
+✔ [22/62] Built Linear.Simplex.Proofs.Fuel (292ms)
+✔ [24/62] Built Linear.Simplex.Proofs.Dict (378ms)
+✔ [26/62] Built Linear.Simplex.Proofs.SimplifySystem (390ms)
+✔ [28/62] Built Linear.Simplex.Proofs.Nonneg (298ms)
+✔ [30/62] Built Linear.Simplex.Proofs.Transforms (458ms)
+✔ [32/62] Built Linear.Simplex.Proofs.Feasible (404ms)
+✔ [34/62] Built Linear.Simplex.Proofs.Pivot (601ms)
+✔ [36/62] Built Linear.Simplex.Proofs.PhaseOneRows (542ms)
+✔ [38/62] Built Linear.Simplex.Proofs.Preprocess (916ms)
+✔ [40/62] Built Linear.Simplex.Proofs.PhaseOneDefs (518ms)
+✔ [42/62] Built Linear.Simplex.Proofs.SimplexPivot (768ms)
+✔ [44/62] Built Linear.Simplex.Proofs.PhaseOneStart (2.0s)
+✔ [46/62] Built Linear.Simplex.Proofs.PhaseTwo (1.8s)
+✔ [48/62] Built Linear.Simplex.Proofs.PhaseOneFinish (2.5s)
+✔ [50/62] Built Linear.Simplex.Proofs.Bland (2.6s)
+✔ [52/62] Built Linear.Simplex.Proofs.PhaseOne (802ms)
+✔ [54/62] Built Linear.Simplex.Proofs.SimplexPivotTermination (935ms)
+✔ [56/62] Built Linear.Simplex.Proofs.Sound (797ms)
+✔ [58/62] Built Linear.Simplex.Proofs.Termination (488ms)
+✔ [60/62] Built Linear (443ms)
+Build completed successfully (62 jobs).
+exit: 0
+
+# nix develop -c lake build Test
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-bland/81cf0114-91a9-4473-9855-e21d8f02a87c/scratchpad/export-head'
+✔ [10/18] Built Test.Support (352ms)
+✔ [12/18] Built Test.Util (588ms)
+✔ [14/18] Built Test.TwoPhase (4.4s)
+✔ [16/18] Built Test (407ms)
+Build completed successfully (18 jobs).
+exit: 0

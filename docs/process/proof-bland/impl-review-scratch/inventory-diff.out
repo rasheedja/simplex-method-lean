@@ -1,0 +1,62 @@
+constants in modules Linear.*: base (proof/sound d9a5086) 1804, head (clean export of fd728b2) 1891
+removed: none
+changed (module, kind, type, or a definition's value): none
+added: 87
+  Linear.Simplex.Proofs.Bland: 30 named ({'theorem': 27, 'def': 3}), 20 generated auxiliaries
+    theorem  Linear.Simplex.Dict.coeff_eq_evalLinear_direction
+    def      Linear.Simplex.Dict.direction
+    theorem  Linear.Simplex.Dict.direction_of_getElem?_eq_some
+    theorem  Linear.Simplex.Dict.direction_of_not_mem
+    theorem  Linear.Simplex.Dict.exists_mul_direction_pos
+    theorem  Linear.Simplex.Dict.extend_single_eq_add_mul
+    def      Linear.Simplex.IsRun
+    theorem  Linear.Simplex.IsRun.basis_ne
+    theorem  Linear.Simplex.IsRun.basis_ne_of_lt
+    theorem  Linear.Simplex.IsRun.feasible
+    theorem  Linear.Simplex.IsRun.mem_of_mem
+    theorem  Linear.Simplex.IsRun.not_mem_of_not_mem
+    theorem  Linear.Simplex.IsRun.objective_le
+    theorem  Linear.Simplex.IsRun.sat_iff
+    theorem  Linear.Simplex.IsRun.shift
+    def      Linear.Simplex.PivotStep
+    theorem  Linear.Simplex.PivotStep.constants
+    theorem  Linear.Simplex.PivotStep.entering
+    theorem  Linear.Simplex.PivotStep.entering_mem
+    theorem  Linear.Simplex.PivotStep.entering_not_mem
+    theorem  Linear.Simplex.PivotStep.extend_zero_eq
+    theorem  Linear.Simplex.PivotStep.feasible
+    theorem  Linear.Simplex.PivotStep.leaving
+    theorem  Linear.Simplex.PivotStep.leaving_mem
+    theorem  Linear.Simplex.PivotStep.leaving_not_mem
+    theorem  Linear.Simplex.PivotStep.mem_iff
+    theorem  Linear.Simplex.PivotStep.objective_le
+    theorem  Linear.Simplex.PivotStep.sat_iff
+    theorem  Linear.Simplex.exists_max_lt
+    theorem  Linear.Simplex.le_of_coeff_pos_of_minKey?_filter_eq_some
+    auxiliaries: Dict.coeff_eq_evalLinear_direction._proof_1_1, Dict.direction.eq_1, Dict.direction.match_1, Dict.extend_single_eq_add_mul._proof_1_1, Dict.extend_single_eq_add_mul._proof_1_2, Dict.extend_single_eq_add_mul._proof_1_3, IsRun.basis_ne_of_lt._proof_1_1, IsRun.basis_ne_of_lt._proof_1_2, IsRun.basis_ne_of_lt._proof_1_3, IsRun.basis_ne_of_lt._proof_1_4, IsRun.mem_of_mem._proof_1_1, IsRun.not_mem_of_not_mem._proof_1_1, IsRun.objective_le._proof_1_1, IsRun.shift._proof_1_1, PivotStep.constants._proof_1_1, PivotStep.extend_zero_eq._proof_1_1, PivotStep.objective_le._proof_1_1, exists_max_lt._proof_1_1, exists_max_lt._proof_1_2, exists_max_lt._proof_1_3
+  Linear.Simplex.Proofs.LinearExpr: 2 named ({'theorem': 2}), 0 generated auxiliaries
+    theorem  Linear.Simplex.exists_mul_pos_of_evalLinear_pos
+    theorem  Linear.Simplex.le_of_minKey?_filter_eq_some
+    auxiliaries: 
+  Linear.Simplex.Proofs.MapLemmas: 2 named ({'theorem': 2}), 3 generated auxiliaries
+    theorem  Linear.Simplex.neg_of_mul_pos_of_nonpos
+    theorem  Linear.Simplex.not_mul_pos_of_pos_of_neg
+    auxiliaries: neg_of_mul_pos_of_nonpos._proof_1_1, neg_of_mul_pos_of_nonpos._proof_1_2, neg_of_mul_pos_of_nonpos._proof_1_3
+  Linear.Simplex.Proofs.SimplexPivotTermination: 16 named ({'def': 3, 'theorem': 13}), 14 generated auxiliaries
+    def      Linear.Simplex.Dict.VarsBelow
+    theorem  Linear.Simplex.Dict.VarsBelow.lt_of_mem
+    theorem  Linear.Simplex.Dict.exists_varsBelow
+    theorem  Linear.Simplex.IsRun.length_lt
+    theorem  Linear.Simplex.IsRun.varsBelow
+    def      Linear.Simplex.basisCode
+    theorem  Linear.Simplex.basisCode_lt
+    theorem  Linear.Simplex.exists_bound_of_list
+    theorem  Linear.Simplex.exists_isRun_of_outOfFuel
+    theorem  Linear.Simplex.mem_iff_of_basisCode_eq
+    theorem  Linear.Simplex.not_injective_of_lt
+    theorem  Linear.Simplex.pivot_ne_outOfFuel
+    theorem  Linear.Simplex.pivot_varsBelow
+    def      Linear.Simplex.seqCons
+    theorem  Linear.Simplex.simplexPivot_terminates
+    theorem  Linear.Simplex.simplexPivot_terminates_of_varsBelow
+    auxiliaries: IsRun.length_lt._proof_1_1, IsRun.length_lt._proof_1_2, basisCode._f, basisCode._sunfold, basisCode._unsafe_rec, basisCode.eq_1, basisCode.eq_2, basisCode.match_1, basisCode_lt._proof_1_3, basisCode_lt._proof_1_4, mem_iff_of_basisCode_eq._proof_1_3, mem_iff_of_basisCode_eq._proof_1_4, mem_iff_of_basisCode_eq._proof_1_5, mem_iff_of_basisCode_eq._proof_1_6

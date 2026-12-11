@@ -1,0 +1,29 @@
+# AdversarialLibrary.lean against a clean build of fd728b2: fuel 2 ^ N, the amount of simplexPivot_terminates_of_varsBelow
+
+## hand
+only the row of z, empty: N=1 feasible=true basicKeys=false pivots=0 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+only the row of z, with itself and id 40 as zero keys: N=41 feasible=true basicKeys=true pivots=0 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+row of z with one positive coefficient and no other row: unbounded: N=6 feasible=true basicKeys=false pivots=0 optimal=0 unbounded=1 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, z smallest: N=8 feasible=true basicKeys=false pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, z largest: N=9 feasible=true basicKeys=false pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, z in the middle, slacks below the structural variables: N=9 feasible=true basicKeys=false pivots=5 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, structural variables in reverse order, z smallest: N=8 feasible=true basicKeys=false pivots=2 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, every basic variable a zero key of every row, zero key 9 nowhere else: N=10 feasible=true basicKeys=true pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal with ids 10..16 and a zero key at id 20 (N = 21, fuel 2^21): N=21 feasible=true basicKeys=true pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal with a non-basic id 60 (N = 61, fuel 2^61): N=61 feasible=true basicKeys=false pivots=5 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+three rows tied at ratio 0, leaving variables 9, 2, 5: N=10 feasible=true basicKeys=false pivots=2 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+tie between rows at a positive ratio: N=8 feasible=true basicKeys=false pivots=1 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+row of z has only non-positive coefficients, other rows degenerate: N=4 feasible=true basicKeys=false pivots=0 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+a row with no entries and constant 0 next to a degenerate row: N=4 feasible=true basicKeys=false pivots=1 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+
+## small, z = 0 and z = 3: every dictionary
+small z=0: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+small z=3: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+
+## wide, layouts 1 and 7: every third dictionary
+wide layout=1 part=0/3: { runs := 177147, skipped := 0, optimal := 83806, unbounded := 93341, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 4, totalPivots := 82293, basicKeys := 0, firstBad := none } 
+wide layout=7 part=1/3: { runs := 177147, skipped := 0, optimal := 38934, unbounded := 138213, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 5, totalPivots := 119918, basicKeys := 0, firstBad := none } 
+
+## random, new seeds
+random seed=55 count=100000: { runs := 100000, skipped := 0, optimal := 46269, unbounded := 53731, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 10, totalPivots := 82353, basicKeys := 94486, firstBad := none } 
+random seed=66 count=100000: { runs := 100000, skipped := 0, optimal := 45827, unbounded := 54173, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 9, totalPivots := 82183, basicKeys := 94387, firstBad := none } 

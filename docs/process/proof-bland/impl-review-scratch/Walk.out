@@ -1,0 +1,157 @@
+'Linear.Simplex.simplexPivot_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_terminates_of_varsBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Linear.Simplex.simplexPivot_terminates : ∀ (z : Linear.Simplex.Var) (d : Linear.Simplex.Dict),
+  Linear.Simplex.Dict.Feasible z d → z ∈ d → ∃ fuel r, Linear.Simplex.simplexPivot fuel z d = Except.ok r
+constants of the statement:
+  Eq  [Init.Prelude]
+  Except  [Init.Prelude]
+  Except.ok  [Init.Prelude]
+  Exists  [Init.Core]
+  Linear.Simplex.Dict  [Linear.Simplex.Types]
+  Linear.Simplex.Dict.Feasible  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.DictValue  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError  [Linear.Simplex.Types]
+  Linear.Simplex.Var  [Linear.Simplex.Types]
+  Linear.Simplex.simplexPivot  [Linear.Simplex.Solver.TwoPhase]
+  Membership.mem  [Init.Prelude]
+  Nat  [Init.Prelude]
+  Option  [Init.Prelude]
+  Ord.compare  [Init.Data.Ord.Basic]
+  Std.TreeMap.instMembership  [Std.Data.TreeMap.Basic]
+  instOrdNat  [Init.Data.Ord.Basic]
+library constants it rests on, through definitions:
+  Linear.Simplex.Dict  [Linear.Simplex.Types]
+  Linear.Simplex.Dict.Feasible  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.Dict.Feasible.mk  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.Dict.WellFormed  [Linear.Simplex.Proofs.Dict]
+  Linear.Simplex.DictValue  [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.constant  [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.mk  [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.varMapSum  [Linear.Simplex.Types]
+  Linear.Simplex.SimplexNum  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.impossible  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.outOfFuel  [Linear.Simplex.Types]
+  Linear.Simplex.Var  [Linear.Simplex.Types]
+  Linear.Simplex.VarLitMap  [Linear.Simplex.Types]
+  Linear.Simplex.VarLitMapSum  [Linear.Simplex.Types]
+  Linear.Simplex.coeff  [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.combineVarLitMapSums  [Linear.Simplex.Util]
+  Linear.Simplex.minimumBy  [Linear.Simplex.Util]
+  Linear.Simplex.pivot  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.filterOutEnteringVarTerm  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.pivotEnteringRow  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.pivotEnteringRow.divideByNegatedEnteringVariableCoeff  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.substitute  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.updatedRows  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.simplexPivot  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.simplexPivot.ratioTest  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.simplexPivot.ratioTest.ratios  [Linear.Simplex.Solver.TwoPhase]
+Linear.Simplex.simplexPivot_terminates_of_varsBelow : ∀ {z : Linear.Simplex.Var} {d : Linear.Simplex.Dict} {N : Nat},
+  Linear.Simplex.Dict.Feasible z d →
+    z ∈ d → Linear.Simplex.Dict.VarsBelow N d → ∃ r, Linear.Simplex.simplexPivot (2 ^ N) z d = Except.ok r
+constants of the statement:
+  Eq  [Init.Prelude]
+  Except  [Init.Prelude]
+  Except.ok  [Init.Prelude]
+  Exists  [Init.Core]
+  HPow.hPow  [Init.Prelude]
+  Linear.Simplex.Dict  [Linear.Simplex.Types]
+  Linear.Simplex.Dict.Feasible  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.Dict.VarsBelow  [Linear.Simplex.Proofs.SimplexPivotTermination]
+  Linear.Simplex.DictValue  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError  [Linear.Simplex.Types]
+  Linear.Simplex.Var  [Linear.Simplex.Types]
+  Linear.Simplex.simplexPivot  [Linear.Simplex.Solver.TwoPhase]
+  Membership.mem  [Init.Prelude]
+  Nat  [Init.Prelude]
+  OfNat.ofNat  [Init.Prelude]
+  Option  [Init.Prelude]
+  Ord.compare  [Init.Data.Ord.Basic]
+  Std.TreeMap.instMembership  [Std.Data.TreeMap.Basic]
+  instHPow  [Init.Prelude]
+  instNatPowNat  [Init.Prelude]
+  instOfNatNat  [Init.Prelude]
+  instOrdNat  [Init.Data.Ord.Basic]
+  instPowNat  [Init.Prelude]
+library constants it rests on, through definitions:
+  Linear.Simplex.Dict  [Linear.Simplex.Types]
+  Linear.Simplex.Dict.Feasible  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.Dict.Feasible.mk  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.Dict.VarsBelow  [Linear.Simplex.Proofs.SimplexPivotTermination]
+  Linear.Simplex.Dict.WellFormed  [Linear.Simplex.Proofs.Dict]
+  Linear.Simplex.DictValue  [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.constant  [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.mk  [Linear.Simplex.Types]
+  Linear.Simplex.DictValue.varMapSum  [Linear.Simplex.Types]
+  Linear.Simplex.SimplexNum  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.impossible  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError.outOfFuel  [Linear.Simplex.Types]
+  Linear.Simplex.Var  [Linear.Simplex.Types]
+  Linear.Simplex.VarLitMap  [Linear.Simplex.Types]
+  Linear.Simplex.VarLitMapSum  [Linear.Simplex.Types]
+  Linear.Simplex.coeff  [Linear.Simplex.Proofs.LinearExpr]
+  Linear.Simplex.combineVarLitMapSums  [Linear.Simplex.Util]
+  Linear.Simplex.minimumBy  [Linear.Simplex.Util]
+  Linear.Simplex.pivot  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.filterOutEnteringVarTerm  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.pivotEnteringRow  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.pivotEnteringRow.divideByNegatedEnteringVariableCoeff  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.substitute  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.pivot.updatedRows  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.simplexPivot  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.simplexPivot.ratioTest  [Linear.Simplex.Solver.TwoPhase]
+  Linear.Simplex.simplexPivot.ratioTest.ratios  [Linear.Simplex.Solver.TwoPhase]
+closure of Linear.Simplex.simplexPivot_terminates: 6569 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+unsafe or partial constants: #[]
+  module Init: 4541
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 27
+  module Linear.Simplex.Proofs.ExceptLemmas: 2
+  module Linear.Simplex.Proofs.Feasible: 4
+  module Linear.Simplex.Proofs.Fuel: 9
+  module Linear.Simplex.Proofs.LinearExpr: 75
+  module Linear.Simplex.Proofs.MapLemmas: 27
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 20
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 27
+  module Linear.Simplex.Solver.TwoPhase: 16
+  module Linear.Simplex.Spec: 2
+  module Linear.Simplex.SpecSanity: 3
+  module Linear.Simplex.Types: 15
+  module Linear.Simplex.Util: 4
+  module Std: 1710
+named declarations of the two new files in it: 46
+closure of Linear.Simplex.simplexPivot_terminates_of_varsBelow: 6566 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants of the library or of this file: #[]
+unsafe or partial constants: #[]
+  module Init: 4541
+  module Linear.Simplex.Proofs.Bland: 49
+  module Linear.Simplex.Proofs.Dict: 27
+  module Linear.Simplex.Proofs.ExceptLemmas: 2
+  module Linear.Simplex.Proofs.Feasible: 4
+  module Linear.Simplex.Proofs.Fuel: 9
+  module Linear.Simplex.Proofs.LinearExpr: 75
+  module Linear.Simplex.Proofs.MapLemmas: 27
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 20
+  module Linear.Simplex.Proofs.SimplexPivotTermination: 24
+  module Linear.Simplex.Solver.TwoPhase: 16
+  module Linear.Simplex.Spec: 2
+  module Linear.Simplex.SpecSanity: 3
+  module Linear.Simplex.Types: 15
+  module Linear.Simplex.Util: 4
+  module Std: 1710
+named declarations of the two new files in it: 43
+declarations audited: 50
+  Linear.Simplex.Proofs.Bland: def: 3
+  Linear.Simplex.Proofs.Bland: theorem: 27
+  Linear.Simplex.Proofs.LinearExpr: theorem: 2
+  Linear.Simplex.Proofs.MapLemmas: theorem: 2
+  Linear.Simplex.Proofs.SimplexPivotTermination: def: 3
+  Linear.Simplex.Proofs.SimplexPivotTermination: theorem: 13
+with an attribute or modifier (instance, simp, reducibility, implemented_by, extern, protected, private, unsafe, partial): #[]

@@ -1,0 +1,41 @@
+# clean export of 2ac8db2 (git archive), nix develop -c lake build
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-bland/81cf0114-91a9-4473-9855-e21d8f02a87c/scratchpad/export-c1'
+✔ [2/58] Built Linear.Simplex.Proofs.ExceptLemmas (444ms)
+✔ [4/58] Built Linear.Simplex.Types (684ms)
+✔ [6/58] Built Linear.Simplex.Spec (429ms)
+✔ [8/58] Built Linear.Simplex.Util (626ms)
+✔ [10/58] Built Linear.Simplex.SpecSanity (566ms)
+✔ [12/58] Built Linear.Simplex.SpecTermination (386ms)
+✔ [14/58] Built Linear.Simplex.Solver.TwoPhase (806ms)
+✔ [16/58] Built Linear.Simplex.Proofs.MapLemmas (720ms)
+✔ [18/58] Built Linear.Simplex.SpecTerminationSanity (665ms)
+✔ [20/58] Built Linear.Simplex.Proofs.Fuel (1.2s)
+✔ [22/58] Built Linear.Simplex.Proofs.LinearExpr (1.6s)
+✔ [24/58] Built Linear.Simplex.Proofs.Nonneg (1.2s)
+✔ [26/58] Built Linear.Simplex.Proofs.Dict (1.8s)
+✔ [28/58] Built Linear.Simplex.Proofs.SimplifySystem (1.8s)
+✔ [30/58] Built Linear.Simplex.Proofs.Transforms (1.0s)
+✔ [32/58] Built Linear.Simplex.Proofs.Feasible (1.0s)
+✔ [34/58] Built Linear.Simplex.Proofs.PhaseOneRows (1.4s)
+✔ [36/58] Built Linear.Simplex.Proofs.Pivot (1.6s)
+✔ [38/58] Built Linear.Simplex.Proofs.PhaseOneDefs (987ms)
+✔ [40/58] Built Linear.Simplex.Proofs.Preprocess (1.9s)
+✔ [42/58] Built Linear.Simplex.Proofs.SimplexPivot (813ms)
+✔ [44/58] Built Linear.Simplex.Proofs.PhaseOneStart (880ms)
+✔ [46/58] Built Linear.Simplex.Proofs.PhaseOneFinish (952ms)
+✔ [48/58] Built Linear.Simplex.Proofs.PhaseTwo (789ms)
+✔ [50/58] Built Linear.Simplex.Proofs.PhaseOne (469ms)
+✔ [52/58] Built Linear.Simplex.Proofs.Sound (534ms)
+✔ [54/58] Built Linear.Simplex.Proofs.Termination (451ms)
+✔ [56/58] Built Linear (389ms)
+Build completed successfully (58 jobs).
+exit: 0
+
+# nix develop -c lake build Test
+fetching path input 'path:/private/tmp/claude-501/-Users-junaid-Documents-personal-git-simplex-worktrees-lean-bland/81cf0114-91a9-4473-9855-e21d8f02a87c/scratchpad/export-c1'
+✔ [10/18] Built Test.Support (356ms)
+✔ [12/18] Built Test.Util (638ms)
+✔ [14/18] Built Test.TwoPhase (5.2s)
+✔ [16/18] Built Test (466ms)
+Build completed successfully (18 jobs).
+exit: 0

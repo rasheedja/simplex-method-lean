@@ -1,0 +1,2 @@
+dumps of the 50 declarations (DumpScratch.lean on proof/sound d9a5086, DumpLibrary.lean on a clean export of fd728b2):
+  lines 6304, bytes 319645, sha256 c166e23aae16ade267f6f61393c0f5af71bc0aafce62903948ac206e14457311 (both files; cmp: identical)

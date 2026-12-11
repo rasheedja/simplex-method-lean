@@ -1,0 +1,25 @@
+commit fd728b2; scratch: 6 definitions, 44 theorems
+scratch declarations not found in the four library files: none
+definitions with identical text: 6 of 6
+theorems with identical statement: 44 of 44
+statements that differ: none
+`variable` lines in force that differ: none
+theorems with identical proof text: 43 of 44; differing: ['not_mul_pos_of_pos_of_neg']
+
+where each landed:
+  Linear/Simplex/Proofs/MapLemmas.lean: 2
+  Linear/Simplex/Proofs/LinearExpr.lean: 2
+  Linear/Simplex/Proofs/Bland.lean: 30
+  Linear/Simplex/Proofs/SimplexPivotTermination.lean: 16
+
+the two new files: declarations that are not the scratch's, and other commands
+  Linear/Simplex/Proofs/Bland.lean: 30 declarations, not from the scratch: none
+    other top-level commands: ['namespace Linear.Simplex', 'set_option autoImplicit false', 'open Std']
+    imports: ['import Linear.Simplex.Proofs.SimplexPivot']
+  Linear/Simplex/Proofs/SimplexPivotTermination.lean: 16 declarations, not from the scratch: none
+    other top-level commands: ['namespace Linear.Simplex', 'set_option autoImplicit false', 'open Std']
+    imports: ['import Linear.Simplex.Proofs.Bland']
+
+the two shared files: declarations added since proof/sound
+  Linear/Simplex/Proofs/MapLemmas.lean: added ['not_mul_pos_of_pos_of_neg', 'neg_of_mul_pos_of_nonpos']; removed []; changed []; other commands added []
+  Linear/Simplex/Proofs/LinearExpr.lean: added ['exists_mul_pos_of_evalLinear_pos', 'le_of_minKey?_filter_eq_some']; removed []; changed []; other commands added []

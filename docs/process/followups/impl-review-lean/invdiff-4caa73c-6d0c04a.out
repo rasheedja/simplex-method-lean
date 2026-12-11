@@ -1,0 +1,12 @@
+removed: 4 (1 generated auxiliaries not shown)
+  theorem  Linear.Simplex.feasibleNonneg_of_nonneg_of_ne   [Linear.Simplex.Proofs.Nonneg]
+  def      Linear.Simplex.optimizeFeasibleSystem.displayResults.restoreSign   [Linear.Simplex.Solver.TwoPhase]
+  def      Linear.Simplex.optimizeFeasibleSystem.displayResults.valueOf   [Linear.Simplex.Solver.TwoPhase]
+added: 0 (0 generated auxiliaries not shown)
+changed: 6 (0 generated auxiliaries not shown)
+  theorem  Linear.Simplex.exists_displayResults_eq_optimal   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok   [Linear.Simplex.Proofs.Sound]  statement
+  def      Linear.Simplex.optimizeFeasibleSystem   [Linear.Simplex.Solver.TwoPhase]  value
+  def      Linear.Simplex.optimizeFeasibleSystem.displayResults   [Linear.Simplex.Solver.TwoPhase]  statement
+  theorem  Linear.Simplex.optimizeFeasibleSystem_eq_ok_optimal   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.optimizeFeasibleSystem_optimal   [Linear.Simplex.Proofs.PhaseTwo]  statement

@@ -1,0 +1,2 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/hs-followups'
+error (ignored): error: SQLite database '/Users/junaid/.cache/nix/eval-cache-v5/74d7ae9f3c563703b452dc62fdf3809f7a42fa271ee2d099a1d0371e2698f1a6.sqlite' is busy

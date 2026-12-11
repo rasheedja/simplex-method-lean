@@ -1,0 +1,167 @@
+diff -ru build/expect/dae37f9/Linear/Simplex/Proofs/PhaseTwo.lean build/dae37f9/Linear/Simplex/Proofs/PhaseTwo.lean
+--- build/expect/dae37f9/Linear/Simplex/Proofs/PhaseTwo.lean	2026-12-11 14:09:56
++++ build/dae37f9/Linear/Simplex/Proofs/PhaseTwo.lean	2026-12-11 14:08:57
+@@ -8,21 +8,20 @@
+ holds the values of the variables"), `.unbounded` or an error. This file
+ proves that, started on a feasible system `fs` that phase one returned for the
+ constraints `cs`, the first two answers are true statements about `cs` over
+-non-negative variables, and that the only error is running out of fuel. It
+-also takes `optimizeAllObjectives` apart, which runs phase two once per
+-objective.
++non-negative variables, for every objective. It also proves that the only
++error is running out of fuel when every key of the objective is a reserved id
++or a variable of a constraint. And it takes `optimizeAllObjectives` apart,
++which runs phase two once per objective.
+ 
+ ## The main theorems
+ 
+ ```
+-theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {m : VarLitMap}
++theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs) {m : VarLitMap}
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
+     NonnegSolution cs (assignmentOf m) ∧
+       ∀ y, NonnegSolution cs y → obj.NoWorse (assignmentOf m) y
+ 
+ theorem optimizeFeasibleSystem_unbounded (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs)
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok .unbounded) (bound : SimplexNum) :
+     ∃ y, NonnegSolution cs y ∧ obj.Beats y bound
+ 
+@@ -40,19 +39,34 @@
+ `NonnegSolution` and `FeasibleSystem.Represents` are defined in
+ `Proofs/PhaseOneDefs.lean`; `findFeasibleSolutionReserving_some` of
+ `Proofs/PhaseOne.lean` gives `fs.Represents reserved cs` for the system phase
+-one returns.
++one returns. With `findFeasibleSolution_some` the first two theorems say that
++every answer of `findFeasibleSolution` followed by `optimizeFeasibleSystem` is
++true, whatever the objective.
+ 
+ ## The two hypotheses
+ 
+ * `h : fs.Represents reserved cs` says that `fs` is a faithful dictionary form
+   of `cs`. It is all this file knows about phase one.
+-* `hkeys` says that every variable of the objective is a reserved id or a
+-  variable of a constraint. Those are the ids `Represents.fresh` speaks of, so
+-  the objective mentions no slack variable, no artificial variable and not the
+-  objective variable `fs.objectiveVar`. Some such hypothesis is needed: phase
+-  two would also run on an objective that mentions the objective variable, and
+-  what it then answers says nothing about the problem.
++* `hkeys` says that every key of the objective is a reserved id or a variable
++  of a constraint. Those are the ids `Represents.fresh` speaks of, so no key
++  of the objective is a slack variable, an artificial variable or the
++  objective variable `fs.objectiveVar`. Only the error theorem and the
++  termination form take it.
+ 
++The two theorems about answers need no hypothesis on the objective, because
++phase two checks it first. It rejects, with an "impossible" error, an
++objective that has a nonzero coefficient on a slack variable, an artificial
++variable or the objective variable: such an id names no variable of the
++problem, and an answer for that objective would say nothing about `cs`. So a
++run that answered passed the check
++(`fresh_of_optimizeFeasibleSystem_eq_ok`), and what the check decides is all
++the proofs need. `hkeys` implies that the check passes
++(`Represents.fresh_of_keys`).
++
++The check is on coefficients, not on keys. A key with coefficient 0 passes on
++any id: the term adds nothing to the objective row and nothing to a value of
++the objective.
++
+ ## What "optimal" says
+ 
+ The reported map `m` holds values of variables only: read as an assignment it
+@@ -62,10 +76,13 @@
+ 
+ ## The errors
+ 
+-Phase two has no "impossible" error of its own
+-(`optimizeFeasibleSystem_eq_error`). The three it can reach are inside
+-`simplexPivot` and `pivot`, and `simplexPivot_error` rules them out on a
+-feasible dictionary that has its objective row.
++Phase two has one "impossible" error of its own, the check of the objective
++(`optimizeFeasibleSystem_of_not_fresh`). Under `hkeys` it is not reached. The
++three other "impossible" errors it can reach are inside `simplexPivot` and
++`pivot`, and `simplexPivot_error` rules them out on a feasible dictionary that
++has its objective row. On a system that phase one returned, the dictionary of
++a run that passed the check is such a dictionary, with or without `hkeys`; so
++the check is the only "impossible" error a caller of phase two can meet there.
+ 
+ `exists_dict_optimizeFeasibleSystem_ok` is the form the termination proof
+ uses, the companion of `exists_dict_findFeasibleSolutionReserving_ok`: phase
+@@ -83,13 +100,17 @@
+    objective for a maximisation, its negation for a minimisation. With
+    `noWorse_iff` and `beats_iff` this is the only place where the two
+    directions differ; no other proof splits on the constructor of the
+-   objective.
++   objective. It has coefficient 0 wherever the objective has
++   (`coeff_signedObjective_eq_zero`).
+ 2. **The objective row** is a `foldr` over the sign-normalised objective that
+    replaces every basic variable by its row. Its value is the value of the
+    objective (`value_phase2ObjectiveRow`, by `foldr_eq_add_evalLinear`), and it
+    reads no basic variable and not the objective variable
+-   (`coeff_phase2ObjectiveRow_eq_zero`, by `foldr_induction`).
+-3. **The dictionary phase two starts on**, from `Represents`: it is feasible
++   (`coeff_phase2ObjectiveRow_eq_zero`, by `foldr_induction`). For the
++   objective variable this needs the objective to have coefficient 0 there.
++3. **The dictionary phase two starts on**, from `Represents` and `hfresh`, the
++   hypothesis that the objective has no nonzero coefficient on a slack
++   variable, an artificial variable or the objective variable: it is feasible
+    (`feasible_insert_phase2ObjectiveRow`); a feasible point of it satisfies the
+    constraints and holds the objective value at the objective variable
+    (`holds_of_feasiblePoint_phase2`); and every solution of the problem gives
+@@ -97,14 +118,20 @@
+ 4. **`displayResults`**: the reported map, read as an assignment, is the basic
+    solution of the last dictionary at every variable that is not a slack
+    variable, an artificial variable or the objective variable, and 0 at those.
+-5. **`optimizeFeasibleSystem`, taken apart**: four statements that say which
+-   answer of the one run of `simplexPivot` gives which answer of phase two.
+-   They are the only place outside `Proofs/Fuel.lean` where
+-   `optimizeFeasibleSystem` is unfolded.
+-6. **The main theorems**: `simplexPivot_optimal`, `simplexPivot_unbounded` and
++5. **The check of the objective** (`isEmpty_clashingTerms_iff`): it passes
++   exactly when `hfresh` holds. The check and the lemmas of 2 and 3 speak of
++   coefficients, not of keys, so a key with coefficient 0 on any id is
++   harmless.
++6. **`optimizeFeasibleSystem`, taken apart**: seven statements. Two say what
++   it is on each side of the check, and they are the only place outside
++   `Proofs/Fuel.lean` where `optimizeFeasibleSystem` is unfolded. One says
++   that a run that answered passed the check. Four say which answer of the one
++   run of `simplexPivot` gives which answer of phase two.
++7. **The main theorems**: `simplexPivot_optimal`, `simplexPivot_unbounded` and
+    `simplexPivot_error` on the start dictionary, carried to the problem by 3
+-   and 4.
+-7. **`optimizeAllObjectives`** is a `mapM` of phase two followed by
++   and 4. The two about answers have `hfresh` from the run, the other two from
++   `hkeys`.
++8. **`optimizeAllObjectives`** is a `mapM` of phase two followed by
+    `postprocess`: each result comes from one objective pair, the results carry
+    the original objectives in order, the run answers when phase two answers
+    for every pair, and an error is an error of phase two for one pair.
+@@ -430,8 +457,8 @@
+ It is the check of the objective, then one run of `simplexPivot` on the start
+ dictionary and a `pure`. The first two statements say what it is on each side
+ of the check, and they are the only place outside `Proofs/Fuel.lean` where it
+-is unfolded. The four after them say which answer of the run gives which
+-answer of phase two. -/
++is unfolded. The third says that a run that answered passed the check, and
++the last four say which answer of the run gives which answer of phase two. -/
+ 
+ section Inversion
+ 
+diff -ru build/expect/dae37f9/Linear/Simplex/Proofs/Sound.lean build/dae37f9/Linear/Simplex/Proofs/Sound.lean
+--- build/expect/dae37f9/Linear/Simplex/Proofs/Sound.lean	2026-12-11 14:09:56
++++ build/dae37f9/Linear/Simplex/Proofs/Sound.lean	2026-12-11 14:08:57
+@@ -112,9 +112,10 @@
+    transport theorem of `Proofs/Preprocess.lean` applied to one lemma of 2.
+ 
+ The set of reserved ids that `twoPhaseSimplex` hands to phase one appears as
+-"some set that holds every key of every transformed objective". That is all
+-any proof uses of it. It is fixed by the problem, before the fuel is chosen,
+-which `Proofs/Termination.lean` needs.
++"some set that holds every key of every transformed objective". The proofs of
++this file do not use that: the answers of phase two are true for every
++objective. `Proofs/Termination.lean` uses it, and it needs the set to be fixed
++by the problem, before the fuel is chosen.
+ 
+ A problem with no objective, and a problem with several, need no case of their
+ own: the list of objective results is the `mapM` of phase two over the

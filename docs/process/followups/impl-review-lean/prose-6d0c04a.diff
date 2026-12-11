@@ -1,0 +1,111 @@
+diff -ru build/expect/6d0c04a/Linear/Simplex/Proofs/Nonneg.lean build/6d0c04a/Linear/Simplex/Proofs/Nonneg.lean
+--- build/expect/6d0c04a/Linear/Simplex/Proofs/Nonneg.lean	2026-12-11 14:09:56
++++ build/6d0c04a/Linear/Simplex/Proofs/Nonneg.lean	2026-12-11 13:55:32
+@@ -34,13 +34,9 @@
+   for the domain of a variable only where the problem mentions it, and
+   `FeasibleNonneg` does the same. The phases state their results in the other
+   form, "non-negative at every variable", which is what a dictionary argument
+-  gives. The two forms are not the same statement, and neither can replace
+-  the other:
+-  - the map phase two reports also holds the objective variable, whose value
+-    is the objective value and may be negative, so the reported point is not
+-    non-negative everywhere;
+-  - a point that is feasible in the sense of the specification says nothing
+-    about the variables the problem does not mention.
++  gives. The two forms are not the same statement: a point that is feasible
++  in the sense of the specification says nothing about the variables the
++  problem does not mention.
+ 
+   The lemmas of the last section carry one form to the other, in both
+   directions. The assembly uses them; the phases need this file for
+@@ -64,8 +60,8 @@
+   `feasible_iff_feasibleNonneg`, `isOptimal_iff_isOptimalNonneg`,
+   `isUnbounded_iff_isUnboundedNonneg`.
+ * The bridge to "non-negative at every variable": `feasibleNonneg_of_nonneg`,
+-  `feasibleNonneg_of_nonneg_of_ne`, `FeasibleNonneg.exists_nonneg`,
+-  `not_feasibleNonneg_of_forall_nonneg`, `isOptimalNonneg_of_forall_nonneg`,
++  `FeasibleNonneg.exists_nonneg`, `not_feasibleNonneg_of_forall_nonneg`,
++  `isOptimalNonneg_of_forall_nonneg`,
+   `isUnboundedNonneg_of_forall_exists_nonneg`, and `FeasibleNonneg.of_objs`.
+ 
+ ## Conventions
+@@ -199,14 +195,11 @@
+ /-! ## The bridge to "non-negative at every variable"
+ 
+ The phases prove their results about assignments that are non-negative at
+-every variable, with one exception: the map phase two reports also holds the
+-objective variable. The lemmas of this section go between that form and the
+-three definitions.
++every variable. The lemmas of this section go between that form and the three
++definitions.
+ 
+ * A solution that is `≥ 0` everywhere is a `FeasibleNonneg` point:
+   `feasibleNonneg_of_nonneg`.
+-* The reported point, `≥ 0` except at the objective variable, is a
+-  `FeasibleNonneg` point: `feasibleNonneg_of_nonneg_of_ne`.
+ * If no solution is `≥ 0` everywhere, there is no `FeasibleNonneg` point:
+   `not_feasibleNonneg_of_forall_nonneg`.
+ * A point that is no worse than every solution that is `≥ 0` everywhere is
+diff -ru build/expect/6d0c04a/Linear/Simplex/Proofs/PhaseTwo.lean build/6d0c04a/Linear/Simplex/Proofs/PhaseTwo.lean
+--- build/expect/6d0c04a/Linear/Simplex/Proofs/PhaseTwo.lean	2026-12-11 14:09:56
++++ build/6d0c04a/Linear/Simplex/Proofs/PhaseTwo.lean	2026-12-11 13:55:32
+@@ -18,7 +18,7 @@
+ theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs)
+     (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {m : VarLitMap}
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
+-    (∀ c ∈ cs, c.Holds (assignmentOf m)) ∧ (∀ v, v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
++    NonnegSolution cs (assignmentOf m) ∧
+       ∀ y, NonnegSolution cs y → obj.NoWorse (assignmentOf m) y
+ 
+ theorem optimizeFeasibleSystem_unbounded (h : fs.Represents reserved cs)
+@@ -53,15 +53,12 @@
+   two would also run on an objective that mentions the objective variable, and
+   what it then answers says nothing about the problem.
+ 
+-## What "optimal" says, and what it leaves out
++## What "optimal" says
+ 
+-The reported map `m` holds the objective value under the key
+-`fs.objectiveVar`, next to the values of the variables. That value may be
+-negative, so `assignmentOf m` need not be a `NonnegSolution`.
+-`optimizeFeasibleSystem_optimal` says what is true: the constraints hold, and
+-the point is non-negative at every variable other than `fs.objectiveVar`. No
+-statement here reads the map at `fs.objectiveVar`. The constraints and the
+-objective do not mention that variable, so a caller loses nothing.
++The reported map `m` holds values of variables only: read as an assignment it
++is 0 at `fs.objectiveVar` and at every slack and artificial variable. So
++`assignmentOf m` is a `NonnegSolution` of `cs`, the notion the competitors `y`
++are stated with, and that is what `optimizeFeasibleSystem_optimal` says.
+ 
+ ## The errors
+ 
+@@ -99,7 +96,7 @@
+    such a point (`exists_feasiblePoint_phase2`).
+ 4. **`displayResults`**: the reported map, read as an assignment, is the basic
+    solution of the last dictionary at every variable that is not a slack
+-   variable, an artificial variable or the objective variable.
++   variable, an artificial variable or the objective variable, and 0 at those.
+ 5. **`optimizeFeasibleSystem`, taken apart**: four statements that say which
+    answer of the one run of `simplexPivot` gives which answer of phase two.
+    They are the only place outside `Proofs/Fuel.lean` where
+diff -ru build/expect/6d0c04a/Linear/Simplex/Proofs/Preprocess.lean build/6d0c04a/Linear/Simplex/Proofs/Preprocess.lean
+--- build/expect/6d0c04a/Linear/Simplex/Proofs/Preprocess.lean	2026-12-11 13:49:36
++++ build/6d0c04a/Linear/Simplex/Proofs/Preprocess.lean	2026-12-11 13:55:32
+@@ -87,7 +87,7 @@
+   `nf`**, not `assignmentOf m` itself. That is what lets the induction pass
+   through a block, which erases keys of the map. As a result
+   `assignmentOf_unapplyTransformsToVarMap` holds for every map, including one
+-  with junk keys such as the objective variable.
++  with keys that are no variable of the transformed problem.
+ * **Edge cases need no special case.** A key with coefficient 0 is mentioned,
+   hence transformed like any other; an empty domain of a mentioned variable
+   gives a transformed problem with no `FeasibleNonneg` point; an unmentioned
+@@ -788,7 +788,7 @@
+ /-- **The map level.** On every mentioned variable, the map
+ `unapplyTransformsToVarMap` computes stands for the decoded assignment. It
+ holds for every map `m`, including one with keys that are no variable of the
+-transformed problem, such as the objective variable. -/
++transformed problem. -/
+ theorem assignmentOf_unapplyTransformsToVarMap
+     (h : preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts))
+     (m : VarLitMap) {var : Var} (hvar : Mentions objs cs var) :

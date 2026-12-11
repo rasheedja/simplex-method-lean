@@ -1,0 +1,41 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+✔ [10/13] Built Linear.Simplex.Solver.TwoPhase (1.8s)
+✖ [12/13] Building Test.TwoPhase (2.7s)
+trace: .> LEAN_PATH=/Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/impl-review-lean/build/mutant-keys/.lake/build/lib/lean /Users/junaid/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/impl-review-lean/build/mutant-keys/Test/TwoPhase.lean -o /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/impl-review-lean/build/mutant-keys/.lake/build/lib/lean/Test/TwoPhase.olean -i /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/impl-review-lean/build/mutant-keys/.lake/build/lib/lean/Test/TwoPhase.ilean -c /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/impl-review-lean/build/mutant-keys/.lake/build/ir/Test/TwoPhase.c --setup /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/impl-review-lean/build/mutant-keys/.lake/build/ir/Test/TwoPhase.setup.json --json
+error: Test/TwoPhase.lean:2548:0: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(1, 1), (2, 0)]))
+      { dict := dict [(2, { varMapSum := varLitMap [(1, -1)], constant := 5 })], slackVars := [2], artificialVars := [],
+        objectiveVar := 3 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(1, 5)]))
+did not evaluate to `true`
+error: Test/TwoPhase.lean:2559:0: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.min (varLitMap [(1, -1), (3, 0)]))
+      { dict := dict [(2, { varMapSum := varLitMap [(1, -1)], constant := 5 })], slackVars := [2], artificialVars := [],
+        objectiveVar := 3 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(1, 5)]))
+did not evaluate to `true`
+error: Test/TwoPhase.lean:2583:0: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.min (varLitMap [(1, 1), (2, 0), (3, 0), (4, 0), (5, 0)]))
+      {
+        dict :=
+          dict
+            [(1, { varMapSum := varLitMap [(2, 1)], constant := 1 }),
+              (3, { varMapSum := varLitMap [(2, -1)], constant := 4 }),
+              (5, { varMapSum := varLitMap [(2, 0)], constant := 0 })],
+        slackVars := [3, 2], artificialVars := [4], objectiveVar := 5 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(1, 1)]))
+did not evaluate to `true`
+error: Test/TwoPhase.lean:2597:0: Expression
+  optimizeFeasibleSystem 1000 (ObjectiveFunction.max (varLitMap [(1, 1), (4, 0)]))
+      {
+        dict :=
+          dict
+            [(1, { varMapSum := varLitMap [(2, 1)], constant := 1 }),
+              (3, { varMapSum := varLitMap [(2, -1)], constant := 4 }),
+              (5, { varMapSum := varLitMap [(2, 0)], constant := 0 })],
+        slackVars := [3, 2], artificialVars := [4], objectiveVar := 5 } ==
+    Except.ok (OptimisationOutcome.optimal (varLitMap [(1, 5)]))
+did not evaluate to `true`
+Some required targets logged failures:
+- Test.TwoPhase
+error: build failed

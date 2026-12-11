@@ -1,0 +1,33 @@
+diff -ru build/expect/4caa73c/Linear/Simplex/Proofs/PhaseOne.lean build/4caa73c/Linear/Simplex/Proofs/PhaseOne.lean
+--- build/expect/4caa73c/Linear/Simplex/Proofs/PhaseOne.lean	2026-12-11 11:45:22
++++ build/4caa73c/Linear/Simplex/Proofs/PhaseOne.lean	2026-12-11 13:49:36
+@@ -43,11 +43,12 @@
+ 
+ `findFeasibleSolutionReserving_error` covers every "impossible" error on the
+ paths of phase one: the three of `toTableauRow`; "objective row missing after
+-phase one"; "objective RHS is positive"; "artificial basic variable is
+-nonzero" of `removeBasic`; the two of `pivot` as `removeBasic` calls it; and,
+-through `simplexPivot_error`, the two of `pivot` and the one of `simplexPivot`
+-inside the phase-one run. The errors of `pivot` and `simplexPivot` can also be
+-reached from phase two, which has to exclude them on its own path.
++phase one"; "objective RHS is positive"; "objective is unbounded in phase
++one"; "artificial basic variable is nonzero" of `removeBasic`; the two of
++`pivot` as `removeBasic` calls it; and, through `simplexPivot_error`, the two
++of `pivot` and the one of `simplexPivot` inside the phase-one run. The errors
++of `pivot` and `simplexPivot` can also be reached from phase two, which has to
++exclude them on its own path.
+ 
+ The form the termination proof uses is
+ `exists_dict_findFeasibleSolutionReserving_ok`. "The only error is
+diff -ru build/expect/4caa73c/Linear/Simplex/Proofs/PhaseOneFinish.lean build/4caa73c/Linear/Simplex/Proofs/PhaseOneFinish.lean
+--- build/expect/4caa73c/Linear/Simplex/Proofs/PhaseOneFinish.lean	2026-12-11 14:09:56
++++ build/4caa73c/Linear/Simplex/Proofs/PhaseOneFinish.lean	2026-12-11 13:49:36
+@@ -697,7 +697,7 @@
+   `d₃`, and `d₃` with the artificial keys stripped is returned.
+ 
+ No other error is possible: the fold does not throw, the objective row is
+-present, and its constant is not positive. -/
++present, its constant is not positive, and the run is not unbounded. -/
+ theorem phaseOneFinish_cases (h : IsPhaseOneStart reserved cs start) (fuel : Nat) :
+     (start.artificialVars = [] ∧ phaseOneFinish fuel start = .ok (some start)) ∨
+     (∃ e, simplexPivot fuel start.objectiveVar (phase1System start) = .error e ∧

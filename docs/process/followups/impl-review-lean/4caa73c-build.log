@@ -1,0 +1,53 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+error (ignored): error: SQLite database '/Users/junaid/.cache/nix/eval-cache-v5/74d7ae9f3c563703b452dc62fdf3809f7a42fa271ee2d099a1d0371e2698f1a6.sqlite' is busy
+✔ [2/64] Built Linear.Simplex.Proofs.ExceptLemmas (481ms)
+✔ [4/64] Built Linear.Simplex.Types (616ms)
+✔ [6/64] Built Linear.Simplex.Spec (509ms)
+✔ [8/64] Built Linear.Simplex.Util (961ms)
+✔ [10/64] Built Linear.Simplex.SpecTermination (850ms)
+✔ [12/64] Built Linear.Simplex.SpecSanity (1.2s)
+✔ [14/64] Built Linear.Simplex.Proofs.MapLemmas (1.5s)
+✔ [16/64] Built Linear.Simplex.SpecTerminationSanity (1.1s)
+✔ [18/64] Built Linear.Simplex.Solver.TwoPhase (1.8s)
+✔ [20/64] Built Linear.Simplex.Proofs.LinearExpr (1.3s)
+✔ [22/64] Built Linear.Simplex.Proofs.Fuel (941ms)
+✔ [24/64] Built Linear.Simplex.Proofs.Nonneg (1.1s)
+✔ [26/64] Built Linear.Simplex.Proofs.Dict (1.6s)
+✔ [28/64] Built Linear.Simplex.Proofs.Transforms (1.6s)
+✔ [30/64] Built Linear.Simplex.Proofs.SimplifySystem (1.8s)
+✔ [32/64] Built Linear.Simplex.Proofs.Feasible (1.4s)
+✔ [34/64] Built Linear.Simplex.Proofs.PhaseOneRows (1.6s)
+✔ [36/64] Built Linear.Simplex.Proofs.Pivot (2.0s)
+✔ [38/64] Built Linear.Simplex.Proofs.Preprocess (2.4s)
+✔ [40/64] Built Linear.Simplex.Proofs.PhaseOneDefs (1.2s)
+✔ [42/64] Built Linear.Simplex.Proofs.SimplexPivot (926ms)
+✔ [44/64] Built Linear.Simplex.Proofs.PhaseOneStart (1.4s)
+✔ [46/64] Built Linear.Simplex.Proofs.PhaseTwo (1.2s)
+✔ [48/64] Built Linear.Simplex.Proofs.Bland (1.3s)
+✔ [50/64] Built Linear.Simplex.Proofs.PhaseOneFinish (1.5s)
+✔ [52/64] Built Linear.Simplex.Proofs.PhaseOne (427ms)
+✔ [54/64] Built Linear.Simplex.Proofs.SimplexPivotTermination (600ms)
+✔ [56/64] Built Linear.Simplex.Proofs.Sound (535ms)
+✔ [58/64] Built Linear.Simplex.Proofs.Termination (292ms)
+✔ [60/64] Built Linear.Simplex.Solver.Total (404ms)
+✔ [62/64] Built Linear (321ms)
+Build completed successfully (64 jobs).
+lake build exit 0
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+error (ignored): error: SQLite database '/Users/junaid/.cache/nix/eval-cache-v5/b95c4289c874dee7be195ed85597b9364250cbda47b2876ac68b4ee442b3b49e.sqlite' is busy
+error (ignored): error: SQLite database '/Users/junaid/.cache/nix/eval-cache-v5/74d7ae9f3c563703b452dc62fdf3809f7a42fa271ee2d099a1d0371e2698f1a6.sqlite' is busy
+ℹ [64/76] Built Test.Readme (670ms)
+info: Test/Readme.lean:7:0: { feasibleSystem := some { dict := Std.TreeMap.ofList [(2,
+                                { varMapSum := Std.TreeMap.ofList [(1, -1)], constant := 15 })],
+                      slackVars := [2],
+                      artificialVars := [],
+                      objectiveVar := 3 },
+  objectiveResults := [{ objectiveFunction := Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)]),
+                         outcome := Linear.Simplex.OptimisationOutcome.optimal (Std.TreeMap.ofList [(1, 15)]) }] }
+✔ [66/76] Built Test.Support (761ms)
+✔ [68/76] Built Test.Util (1.6s)
+✔ [70/76] Built Test.Total (1.6s)
+✔ [72/76] Built Test.TwoPhase (5.2s)
+✔ [74/76] Built Test (293ms)
+Build completed successfully (76 jobs).
+lake build Test exit 0

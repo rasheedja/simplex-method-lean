@@ -8,3 +8,4 @@ globs = ["Linear", "Linear.+"]
 
 [[lean_lib]]
 name = "Test"
+globs = ["Test", "Test.+"]

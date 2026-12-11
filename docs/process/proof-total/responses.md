@@ -23,3 +23,12 @@ From "What a sceptical outsider would ask": items 2 (`leanchecker` loop), 3 (a z
 counts as a mention) and 4 (no nix needed) are **accepted** as README additions. Item 1 (a URL
 for the Haskell repository, and making the commit fetchable) and item 5 (a licence) are the
 owner's decisions and are raised with them; the README gets neither until they decide.
+
+# Round 1 and 2 follow-up
+
+Round 1: all seven findings and outsider items 2 to 4 applied; I checked no library file changed,
+read the new README opening and `Test/Readme.lean`, and rebuilt from a clean directory (64 and
+76 jobs). Round 2, after the owner's decisions: the Haskell fix branch was rewritten to remove a
+co-author trailer (same tree) and has pull request #46, so the README names commit `2da3c6f` and
+the repository; the owner chose BSD-3, so `LICENSE` is a copy of the Haskell library's with the
+year range extended. **Branch complete.**

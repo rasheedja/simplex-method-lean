@@ -5,11 +5,12 @@ machine-checked proof that every answer it gives is true and that it always
 gives one.
 
 The solver is a port of the Haskell library `simplex-method` as it was at
-commit `7e29aee` of its branch `fix/objective-var-id-collision` (not yet
-merged when this was written). It ports the modules `Linear.Simplex.Types`,
-`Linear.Simplex.Util` and `Linear.Simplex.Solver.TwoPhase`, function for
-function, without the logging. The fourth module, the pretty-printer
-`Linear.Simplex.Prettify`, is not ported.
+commit `2da3c6f` of https://github.com/rasheedja/simplex-method
+(pull request #46, not yet merged when this was written). It ports the
+modules `Linear.Simplex.Types`, `Linear.Simplex.Util` and
+`Linear.Simplex.Solver.TwoPhase`, function for function, without the logging.
+The fourth module, the pretty-printer `Linear.Simplex.Prettify`, is not
+ported.
 
 The proofs are about the Lean code. That the Lean code behaves like the
 Haskell is tested, not proved; see "Agreement with the Haskell library".
@@ -180,6 +181,9 @@ with the fixed text of the message; `twoPhaseSimplex` itself never does
 `Test/Total.lean` has 20 more guards. They run `twoPhaseSimplexTotal` on
 cases copied from `Test/TwoPhase.lean`.
 
+The process records under `docs/process/` call that commit `7e29aee`, its
+hash before the branch was rewritten; the source tree is the same.
+
 ## What you have to trust
 
 To believe the end result you have to read and agree with:
@@ -254,3 +258,7 @@ docs/process/                  plans, reports and reviews of each step of the wo
 In `Proofs/`, start with the module comments of `Sound.lean`,
 `Termination.lean` and `Bland.lean`. Each says what its file proves, what it
 does not, and how the proof is organised.
+
+## Licence
+
+BSD-3-Clause, the same as the Haskell library. See `LICENSE`.

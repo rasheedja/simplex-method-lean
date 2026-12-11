@@ -70,7 +70,8 @@ Termination, and with it everything specific to Bland's rule: which of the
 improving variables enters, and which of the tied rows leaves, do not matter
 for the truth of an answer. One fact is stated for the termination proof all
 the same, because it comes out of the proofs here: the tie-break of the ratio
-test (the last conjunct of `ratioTest_eq_some`).
+test (the last conjunct of `ratioTest_eq_some`), which `Proofs/Bland.lean`
+uses.
 
 ## Conventions
 

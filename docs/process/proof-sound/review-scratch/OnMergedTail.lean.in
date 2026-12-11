@@ -1,0 +1,69 @@
+
+/-! # Reviewer's check: the same closure listing, on the merged libraries
+
+Here nothing of phase one is declared in this file, so every constant `solve_sound` depends on
+that is "declared in this file" is this branch's own work. -/
+
+section ReviewCheck
+open Lean Elab Command Meta
+
+def reviewUsed' (ci : ConstantInfo) : Array Name :=
+  let v := match ci with
+    | .defnInfo d => d.value.getUsedConstants
+    | .thmInfo d => d.value.getUsedConstants
+    | .opaqueInfo d => d.value.getUsedConstants
+    | .inductInfo d => d.ctors.toArray
+    | _ => #[]
+  ci.type.getUsedConstants ++ v
+
+elab "#review_closure' " id:ident : command => do
+  let env ← getEnv
+  let root ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo id
+  let mut visited : NameSet := {}
+  let mut stack := #[root]
+  let mut locals : Array Name := #[]
+  let mut mods : Std.HashMap Name Nat := {}
+  let mut bad : Array Name := #[]
+  while !stack.isEmpty do
+    let n := stack.back!
+    stack := stack.pop
+    if visited.contains n then continue
+    visited := visited.insert n
+    let some ci := env.find? n | continue
+    match ci with
+    | .axiomInfo _ => bad := bad.push n
+    | .opaqueInfo _ => if env.getModuleIdxFor? n |>.isNone then bad := bad.push n
+    | _ => pure ()
+    match env.getModuleIdxFor? n with
+    | none => unless n.isInternalDetail do locals := locals.push n
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      let key := if m.getRoot == `Linear then m else m.getRoot
+      mods := mods.insert key (mods.getD key 0 + 1)
+    for u in reviewUsed' ci do
+      stack := stack.push u
+  let mut out := s!"closure of {root}: {visited.size} constants\naxioms and local opaques: {bad}\n"
+  for (m, k) in mods.toArray.qsort (fun a b => a.1.toString < b.1.toString) do
+    out := out ++ s!"  module {m}: {k}\n"
+  out := out ++ s!"declared in this file (not internal): {locals.size}\n"
+  for n in locals.qsort (fun a b => a.toString < b.toString) do
+    out := out ++ s!"  {n}\n"
+  logInfo out
+
+end ReviewCheck
+
+open Linear.Simplex in
+#check (solve_sound : ∀ fuel : Nat, Linear.Simplex.Sound (Linear.Simplex.solve fuel))
+open Linear.Simplex in
+#review_closure' solve_sound
+open Linear.Simplex in
+#review_closure' solve_correct_of_simplexPivot
+
+/-! The statement `proof/bland` has been briefed to prove (its planner brief, 10 December 2026),
+as a hypothesis: a term of exactly that type closes the hypothesis of both conditional
+theorems, with nothing in between. -/
+example
+    (simplexPivot_terminates : ∀ (z : Linear.Simplex.Var) (d : Linear.Simplex.Dict)
+      (_hf : d.Feasible z) (_hz : z ∈ d), ∃ fuel r, Linear.Simplex.simplexPivot fuel z d = .ok r) :
+    Linear.Simplex.Correct Linear.Simplex.solve :=
+  Linear.Simplex.solve_correct_of_simplexPivot simplexPivot_terminates

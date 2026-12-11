@@ -1,0 +1,117 @@
+
+/-! # Reviewer's check (plan review, round 1): what `solve_sound` stands on
+
+Appended to the planner's `scratch/All.lean` by `review-scratch/make_check.sh`. Works on the
+kernel terms, not on the text. -/
+
+section ReviewCheck
+open Lean Elab Command Meta
+
+/-- Line of the declaration in this file; an auxiliary name takes the line of its parent. -/
+partial def reviewLine (n : Name) : CoreM Nat := do
+  match ← findDeclarationRanges? n with
+  | some r => return r.range.pos.line
+  | none => if n.isAnonymous then return 0 else reviewLine n.getPrefix
+
+def reviewUsed (ci : ConstantInfo) : Array Name :=
+  let v := match ci with
+    | .defnInfo d => d.value.getUsedConstants
+    | .thmInfo d => d.value.getUsedConstants
+    | .opaqueInfo d => d.value.getUsedConstants
+    | .inductInfo d => d.ctors.toArray
+    | _ => #[]
+  ci.type.getUsedConstants ++ v
+
+def reviewPart (line : Nat) : String :=
+  if line < 1973 then "Prelude" else if line < 2078 then "PhaseOneLib"
+  else if line < 2547 then "PhaseTwo" else if line < 2796 then "Sound"
+  else if line < 2880 then "Termination" else "after"
+
+def reviewKind : ConstantInfo → String
+  | .defnInfo _ => "def" | .thmInfo _ => "theorem" | .axiomInfo _ => "AXIOM"
+  | .opaqueInfo _ => "OPAQUE" | .inductInfo _ => "inductive" | .ctorInfo _ => "ctor"
+  | .recInfo _ => "rec" | .quotInfo _ => "quot"
+
+/-- `#review_closure c`: every constant `c` depends on. Those declared in this file are listed
+with part and line; those from `Linear.*` modules are counted per module; the rest per package. -/
+elab "#review_closure " id:ident : command => do
+  let env ← getEnv
+  let root ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo id
+  let mut visited : NameSet := {}
+  let mut stack := #[root]
+  let mut locals : Array (Nat × String × Name) := #[]
+  let mut mods : Std.HashMap Name Nat := {}
+  let mut bad : Array Name := #[]
+  while !stack.isEmpty do
+    let n := stack.back!
+    stack := stack.pop
+    if visited.contains n then continue
+    visited := visited.insert n
+    let some ci := env.find? n | continue
+    match ci with
+    | .axiomInfo _ => bad := bad.push n
+    | .opaqueInfo _ => if env.getModuleIdxFor? n |>.isNone then bad := bad.push n
+    | _ => pure ()
+    match env.getModuleIdxFor? n with
+    | none =>
+      let line ← liftCoreM <| reviewLine n
+      locals := locals.push (line, reviewKind ci, n)
+    | some idx =>
+      let m := env.header.moduleNames[idx.toNat]!
+      let key := if m.getRoot == `Linear then m else m.getRoot
+      mods := mods.insert key (mods.getD key 0 + 1)
+    for u in reviewUsed ci do
+      stack := stack.push u
+  locals := locals.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.2.toString < b.2.2.toString))
+  let mut out := s!"closure of {root}: {visited.size} constants\naxioms and local opaques: {bad}\n"
+  for (m, k) in mods.toArray.qsort (fun a b => a.1.toString < b.1.toString) do
+    out := out ++ s!"  module {m}: {k}\n"
+  let mut counts : Std.HashMap String Nat := {}
+  for (line, _, _) in locals do
+    counts := counts.insert (reviewPart line) (counts.getD (reviewPart line) 0 + 1)
+  out := out ++ s!"declared in this file: {locals.size} {counts.toList}\n"
+  for (line, kind, n) in locals do
+    unless n.isInternalDetail do
+      out := out ++ s!"  {reviewPart line}:{line} {kind} {n}\n"
+  logInfo out
+
+/-- `#review_interface`: for every declaration of this branch's parts (PhaseTwo, Sound,
+Termination), the constants it uses directly that are declared in the phase-one parts of this
+file (Prelude, PhaseOneLib). -/
+elab "#review_interface" : command => do
+  let env ← getEnv
+  let mut uses : Std.HashMap Name (Array Name) := {}
+  for (n, ci) in env.constants.map₂.toList do
+    let line ← liftCoreM <| reviewLine n
+    unless line ≥ 2078 ∧ line < 2880 do continue
+    for u in reviewUsed ci do
+      if env.getModuleIdxFor? u |>.isSome then continue
+      unless env.contains u do continue
+      let l ← liftCoreM <| reviewLine u
+      if l < 2078 then
+        uses := uses.insert u ((uses.getD u #[]).push n)
+  let mut rows : Array (Nat × String) := #[]
+  for (u, users) in uses.toList do
+    let l ← liftCoreM <| reviewLine u
+    let some ci := env.find? u | continue
+    let parts := users.toList.mapM (m := CoreM) (fun x => do return reviewPart (← reviewLine x))
+    let ps := (← liftCoreM parts).eraseDups
+    rows := rows.push (l, s!"  {reviewPart l}:{l} {reviewKind ci} {u}   used by parts {ps} ({users.size} decls)")
+  rows := rows.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2))
+  logInfo ("\n".intercalate (rows.toList.map (·.2)))
+
+end ReviewCheck
+
+open Linear.Simplex in
+#check (solve_sound : ∀ fuel : Nat, Linear.Simplex.Sound (Linear.Simplex.solve fuel))
+open Linear.Simplex in
+#check @solve_sound
+open Linear.Simplex in
+#print axioms solve_sound
+open Linear.Simplex in
+#review_closure solve_sound
+open Linear.Simplex in
+#review_closure terminates_of_simplexPivot
+open Linear.Simplex in
+#review_closure twoPhaseSimplex_error
+#review_interface

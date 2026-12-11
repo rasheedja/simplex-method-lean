@@ -1,0 +1,12 @@
+== PhaseTwo.lean.in
+  from the prelude: ['Dict.Feasible.insert_objective', 'Dict.sat_erase_iff', 'Dict.sat_insert_iff', 'DictValue.value_update_of_coeff_eq_zero', 'FeasibleSystem.Represents', 'NonnegSolution', 'mem_ofList_iff']
+  from PhaseOneLib: []
+== Sound.lean.in
+  from the prelude: ['FeasibleSystem.Represents', 'FeasibleSystem.Represents.exists_nonnegSolution']
+  from PhaseOneLib: ['findFeasibleSolutionReserving_none', 'findFeasibleSolutionReserving_some']
+  from PhaseTwo.lean.in: ['exists_of_mem_of_optimizeAllObjectives_eq_ok', 'map_objectiveFunction_of_optimizeAllObjectives_eq_ok', 'optimizeFeasibleSystem_optimal', 'optimizeFeasibleSystem_unbounded']
+== Termination.lean.in
+  from the prelude: []
+  from PhaseOneLib: ['exists_dict_findFeasibleSolutionReserving_ok', 'findFeasibleSolutionReserving_error', 'findFeasibleSolutionReserving_some']
+  from PhaseTwo.lean.in: ['exists_dict_optimizeFeasibleSystem_ok', 'exists_of_optimizeAllObjectives_eq_error', 'optimizeAllObjectives_eq_ok_of_forall', 'optimizeFeasibleSystem_error']
+  from Sound.lean.in: ['exists_reserved_twoPhaseSimplex_iff', 'solve_sound']

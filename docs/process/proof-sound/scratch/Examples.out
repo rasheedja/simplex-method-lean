@@ -1,0 +1,8 @@
+"feasible; objectiveVar 6, slack [4, 3], artificial [5]; results []"
+"feasible; objectiveVar 6, slack [4, 3], artificial [5]; results [optimal [(1, 1), (2, 3)], optimal [(1, 1)]]"
+"feasible; objectiveVar 7, slack [5, 4], artificial [6]; results [optimal [(1, 1)], unbounded]"
+"feasible; objectiveVar 4, slack [3], artificial []; results [optimal [(1, 3/2), (2, 5/2)]]"
+some (6, [4, 3], [5])
+some (some "optimal [(1, 1), (2, 3), (6, 7)]")
+some (some "optimal [(1, 1), (6, 1)]")
+some (some "optimal [(1, 1), (6, 0)]")

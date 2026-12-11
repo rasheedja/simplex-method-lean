@@ -1,0 +1,3 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-sound'
+"fuel 8: optimal, objective (some 1), basis [1, 3, 5, 8]"
+"fuel 7: optimal, objective (some 5/4), basis [1, 3, 5, 8]"

@@ -1,0 +1,105 @@
+
+/-! # Phase one, as its library will state it
+
+The statements of the finished phase-one library that this branch relies on, under their
+library names (phase-one plan with its Revision 2). Here they are proved from the phase-one
+planner's scratch above and the three simplify-system theorems, so nothing in this file is
+assumed. In the library they come from `Proofs/PhaseOne.lean`. -/
+
+namespace Linear.Simplex
+
+open Std
+
+/-- The phase-one planner's hypothesis, discharged by `Proofs/SimplifySystem.lean`. -/
+theorem simplifyFacts : SimplifyFacts :=
+  ⟨@not_holds_of_contradictingConstantConstraints_ne_nil, @variableConstraints_holds_iff,
+    @mem_lhs_of_mem_variableConstraints⟩
+
+section PhaseOneLib
+
+variable {fuel : Nat} {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem}
+
+/-- **"Infeasible" is true.** -/
+theorem findFeasibleSolutionReserving_none
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok none) (y : Assignment) :
+    ¬ NonnegSolution cs y :=
+  main_none simplifyFacts h y
+
+/-- **"Feasible" comes with a represented system.** -/
+theorem findFeasibleSolutionReserving_some {fs : FeasibleSystem}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) :
+    fs.Represents reserved cs :=
+  main_some simplifyFacts h
+
+/-- **The only error of phase one is running out of fuel.** -/
+theorem findFeasibleSolutionReserving_error {err : SolverError}
+    (h : findFeasibleSolutionReserving fuel reserved cs = .error err) : err = .outOfFuel :=
+  main_error simplifyFacts h
+
+/-- Phase-one plan, Revision 2 item 3: the error of the second half is the error of its one
+call of `simplexPivot`. -/
+theorem phaseOneFinish_error (h : IsPhaseOneStart reserved cs start) {err : SolverError}
+    (hrun : phaseOneFinish fuel start = .error err) :
+    err = .outOfFuel ∧
+      simplexPivot fuel start.objectiveVar (phase1System start) = .error .outOfFuel := by
+  have herr := phaseOneFinish_error' h hrun
+  subst herr
+  refine ⟨rfl, ?_⟩
+  cases he : start.artificialVars.isEmpty with
+  | true =>
+    unfold phaseOneFinish at hrun
+    simp only [he, ↓reduceIte] at hrun
+    cases hrun
+  | false =>
+    cases hsp : simplexPivot fuel start.objectiveVar (phase1System start) with
+    | error e =>
+      rw [simplexPivot_error h.feasible_phase1System TreeMap.mem_insert_self hsp]
+    | ok m =>
+      cases m with
+      | none => exact (h.not_unbounded hsp).elim
+      | some d₂ =>
+        obtain ⟨rowz, hz, hsat₂, hle, hneg, hzero⟩ := h.verdict hsp
+        rw [phaseOneFinish_of_some he hsp hz] at hrun
+        by_cases hc : rowz.constant = 0
+        · rw [ite_eq_left hc, removeArtificialBasics_eq] at hrun
+          obtain ⟨d₃, hd₃, -, -⟩ := foldlM_removeBasic h.objective_not_artificial (hzero hc)
+          rw [hd₃, ok_bind, pure_eq, ok_bind] at hrun
+          cases hrun
+        · rw [ite_eq_right hc, ite_eq_left (Rat.lt_of_le_of_ne hle hc)] at hrun
+          cases hrun
+
+/-- Phase-one plan, Revision 2 item 3. Phase one answers with every fuel with which its one
+run of `simplexPivot` answers. The dictionary of that run is feasible, has its objective row,
+and is fixed by the problem before the fuel is chosen. -/
+theorem exists_dict_findFeasibleSolutionReserving_ok (reserved : TreeSet Var)
+    (cs : List PolyConstraint) :
+    ∃ (z : Var) (d : Dict), d.Feasible z ∧ z ∈ d ∧
+      ∀ fuel, (∃ r, simplexPivot fuel z d = .ok r) →
+        ∃ o, findFeasibleSolutionReserving fuel reserved cs = .ok o := by
+  by_cases hcs : contradictingConstantConstraints cs = []
+  · obtain ⟨start, hstart⟩ := phaseOneStart_ok' simplifyFacts reserved cs
+    have hspec := phaseOneStart_spec' simplifyFacts hcs hstart
+    refine ⟨start.objectiveVar, phase1System start, hspec.feasible_phase1System,
+      TreeMap.mem_insert_self, fun fuel ⟨r, hr⟩ => ?_⟩
+    rw [findFeasibleSolutionReserving_eq_of_nil hcs, runPhaseOne_eq, hstart, ok_bind]
+    cases hfin : phaseOneFinish fuel start with
+    | ok o => exact ⟨o, rfl⟩
+    | error err =>
+      have := (phaseOneFinish_error hspec hfin).2
+      rw [hr] at this
+      cases this
+  · refine ⟨0, (∅ : Dict).insert 0 { varMapSum := ∅, constant := 0 }, ⟨fun v row hrow b _ => ?_,
+      fun v row hrow hv => ?_⟩, TreeMap.mem_insert_self, fun fuel _ =>
+        ⟨none, findFeasibleSolutionReserving_eq_of_ne_nil hcs⟩⟩
+    · rw [TreeMap.getElem?_insert] at hrow
+      by_cases h0 : 0 = v
+      · simp [h0] at hrow; rw [← hrow]; exact coeff_empty b
+      · simp [h0] at hrow
+    · rw [TreeMap.getElem?_insert] at hrow
+      by_cases h0 : 0 = v
+      · exact absurd h0.symm hv
+      · simp [h0] at hrow
+
+end PhaseOneLib
+
+end Linear.Simplex

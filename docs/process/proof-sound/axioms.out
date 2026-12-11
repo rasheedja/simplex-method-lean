@@ -1,0 +1,83 @@
+'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.terminates_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.foldr_induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.mem_signedObjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.evalLinear_signedObjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.value_phase2ObjectiveRow_substitute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.value_phase2ObjectiveRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.value_phase2ObjectiveRow_of_sat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.coeff_phase2ObjectiveRow_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.FeasibleSystem.Represents.objectiveVar_not_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.FeasibleSystem.Represents.feasible_insert_phase2ObjectiveRow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.FeasibleSystem.Represents.holds_of_feasiblePoint_phase2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.FeasibleSystem.Represents.exists_feasiblePoint_phase2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.exists_displayResults_eq_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_eq_ok_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_eq_ok_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_eq_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeOne_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_of_mem_of_optimizeAllObjectives_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.map_objectiveFunction_of_optimizeAllObjectives_eq_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.optimizeAllObjectives_eq_ok_of_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_of_optimizeAllObjectives_eq_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_reserved_twoPhaseSimplex_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.not_feasibleNonneg_of_findFeasibleSolutionReserving_eq_none' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.FeasibleSystem.Represents.exists_feasibleNonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_eq_ok_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_objectives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_of_mem_objectiveResults' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_optimal_and_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_fuel_forall_mem' depends on axioms: [propext]
+'Linear.Simplex.terminates_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+PhaseTwo: checked 28 theorems and 2 other declarations
+Sound: checked 15 theorems and 5 other declarations
+Termination: checked 4 theorems and 2 other declarations
+LinearExpr: checked 158 theorems and 3 other declarations
+the three new modules hold theorems only, and 9 generated matchers:
+  Linear.Simplex.FeasibleSystem.Represents.exists_feasibleNonneg.match_1_1
+  Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok.match_1_1
+  Linear.Simplex.exists_fuel_forall_mem.match_1_1
+  Linear.Simplex.exists_reserved_twoPhaseSimplex_iff._sparseCasesOn_1_1
+  Linear.Simplex.exists_reserved_twoPhaseSimplex_iff.match_1_1
+  Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok.match_1_1
+  Linear.Simplex.not_feasibleNonneg_of_findFeasibleSolutionReserving_eq_none.match_1_1
+  Linear.Simplex.optimizeAllObjectives_eq_ok_of_forall.match_1_1
+  Linear.Simplex.terminates_of_simplexPivot.match_1_1
+all depend on at most propext, Classical.choice, Quot.sound

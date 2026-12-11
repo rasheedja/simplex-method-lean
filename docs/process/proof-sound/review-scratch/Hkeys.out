@@ -1,0 +1,3 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-sound'
+'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]

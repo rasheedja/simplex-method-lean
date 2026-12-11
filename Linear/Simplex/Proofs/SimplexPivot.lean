@@ -70,9 +70,11 @@ Termination, and with it everything specific to Bland's rule: which of the
 improving variables enters, and which of the tied rows leaves, do not matter
 for the truth of an answer. One fact is stated for the termination proof all
 the same, because it comes out of the proofs here: the tie-break of the ratio
-test (the last conjunct of `ratioTest_eq_some`). The last conjunct of
-`simplexPivot_step` says that the objective constant does not decrease; no
-proof of this file uses it.
+test (the last conjunct of `ratioTest_eq_some`), which `Proofs/Bland.lean`
+uses. The last conjunct of `simplexPivot_step` says that the objective
+constant does not decrease. The termination proof does not use it: it needs
+by how much the constant grows, and takes that from `pivot_constant`
+(`PivotStep.constants`).
 
 ## Conventions
 
@@ -322,9 +324,9 @@ variable `e` and the leaving variable `l` that the solver selects:
   (it grew by the coefficient of `e` in the objective row times the step, both
   non-negative).
 
-The loop theorems use the first three, and `simplexPivot_error` uses the row
-of the fourth. No proof of this file uses that the constant did not
-decrease. -/
+The loop theorems and the termination proof use the first three, and
+`simplexPivot_error` uses the row of the fourth. That the constant did not
+decrease is used by no later proof. -/
 theorem simplexPivot_step {z l e : Var} {d : Dict} {rowz : DictValue} (hf : d.Feasible z)
     (hz : d[z]? = some rowz)
     (he : (rowz.varMapSum.filter (fun _ c => c > 0)).minKey? = some e)

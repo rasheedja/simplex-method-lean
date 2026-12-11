@@ -11,7 +11,7 @@ phase-one objective row, runs `simplexPivot`, reads the verdict off the
 objective row and removes the artificial variables. This file proves that,
 from a start state that satisfies `IsPhaseOneStart`, its answers are true and
 its only error is running out of fuel. Nothing here looks at how the start
-state was built.
+state was built; that is `Proofs/PhaseOneStart.lean`.
 
 ## The main theorems
 

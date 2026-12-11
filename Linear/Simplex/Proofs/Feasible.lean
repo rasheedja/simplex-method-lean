@@ -61,6 +61,9 @@ part of what a reader of those theorems has to trust.
   has a positive coefficient at `e` the objective value passes every bound
   (`Dict.Feasible.exists_feasiblePoint_gt`). This is what the unboundedness
   certificate means.
+* `Feasible` under `insert` and `erase`: erasing a row keeps it
+  (`Dict.Feasible.erase`), and so does inserting an objective row that reads
+  no basic variable (`Dict.Feasible.insert_objective`).
 
 The values of the two points at a basic variable, in particular at `z`, are
 `Dict.extend_zero_of_getElem?_eq_some` and
@@ -238,5 +241,37 @@ theorem Dict.Feasible.exists_feasiblePoint_gt {rowz : DictValue} (hf : d.Feasibl
   exact hlt
 
 end Ray
+
+/-! ## `Feasible` under `insert` and `erase`
+
+Each phase starts the loop on a feasible dictionary into which it has inserted
+its objective row, and phase one erases rows afterwards. Both keep `Feasible`;
+the lemmas about `WellFormed` and about the rows are in `Proofs/Dict.lean`. -/
+
+section InsertErase
+
+variable {z : Var} {d : Dict} {row : DictValue}
+
+/-- Erasing a row keeps `Feasible`. With `v` the objective variable this is
+the dictionary without its objective row. -/
+theorem Dict.Feasible.erase (hf : d.Feasible z) (v : Var) : Dict.Feasible z (d.erase v) :=
+  ⟨hf.wellFormed.erase v, fun w r hw hwz =>
+    hf.constant_nonneg w r (Dict.getElem?_erase_eq_some_iff.mp hw).2 hwz⟩
+
+/-- Inserting an objective row keeps `Feasible`: the objective row has no sign
+condition, so only `WellFormed` is asked of it. The new row must read neither
+a basic variable nor the objective variable, and no old row may read the
+objective variable. A row that the dictionary already had at `z` is
+replaced. -/
+theorem Dict.Feasible.insert_objective (hf : d.Feasible z)
+    (hrow : ∀ b, b ∈ d → coeff row.varMapSum b = 0) (hself : coeff row.varMapSum z = 0)
+    (hold : ∀ (w : Var) (r : DictValue), d[w]? = some r → coeff r.varMapSum z = 0) :
+    Dict.Feasible z (d.insert z row) := by
+  refine ⟨hf.wellFormed.insert hrow hself hold, fun w r hw hwz => ?_⟩
+  rcases Dict.getElem?_insert_eq_some_iff.mp hw with ⟨hwz', -⟩ | ⟨-, hw⟩
+  · exact absurd hwz' hwz
+  · exact hf.constant_nonneg w r hw hwz
+
+end InsertErase
 
 end Linear.Simplex

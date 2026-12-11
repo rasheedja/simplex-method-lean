@@ -1,0 +1,17 @@
+import Linear
+
+/-!
+# The axioms of the main theorems
+
+`#print axioms` lists the axioms a theorem depends on, and `#guard_msgs`
+compares the list with the comment above it. So the build of this file fails
+when a theorem named here comes to depend on an axiom other than `propext`,
+`Classical.choice` and `Quot.sound`, the three axioms of Lean's standard
+library. An unfinished proof would show here as one more axiom.
+-/
+
+/-! ## Soundness (`Proofs/Sound.lean`) -/
+
+/-- info: 'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.solve_sound

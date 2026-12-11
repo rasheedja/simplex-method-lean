@@ -4,7 +4,7 @@
 -- "result:" line; the Lean call must give `.error (.impossible "<that text>")`.
 -- The blocks are the reviewer's, from review-scratch/tests/errors.ghci, without
 -- its control block.
--- Run from the Haskell checkout (hs-fix):
+-- Run from a checkout of the Haskell library at the commit the root README.md names:
 --   nix develop -c cabal repl -v0 lib:simplex-method < errors.ghci > errors.out
 :set -XOverloadedRecordDot
 :m *Linear.Simplex.Solver.TwoPhase

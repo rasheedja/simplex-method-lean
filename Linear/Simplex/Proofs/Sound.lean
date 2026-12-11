@@ -235,21 +235,14 @@ theorem FeasibleSystem.Represents.exists_feasibleNonneg (h : fs.Represents reser
   ⟨y, feasibleNonneg_of_nonneg hcs h0⟩
 
 /-- Phase two's "optimal": the reported point is optimal for the transformed
-problem. Every objective of the list has to have reserved keys, so that none
-mentions the objective variable, at which the reported point may be
-negative. -/
+problem, whatever the other objectives. -/
 theorem isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok (h : fs.Represents reserved cs)
-    (hres : ∀ o ∈ objs, ∀ v, v ∈ o.objective → v ∈ reserved) (hobj : obj ∈ objs) {m : VarLitMap}
+    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved) (hobj : obj ∈ objs) {m : VarLitMap}
     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
     IsOptimalNonneg objs cs obj (assignmentOf m) := by
-  obtain ⟨hcs, h0, hbest⟩ :=
-    optimizeFeasibleSystem_optimal h (fun v hv => Or.inl (hres obj hobj v hv)) hrun
-  -- the problem does not mention the objective variable
-  have hz : ¬ Mentions objs cs fs.objectiveVar := by
-    rintro (⟨o, ho, hv⟩ | hc)
-    · exact (h.fresh _ (Or.inl (hres o ho _ hv))).2.2 rfl
-    · exact (h.fresh _ (Or.inr hc)).2.2 rfl
-  exact isOptimalNonneg_of_forall_nonneg hobj (feasibleNonneg_of_nonneg_of_ne hz hcs h0)
+  obtain ⟨⟨h0, hcs⟩, hbest⟩ :=
+    optimizeFeasibleSystem_optimal h (fun v hv => Or.inl (hkeys v hv)) hrun
+  exact isOptimalNonneg_of_forall_nonneg hobj (feasibleNonneg_of_nonneg hcs h0)
     fun y' h0' hcs' => hbest y' ⟨h0', hcs'⟩
 
 /-- Phase two's "unbounded": the transformed problem is unbounded for the
@@ -362,7 +355,8 @@ theorem twoPhaseSimplex_optimal_and_keys (h : twoPhaseSimplex fuel dm objs cs = 
   | unbounded => cases hpost
   | optimal m₀ =>
     exact postprocess_eq_optimal hpre hpair
-      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep hres (List.of_mem_zip hpair).2 hout)
+      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep (hres tObj (List.of_mem_zip hpair).2)
+        (List.of_mem_zip hpair).2 hout)
       hpost.symm
 
 /-- **`Sound.optimal`**: when the solver says "optimal", the reported point is

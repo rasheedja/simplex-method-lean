@@ -20,13 +20,13 @@ result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromLis
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(1,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = (-2) % 1}),(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [2,3], artificialVars = [], objectiveVar = 4}
-result: Optimal {varValMap = fromList [(1,3 % 1),(4,3 % 1)]}
+result: Optimal {varValMap = fromList [(1,3 % 1)]}
 ## displayResults leaves out artificial rows as well as slack rows
 == gap-display-1 | optimizeFeasibleSystem: a basic artificial variable is not reported
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(1,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1}),(5,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [2], artificialVars = [5], objectiveVar = 6}
-result: Optimal {varValMap = fromList [(1,1 % 1),(6,1 % 1)]}
+result: Optimal {varValMap = fromList [(1,1 % 1)]}
 ## applyTransforms: the fold direction is visible in the objective
 == gap-apply-1 | chained shifts: the last transform is applied to the objective first
 fn: applyTransforms

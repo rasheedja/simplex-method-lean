@@ -14,7 +14,7 @@ log: "simplexPivot: pivot 1: entering 1, leaving 3, objective constant 0"
 log: "simplexPivot: pivot 2: entering 2, leaving 4, objective constant 15"
 log: "simplexPivot: pivot 3: entering 3, leaving 5, objective constant 27"
 log: "simplexPivot: pivot 4: no positive objective coefficient left, optimal with objective constant 29"
-log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,3 % 1),(2,4 % 1),(7,29 % 1)]}"
+log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,3 % 1),(2,4 % 1)]}"
 result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-3) % 1),(2,(-1) % 1)], constant = 15 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 7 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 6 % 1})], slackVars = [6,5,4,3], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,4 % 1)]}}]}
 == fuel-2 | an already optimal dictionary needs fuel 1
 fn: twoPhaseSimplex
@@ -28,7 +28,7 @@ log: "findFeasibleSolution: Feasible solution found with no artificial vars"
 log: "twoPhaseSimplex: Feasible system found for transformed system"
 log: "optimizeFeasibleSystem: Optimizing with objective min: 1 * 1"
 log: "simplexPivot: pivot 1: no positive objective coefficient left, optimal with objective constant 0"
-log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(3,0 % 1)]}"
+log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList []}"
 result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 15 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList []}}]}
 == fuel-3 | phase one and two objectives: every call of simplexPivot gets the whole fuel
 fn: twoPhaseSimplex
@@ -46,12 +46,12 @@ log: "findFeasibleSolution: Objective RHS is zero after pivoting, thus original 
 log: "twoPhaseSimplex: Feasible system found for transformed system"
 log: "optimizeFeasibleSystem: Optimizing with objective max: 1 * 1 + (-1) * 2 + 1 * 3"
 log: "simplexPivot: pivot 1: no positive objective coefficient left, optimal with objective constant 1"
-log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1),(8,1 % 1)]}"
+log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}"
 log: "optimizeFeasibleSystem: Optimizing with objective min: 1 * 1 + (-1) * 2 + 1 * 3"
 log: "simplexPivot: pivot 1: entering 3, leaving 5, objective constant (-1)"
 log: "simplexPivot: pivot 2: entering 6, leaving 3, objective constant 0"
 log: "simplexPivot: pivot 3: no positive objective coefficient left, optimal with objective constant 1 / 4"
-log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,17 % 4),(2,9 % 2),(8,(-1) % 4)]}"
+log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,17 % 4),(2,9 % 2)]}"
 result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,0 % 1),(4,1 % 1),(6,1 % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,2 % 1),(4,1 % 1),(6,2 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(3,(-5) % 1),(4,(-1) % 1),(6,(-4) % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,17 % 4),(2,9 % 2)]}}]}
 == fuel-4 | an unbounded objective: the last call finds no leaving variable
 fn: twoPhaseSimplex
@@ -112,5 +112,5 @@ arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1
 log: "optimizeFeasibleSystem: Optimizing with objective max: 1 * 1"
 log: "simplexPivot: pivot 1: entering 1, leaving 2, objective constant 0"
 log: "simplexPivot: pivot 2: no positive objective coefficient left, optimal with objective constant 1"
-log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,1 % 1),(3,1 % 1)]}"
-result: Optimal {varValMap = fromList [(1,1 % 1),(3,1 % 1)]}
+log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,1 % 1)]}"
+result: Optimal {varValMap = fromList [(1,1 % 1)]}

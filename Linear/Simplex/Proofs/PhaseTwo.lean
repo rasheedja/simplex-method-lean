@@ -18,7 +18,7 @@ objective.
 theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs)
     (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {m : VarLitMap}
     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
-    (∀ c ∈ cs, c.Holds (assignmentOf m)) ∧ (∀ v, v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
+    NonnegSolution cs (assignmentOf m) ∧
       ∀ y, NonnegSolution cs y → obj.NoWorse (assignmentOf m) y
 
 theorem optimizeFeasibleSystem_unbounded (h : fs.Represents reserved cs)
@@ -53,15 +53,12 @@ one returns.
   two would also run on an objective that mentions the objective variable, and
   what it then answers says nothing about the problem.
 
-## What "optimal" says, and what it leaves out
+## What "optimal" says
 
-The reported map `m` holds the objective value under the key
-`fs.objectiveVar`, next to the values of the variables. That value may be
-negative, so `assignmentOf m` need not be a `NonnegSolution`.
-`optimizeFeasibleSystem_optimal` says what is true: the constraints hold, and
-the point is non-negative at every variable other than `fs.objectiveVar`. No
-statement here reads the map at `fs.objectiveVar`. The constraints and the
-objective do not mention that variable, so a caller loses nothing.
+The reported map `m` holds values of variables only: read as an assignment it
+is 0 at `fs.objectiveVar` and at every slack and artificial variable. So
+`assignmentOf m` is a `NonnegSolution` of `cs`, the notion the competitors `y`
+are stated with, and that is what `optimizeFeasibleSystem_optimal` says.
 
 ## The errors
 
@@ -99,7 +96,7 @@ once and displays the last dictionary.
    such a point (`exists_feasiblePoint_phase2`).
 4. **`displayResults`**: the reported map, read as an assignment, is the basic
    solution of the last dictionary at every variable that is not a slack
-   variable, an artificial variable or the objective variable.
+   variable, an artificial variable or the objective variable, and 0 at those.
 5. **`optimizeFeasibleSystem`, taken apart**: four statements that say which
    answer of the one run of `simplexPivot` gives which answer of phase two.
    They are the only place outside `Proofs/Fuel.lean` where
@@ -340,31 +337,24 @@ end Start
 
 section Display
 
-/-- **What `displayResults` reports**, read as an assignment off the objective
-variable: 0 at a slack or artificial variable, the basic solution of the
-dictionary elsewhere. At the objective variable the map holds the objective
-value with its sign restored; no statement needs it. This is the only place
-where `displayResults` is unfolded. -/
-theorem exists_displayResults_eq_optimal (obj : ObjectiveFunction) (slack art : List Var)
-    (z : Var) (d : Dict) :
-    ∃ m, optimizeFeasibleSystem.displayResults obj slack art z d = .optimal m ∧
-      ∀ v, v ≠ z →
-        assignmentOf m v = if v ∈ slack ∨ v ∈ art then 0 else d.extend (fun _ => 0) v := by
-  refine ⟨_, rfl, fun v hvz => ?_⟩
+/-- **What `displayResults` reports**, read as an assignment: 0 at the
+objective variable and at a slack or artificial variable, the basic solution
+of the dictionary elsewhere. This is the only place where `displayResults` is
+unfolded. -/
+theorem exists_displayResults_eq_optimal (slack art : List Var) (z : Var) (d : Dict) :
+    ∃ m, optimizeFeasibleSystem.displayResults slack art z d = .optimal m ∧
+      ∀ v, assignmentOf m v
+        = if v = z ∨ v ∈ slack ∨ v ∈ art then 0 else d.extend (fun _ => 0) v := by
+  refine ⟨_, rfl, fun v => ?_⟩
   rw [assignmentOf_eq_coeff, coeff_eq_getElem?_getD, TreeMap.getElem?_map, getElem?_withoutKeys]
-  by_cases hS : v ∈ slack ∨ v ∈ art
-  · have hmem : v ∈ (TreeSet.ofList (slack ++ art) : TreeSet Var) :=
-      mem_ofList_iff.mpr (List.mem_append.mpr hS)
-    rw [ite_eq_left hmem, ite_eq_left hS]
+  have hmem : v ∈ (TreeSet.ofList (z :: slack ++ art) : TreeSet Var) ↔
+      v = z ∨ v ∈ slack ∨ v ∈ art := by
+    rw [mem_ofList_iff, List.cons_append, List.mem_cons, List.mem_append]
+  by_cases hS : v = z ∨ v ∈ slack ∨ v ∈ art
+  · rw [ite_eq_left (hmem.mpr hS), ite_eq_left hS]
     rfl
-  · have hmem : v ∉ (TreeSet.ofList (slack ++ art) : TreeSet Var) :=
-      fun hm => hS (List.mem_append.mp (mem_ofList_iff.mp hm))
-    rw [ite_eq_right hmem, ite_eq_right hS, Dict.extend_zero]
-    cases d[v]? with
-    | none => rfl
-    | some row =>
-      simp only [Option.map_some, optimizeFeasibleSystem.displayResults.valueOf, hvz, ↓reduceIte,
-        Option.getD_some]
+  · rw [ite_eq_right (fun hm => hS (hmem.mp hm)), ite_eq_right hS, Dict.extend_zero]
+    cases d[v]? <;> rfl
 
 end Display
 
@@ -392,7 +382,7 @@ theorem optimizeFeasibleSystem_eq_ok_unbounded :
     | none => exact hr
     | some d' =>
       -- a displayed dictionary is "optimal", never "unbounded"
-      obtain ⟨m, hm, -⟩ := exists_displayResults_eq_optimal obj fs.slackVars fs.artificialVars
+      obtain ⟨m, hm, -⟩ := exists_displayResults_eq_optimal fs.slackVars fs.artificialVars
         fs.objectiveVar d'
       cases hm.symm.trans (pure_eq_ok.mp hrest)
   · intro h
@@ -406,7 +396,7 @@ theorem optimizeFeasibleSystem_eq_ok_optimal {m : VarLitMap} :
       ∃ d', simplexPivot fuel fs.objectiveVar
           (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
           = .ok (some d') ∧
-        optimizeFeasibleSystem.displayResults obj fs.slackVars fs.artificialVars fs.objectiveVar d'
+        optimizeFeasibleSystem.displayResults fs.slackVars fs.artificialVars fs.objectiveVar d'
           = .optimal m := by
   unfold optimizeFeasibleSystem
   constructor
@@ -462,18 +452,16 @@ section Main
 variable {fuel : Nat} {fs : FeasibleSystem} {reserved : TreeSet Var} {cs : List PolyConstraint}
   {obj : ObjectiveFunction}
 
-/-- **"Optimal" is true.** The reported map, read as an assignment, satisfies
-the constraints, is non-negative at every variable but the objective variable,
-and is no worse for the objective than every solution of the problem. At the
-objective variable the map holds the objective value, which may be negative;
-the constraints and the objective do not mention that variable. -/
+/-- **"Optimal" is true.** The reported map, read as an assignment, is a
+solution of the problem, non-negative at every variable, and is no worse for
+the objective than every solution of the problem. -/
 theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs)
     (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {m : VarLitMap}
     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
-    (∀ c ∈ cs, c.Holds (assignmentOf m)) ∧ (∀ v, v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
+    NonnegSolution cs (assignmentOf m) ∧
       ∀ y, NonnegSolution cs y → obj.NoWorse (assignmentOf m) y := by
   obtain ⟨d', hsp, hdisp⟩ := optimizeFeasibleSystem_eq_ok_optimal.mp hrun
-  obtain ⟨m', hm', hread⟩ := exists_displayResults_eq_optimal obj fs.slackVars fs.artificialVars
+  obtain ⟨m', hm', hread⟩ := exists_displayResults_eq_optimal fs.slackVars fs.artificialVars
     fs.objectiveVar d'
   obtain rfl : m' = m := OptimisationOutcome.optimal.inj (hm'.symm.trans hdisp)
   -- the basic solution of the last dictionary is a feasible point of the start dictionary,
@@ -484,15 +472,15 @@ theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs)
   -- the reported map is that basic solution off the fresh ids
   have hagree : ∀ v, v ∉ fs.slackVars → v ∉ fs.artificialVars → v ≠ fs.objectiveVar →
       assignmentOf m' v = d'.extend (fun _ => 0) v := fun v h1 h2 h3 => by
-    rw [hread v h3, ite_eq_right (not_or.mpr ⟨h1, h2⟩)]
-  refine ⟨fun c hc => ?_, fun v hv => ?_, fun y hy => ?_⟩
+    rw [hread v, ite_eq_right (not_or.mpr ⟨h3, not_or.mpr ⟨h1, h2⟩⟩)]
+  refine ⟨⟨fun v => ?_, fun c hc => ?_⟩, fun y hy => ?_⟩
+  · rw [hread v]
+    split
+    · exact Rat.le_refl
+    · next hv => exact hpoint.nonneg fun e => hv (Or.inl e)
   · refine (holds_congr c _ _ fun v hv => ?_).mpr (hcs c hc)
     obtain ⟨h1, h2, h3⟩ := h.fresh v (Or.inr ⟨c, hc, hv⟩)
     exact hagree v h1 h2 h3
-  · rw [hread v hv]
-    split
-    · exact Rat.le_refl
-    · exact hpoint.nonneg hv
   · have hvalm : obj.value (assignmentOf m') = obj.value (d'.extend (fun _ => 0)) :=
       evalLinear_congr_of_mem _ _ _ fun v hv => by
         obtain ⟨h1, h2, h3⟩ := h.fresh v (hkeys v hv)

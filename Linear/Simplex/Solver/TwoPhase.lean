@@ -386,28 +386,14 @@ def findFeasibleSolution (fuel : Nat) :
 
 /-! ## Phase two -/
 
-/-- The objective is optimised negated for a minimisation, so undo that. -/
-def optimizeFeasibleSystem.displayResults.restoreSign (objFunction : ObjectiveFunction)
-    (value : SimplexNum) : SimplexNum :=
-  if isMax objFunction then value else -value
-
-/-- The value of a basic variable. The sign is restored for the objective row
-only. -/
-def optimizeFeasibleSystem.displayResults.valueOf (objFunction : ObjectiveFunction)
-    (objectiveVar : Var) (var : Var) (row : DictValue) : SimplexNum :=
-  if var = objectiveVar then
-    optimizeFeasibleSystem.displayResults.restoreSign objFunction row.constant
-  else row.constant
-
 /-- Reads the basic-variable values off the final dictionary, without the slack
-and artificial variables. -/
-def optimizeFeasibleSystem.displayResults (objFunction : ObjectiveFunction)
-    (slackVars artificialVars : List Var) (objectiveVar : Var) (resultDict : Dict) :
-    OptimisationOutcome :=
-  let excludedVars := Std.TreeSet.ofList (slackVars ++ artificialVars)
+and artificial variables and without the objective row: the map holds variable
+values only, and `computeObjective` gives the objective value. -/
+def optimizeFeasibleSystem.displayResults (slackVars artificialVars : List Var)
+    (objectiveVar : Var) (resultDict : Dict) : OptimisationOutcome :=
+  let excludedVars := Std.TreeSet.ofList (objectiveVar :: slackVars ++ artificialVars)
   let originalRows := withoutKeys resultDict excludedVars
-  .optimal
-    (originalRows.map (optimizeFeasibleSystem.displayResults.valueOf objFunction objectiveVar))
+  .optimal (originalRows.map (fun _ row => row.constant))
 
 /-- The objective, sign-normalised for the direction of optimisation. -/
 def optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective (objFunction : ObjectiveFunction) :
@@ -438,7 +424,9 @@ def optimizeFeasibleSystem.phase2ObjectiveRow (objFunction : ObjectiveFunction)
     { varMapSum := ∅, constant := 0 }
 
 /-- Optimises a feasible system by performing the second phase of the two-phase
-simplex method. Gives `optimal` with the variable values, or `unbounded`. -/
+simplex method. Gives `optimal` with the variable values, or `unbounded`. The
+variable values do not include the objective value: use `computeObjective` for
+that. -/
 def optimizeFeasibleSystem (fuel : Nat) (objFunction : ObjectiveFunction)
     (feasibleSystem : FeasibleSystem) : Except SolverError OptimisationOutcome := do
   let mResult ←
@@ -449,7 +437,7 @@ def optimizeFeasibleSystem (fuel : Nat) (objFunction : ObjectiveFunction)
   | none => pure .unbounded
   | some resultDict =>
     pure
-      (optimizeFeasibleSystem.displayResults objFunction feasibleSystem.slackVars
+      (optimizeFeasibleSystem.displayResults feasibleSystem.slackVars
         feasibleSystem.artificialVars feasibleSystem.objectiveVar resultDict)
 
 /-! ## Variable transforms -/

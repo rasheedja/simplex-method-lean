@@ -5,8 +5,8 @@ machine-checked proof that every answer it gives is true and that it always
 gives one.
 
 The solver mirrors the Haskell library `simplex-method` as it is at commit
-`67ac229` of https://github.com/rasheedja/simplex-method (branch
-`fix/phase-one-unbounded-is-impossible`, not yet merged when this was
+`e335e38` of https://github.com/rasheedja/simplex-method (branch
+`fix/optimal-map-without-objective-row`, not yet merged when this was
 written). It was ported from commit `2da3c6f` (pull request #46); changes made
 to the Haskell solver since then are made here too, and
 `docs/process/followups/` records them. It ports the modules

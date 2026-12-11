@@ -34,13 +34,9 @@ they are what the final assembly has to establish about the phases.
   for the domain of a variable only where the problem mentions it, and
   `FeasibleNonneg` does the same. The phases state their results in the other
   form, "non-negative at every variable", which is what a dictionary argument
-  gives. The two forms are not the same statement, and neither can replace
-  the other:
-  - the map phase two reports also holds the objective variable, whose value
-    is the objective value and may be negative, so the reported point is not
-    non-negative everywhere;
-  - a point that is feasible in the sense of the specification says nothing
-    about the variables the problem does not mention.
+  gives. The two forms are not the same statement: a point that is feasible
+  in the sense of the specification says nothing about the variables the
+  problem does not mention.
 
   The lemmas of the last section carry one form to the other, in both
   directions. The assembly uses them; the phases need this file for
@@ -64,8 +60,8 @@ they are what the final assembly has to establish about the phases.
   `feasible_iff_feasibleNonneg`, `isOptimal_iff_isOptimalNonneg`,
   `isUnbounded_iff_isUnboundedNonneg`.
 * The bridge to "non-negative at every variable": `feasibleNonneg_of_nonneg`,
-  `feasibleNonneg_of_nonneg_of_ne`, `FeasibleNonneg.exists_nonneg`,
-  `not_feasibleNonneg_of_forall_nonneg`, `isOptimalNonneg_of_forall_nonneg`,
+  `FeasibleNonneg.exists_nonneg`, `not_feasibleNonneg_of_forall_nonneg`,
+  `isOptimalNonneg_of_forall_nonneg`,
   `isUnboundedNonneg_of_forall_exists_nonneg`, and `FeasibleNonneg.of_objs`.
 
 ## Conventions
@@ -199,14 +195,11 @@ end Spec
 /-! ## The bridge to "non-negative at every variable"
 
 The phases prove their results about assignments that are non-negative at
-every variable, with one exception: the map phase two reports also holds the
-objective variable. The lemmas of this section go between that form and the
-three definitions.
+every variable. The lemmas of this section go between that form and the three
+definitions.
 
 * A solution that is `≥ 0` everywhere is a `FeasibleNonneg` point:
   `feasibleNonneg_of_nonneg`.
-* The reported point, `≥ 0` except at the objective variable, is a
-  `FeasibleNonneg` point: `feasibleNonneg_of_nonneg_of_ne`.
 * If no solution is `≥ 0` everywhere, there is no `FeasibleNonneg` point:
   `not_feasibleNonneg_of_forall_nonneg`.
 * A point that is no worse than every solution that is `≥ 0` everywhere is
@@ -225,13 +218,6 @@ whatever the objectives. For the witnesses the phases produce. -/
 theorem feasibleNonneg_of_nonneg (hcs : ∀ c ∈ cs, c.Holds y) (h0 : ∀ var, 0 ≤ y var) :
     FeasibleNonneg objs cs y :=
   ⟨hcs, fun var _ => h0 var⟩
-
-/-- From "everywhere but `z`" to "on the mentioned variables": the map a phase
-reports also holds the objective variable `z`, whose value may be negative and
-which the problem does not mention. -/
-theorem feasibleNonneg_of_nonneg_of_ne {z : Var} (hz : ¬ Mentions objs cs z)
-    (hcs : ∀ c ∈ cs, c.Holds y) (h0 : ∀ var, var ≠ z → 0 ≤ y var) : FeasibleNonneg objs cs y :=
-  ⟨hcs, fun var hvar => h0 var (fun e => hz (e ▸ hvar))⟩
 
 /-- Fewer objectives, fewer variables that have to be non-negative: a feasible
 point stays feasible when the objectives are dropped. Phase one knows no

@@ -1,5 +1,5 @@
 -- Expected values for Test/TwoPhase.lean: how much fuel a run needs.
--- Run from the Haskell checkout (hs-fix):
+-- Run from a checkout of the Haskell library at the commit the root README.md names:
 --   nix develop -c cabal repl -v0 lib:simplex-method < fuel.ghci > fuel.out
 -- Each block also carries the Info lines the Haskell logs. simplexPivot logs
 -- one line per call, "simplexPivot: pivot n: ...", where n counts the calls of

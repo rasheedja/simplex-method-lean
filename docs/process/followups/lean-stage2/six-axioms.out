@@ -1,0 +1,11 @@
+'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.exists_displayResults_eq_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]

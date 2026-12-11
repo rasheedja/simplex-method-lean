@@ -13,7 +13,7 @@ result: Just (FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromLis
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(5,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 1 % 1}),(7,DictValue {varMapSum = fromList [(1,3 % 2),(2,(-1) % 2),(3,(-1) % 1),(4,1 % 2)], constant = 0 % 1}),(8,DictValue {varMapSum = fromList [(1,11 % 2),(2,(-1) % 2),(3,(-9) % 1),(4,5 % 2)], constant = 0 % 1}),(9,DictValue {varMapSum = fromList [(1,(-57) % 1),(2,10 % 1),(3,(-24) % 1),(4,(-9) % 1),(5,(-1) % 1)], constant = 0 % 1}),(10,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(11,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 10 % 1}),(12,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 10 % 1}),(13,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 10 % 1}),(14,DictValue {varMapSum = fromList [(5,(-1) % 1)], constant = 10 % 1})], slackVars = [14,13,12,11,10,9,8,7,6], artificialVars = [], objectiveVar = 15}
-result: Optimal {varValMap = fromList [(2,1 % 1),(4,1 % 1),(5,1 % 1),(15,1 % 1)]}
+result: Optimal {varValMap = fromList [(2,1 % 1),(4,1 % 1),(5,1 % 1)]}
 == bland-3a | least entering index and least tied leaving index in phase one (spec 137): phase one
 fn: findFeasibleSolution
 arg: [EQ {lhs = fromList [(1,1 % 1),(2,2 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,2 % 1),(2,4 % 1)], rhs = 0 % 1}]
@@ -22,7 +22,7 @@ result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromLis
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(1,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 0 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
-result: Optimal {varValMap = fromList [(1,1 % 1),(3,1 % 1)]}
+result: Optimal {varValMap = fromList [(1,1 % 1)]}
 ## removeArtificialBasics
 == artificial-1 | zero artificial basics stay fixed (spec 186)
 fn: twoPhaseSimplex
@@ -44,7 +44,7 @@ result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromLis
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(2,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [], constant = 0 % 1}),(2,DictValue {varMapSum = fromList [], constant = 0 % 1}),(6,DictValue {varMapSum = fromList [], constant = 0 % 1})], slackVars = [], artificialVars = [3,4,5], objectiveVar = 6}
-result: Optimal {varValMap = fromList [(1,0 % 1),(2,0 % 1),(6,0 % 1)]}
+result: Optimal {varValMap = fromList [(1,0 % 1),(2,0 % 1)]}
 ## Linear and Integer Programming Made Easy
 == made-easy-p50-1 | page 50, Max 3x1 + 5x2 with LEQ rows (spec 298)
 fn: twoPhaseSimplex
@@ -359,12 +359,12 @@ result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromLis
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4,5], objectiveVar = 6}
-result: Optimal {varValMap = fromList [(1,3 % 1),(2,1 % 1),(6,7 % 1)]}
+result: Optimal {varValMap = fromList [(1,3 % 1),(2,1 % 1)]}
 == basic-objective-1c | the objective mentions a variable that is basic after phase one (spec 959): phase two
 fn: optimizeFeasibleSystem
 arg: Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4,5], objectiveVar = 6}
-result: Optimal {varValMap = fromList [(2,4 % 1),(6,4 % 1)]}
+result: Optimal {varValMap = fromList [(2,4 % 1)]}
 == basic-objective-2 | the same system through twoPhaseSimplex
 fn: twoPhaseSimplex
 arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
@@ -801,7 +801,7 @@ result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromLis
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
-result: Optimal {varValMap = fromList [(3,1 % 1)]}
+result: Optimal {varValMap = fromList []}
 == reserved-3 | an unbounded objective over an objective-only variable (spec 2931)
 fn: twoPhaseSimplex
 arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
@@ -828,7 +828,7 @@ result: Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromLis
 fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(1,1 % 1),(9,(-1) % 1)]}
 arg: FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(10,1 % 1)], constant = 2 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(10,(-1) % 1)], constant = 1 % 1}),(11,DictValue {varMapSum = fromList [(1,(-1) % 1),(10,0 % 1)], constant = 5 % 1}),(14,DictValue {varMapSum = fromList [(1,0 % 1),(10,0 % 1)], constant = 0 % 1})], slackVars = [11,10], artificialVars = [12,13], objectiveVar = 14}
-result: Optimal {varValMap = fromList [(1,5 % 1),(6,3 % 1),(14,5 % 1)]}
+result: Optimal {varValMap = fromList [(1,5 % 1),(6,3 % 1)]}
 ## Artificial variable construction
 == construction-1a | one artificial variable for a GEQ row (spec 2381): phase one
 fn: findFeasibleSolution

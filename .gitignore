@@ -1,2 +1,5 @@
 /.lake
 /.direnv
+# Build output of scratch copies made during reviews
+.lake/
+docs/process/**/build/

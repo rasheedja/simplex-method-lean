@@ -2,7 +2,7 @@
 -- or functions.ghci pins. Each block here fails under a wrong port that passes
 -- all of those (review round 1, findings 1 and 3). The blocks are the reviewer's,
 -- from review-scratch/tests/gaps.ghci, unchanged.
--- Run from the Haskell checkout (hs-fix):
+-- Run from a checkout of the Haskell library at the commit the root README.md names:
 --   nix develop -c cabal repl -v0 lib:simplex-method < gaps.ghci > gaps.out
 :set -XOverloadedRecordDot
 :m *Linear.Simplex.Solver.TwoPhase

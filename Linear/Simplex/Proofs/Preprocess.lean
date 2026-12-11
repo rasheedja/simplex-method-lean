@@ -87,7 +87,7 @@ All auxiliary: they appear in the statements of this file only.
   `nf`**, not `assignmentOf m` itself. That is what lets the induction pass
   through a block, which erases keys of the map. As a result
   `assignmentOf_unapplyTransformsToVarMap` holds for every map, including one
-  with junk keys such as the objective variable.
+  with keys that are no variable of the transformed problem.
 * **Edge cases need no special case.** A key with coefficient 0 is mentioned,
   hence transformed like any other; an empty domain of a mentioned variable
   gives a transformed problem with no `FeasibleNonneg` point; an unmentioned
@@ -788,7 +788,7 @@ theorem exists_feasibleNonneg_decode_eq
 /-- **The map level.** On every mentioned variable, the map
 `unapplyTransformsToVarMap` computes stands for the decoded assignment. It
 holds for every map `m`, including one with keys that are no variable of the
-transformed problem, such as the objective variable. -/
+transformed problem. -/
 theorem assignmentOf_unapplyTransformsToVarMap
     (h : preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts))
     (m : VarLitMap) {var : Var} (hvar : Mentions objs cs var) :

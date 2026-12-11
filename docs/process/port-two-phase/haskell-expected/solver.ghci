@@ -1,5 +1,5 @@
 -- Expected values for Test/TwoPhase.lean: whole results of the solver.
--- Run from the Haskell checkout (hs-fix):
+-- Run from a checkout of the Haskell library at the commit the root README.md names:
 --   nix develop -c cabal repl -v0 lib:simplex-method < solver.ghci > solver.out
 -- Every block of the output ("== label | description", the function, its
 -- arguments as the Haskell shows them, and the result) becomes one #guard.

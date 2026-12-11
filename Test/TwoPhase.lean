@@ -110,7 +110,7 @@ namespace Linear.Simplex.Test
         slackVars := [14, 13, 12, 11, 10, 9, 8, 7, 6]
         artificialVars := []
         objectiveVar := 15 }
-    == .ok (.optimal (varLitMap [(2, 1), (4, 1), (5, 1), (15, 1)]))
+    == .ok (.optimal (varLitMap [(2, 1), (4, 1), (5, 1)]))
 
 -- bland-3a (`solver.ghci`): least entering index and least tied leaving index in phase one (spec 137): phase one
 #guard
@@ -131,7 +131,7 @@ namespace Linear.Simplex.Test
         slackVars := [2]
         artificialVars := []
         objectiveVar := 3 }
-    == .ok (.optimal (varLitMap [(1, 1), (3, 1)]))
+    == .ok (.optimal (varLitMap [(1, 1)]))
 
 /-! ## removeArtificialBasics -/
 
@@ -214,7 +214,7 @@ namespace Linear.Simplex.Test
         slackVars := []
         artificialVars := [3, 4, 5]
         objectiveVar := 6 }
-    == .ok (.optimal (varLitMap [(1, 0), (2, 0), (6, 0)]))
+    == .ok (.optimal (varLitMap [(1, 0), (2, 0)]))
 
 /-! ## Linear and Integer Programming Made Easy -/
 
@@ -1333,7 +1333,7 @@ namespace Linear.Simplex.Test
         slackVars := [3]
         artificialVars := [4, 5]
         objectiveVar := 6 }
-    == .ok (.optimal (varLitMap [(1, 3), (2, 1), (6, 7)]))
+    == .ok (.optimal (varLitMap [(1, 3), (2, 1)]))
 
 -- basic-objective-1c (`solver.ghci`): the objective mentions a variable that is basic after phase one (spec 959): phase two
 #guard
@@ -1347,7 +1347,7 @@ namespace Linear.Simplex.Test
         slackVars := [3]
         artificialVars := [4, 5]
         objectiveVar := 6 }
-    == .ok (.optimal (varLitMap [(2, 4), (6, 4)]))
+    == .ok (.optimal (varLitMap [(2, 4)]))
 
 -- basic-objective-2 (`solver.ghci`): the same system through twoPhaseSimplex
 #guard
@@ -2459,7 +2459,7 @@ namespace Linear.Simplex.Test
         slackVars := [2]
         artificialVars := []
         objectiveVar := 3 }
-    == .ok (.optimal (varLitMap [(3, 1)]))
+    == .ok (.optimal (varLitMap []))
 
 -- reserved-3 (`solver.ghci`): an unbounded objective over an objective-only variable (spec 2931)
 #guard
@@ -2537,7 +2537,7 @@ namespace Linear.Simplex.Test
         slackVars := [11, 10]
         artificialVars := [12, 13]
         objectiveVar := 14 }
-    == .ok (.optimal (varLitMap [(1, 5), (6, 3), (14, 5)]))
+    == .ok (.optimal (varLitMap [(1, 5), (6, 3)]))
 
 /-! ## Artificial variable construction -/
 
@@ -3798,7 +3798,7 @@ namespace Linear.Simplex.Test
         slackVars := [2]
         artificialVars := []
         objectiveVar := 3 }
-    == .ok (.optimal (varLitMap [(1, 1), (3, 1)]))
+    == .ok (.optimal (varLitMap [(1, 1)]))
 -- fuel-8: fuel 1 is not
 #guard
   optimizeFeasibleSystem
@@ -3818,7 +3818,7 @@ namespace Linear.Simplex.Test
         slackVars := [2]
         artificialVars := []
         objectiveVar := 3 }
-    == .ok (.optimal (varLitMap [(1, 1), (3, 1)]))
+    == .ok (.optimal (varLitMap [(1, 1)]))
 
 /-! ## removeArtificialBasics: which variable enters, on which sign, in which order -/
 
@@ -3885,7 +3885,7 @@ namespace Linear.Simplex.Test
         slackVars := [2, 3]
         artificialVars := []
         objectiveVar := 4 }
-    == .ok (.optimal (varLitMap [(1, 3), (4, 3)]))
+    == .ok (.optimal (varLitMap [(1, 3)]))
 
 /-! ## displayResults leaves out artificial rows as well as slack rows -/
 
@@ -3898,7 +3898,7 @@ namespace Linear.Simplex.Test
         slackVars := [2]
         artificialVars := [5]
         objectiveVar := 6 }
-    == .ok (.optimal (varLitMap [(1, 1), (6, 1)]))
+    == .ok (.optimal (varLitMap [(1, 1)]))
 
 /-! ## applyTransforms: the fold direction is visible in the objective -/
 

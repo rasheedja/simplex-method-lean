@@ -1,6 +1,6 @@
 -- A differential check on random small systems. Not a source of Test/TwoPhase.lean:
 -- its output is large, so it is not kept; see README.md for how to run it.
--- Run from the Haskell checkout (hs-fix):
+-- Run from a checkout of the Haskell library at the commit the root README.md names:
 --   nix develop -c cabal repl -v0 lib:simplex-method < random.ghci > random.out
 -- The systems come from a fixed linear congruential generator, so every run
 -- prints the same blocks.

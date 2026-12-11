@@ -18,6 +18,9 @@ Contents, one section per stand-in, after one about lookups in any map:
   type (the solver applies them to expressions and to dictionaries).
 * `keysSet`, `unions`: membership, with the forms for `unions (ss ++ tt)` and
   `unions (l.map f)` that `collectAllVars` needs.
+* Sets of variables, `max?` and `toList`: every element is at most
+  `max?.getD 0`, above which the solver takes its fresh variables, and the
+  list of a set has no duplicates. Not about a stand-in.
 * `combineVarLitMapSums`, `foldVarLitMap`: lookup and membership.
 * `mapAccumL`, `mapAccumLM`: the defining equations, the length of the output,
   and for `mapAccumLM` in `Except` the inversion form a proof by induction uses
@@ -239,6 +242,33 @@ builds the list of sets with `List.map`. -/
     exact ⟨a, ha, hk⟩
   · rintro ⟨a, ha, hk⟩
     exact ⟨f a, List.mem_map_of_mem ha, hk⟩
+
+/-! ## Sets of variables: `max?` and `toList`
+
+Not about a stand-in. `preprocess` and phase one take their first fresh
+variable one above `max?.getD 0` of a set of variables, and `preprocess` goes
+through the set as the list `toList`. These two lemmas say what the solver
+relies on there: no variable of the set is a fresh one, and no variable is
+handled twice. -/
+
+/-- Every element of a set of variables is at most `max?.getD 0`. The solver
+takes its first fresh variable one above this number, so every variable of the
+set is below every fresh one (`Nat.lt_succ_of_le`). The default 0 is never
+compared with anything: an empty set has no element. -/
+theorem le_max?_getD {s : TreeSet Var} {w : Var} (hw : w ∈ s) : w ≤ s.max?.getD 0 := by
+  cases h : s.max? with
+  | none =>
+    exact absurd hw (TreeSet.isEmpty_iff_forall_not_mem.mp (TreeSet.max?_eq_none_iff.mp h) w)
+  | some km =>
+    rw [Option.getD_some]
+    exact Nat.isLE_compare.mp ((TreeSet.max?_eq_some_iff_mem_and_forall.mp h).2 w hw)
+
+/-- The list of a set of variables has no duplicates, so a fold over it meets
+each variable once. `Std` has this as `TreeSet.distinct_toList`, with
+`compare a b = .eq` in place of `a = b`. -/
+theorem nodup_toList_treeSet (s : TreeSet Var) : s.toList.Nodup :=
+  List.nodup_iff_pairwise_ne.mpr
+    (TreeSet.distinct_toList.imp (fun hab e => hab (compare_eq_iff_eq.mpr e)))
 
 /-! ## `combineVarLitMapSums` and `foldVarLitMap` -/
 

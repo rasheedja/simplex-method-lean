@@ -1,11 +1,14 @@
 import Linear.Simplex.Proofs.Sound
+import Linear.Simplex.Proofs.SimplexPivotTermination
 
 /-!
-# No impossible state; termination, given that `simplexPivot` stops
+# No impossible state; the solver terminates, and is correct
 
 `Proofs/Sound.lean` proves that every answer of the solver is true. This file
-is about whether an answer is given. It proves two things, and leaves one
-open.
+is about whether an answer is given. It proves three things: the only error
+is running out of fuel; the solver answers every problem with some fuel; and
+with that the solver is totally correct, which is `Correct solve` of
+`SpecTermination.lean`.
 
 ## What is proved
 
@@ -22,6 +25,10 @@ theorem solve_correct_of_simplexPivot
     (hpivot : ∀ (z : Var) (d : Dict), d.Feasible z → z ∈ d →
       ∃ fuel r, simplexPivot fuel z d = .ok r) :
     Correct solve
+
+theorem solve_terminates : Terminates solve
+
+theorem solve_correct : Correct solve
 ```
 
 * **The only error is running out of fuel** (`twoPhaseSimplex_error`), with
@@ -35,26 +42,40 @@ theorem solve_correct_of_simplexPivot
   answers every problem with some fuel. With `solve_sound` and
   `solve_fuelMonotone` that is total correctness, `Correct solve` of
   `SpecTermination.lean` (`solve_correct_of_simplexPivot`).
+* **Termination and total correctness, with no hypothesis**
+  (`solve_terminates`, `solve_correct`). The hypothesis of the two theorems
+  above is proved: it is `simplexPivot_terminates` of
+  `Proofs/SimplexPivotTermination.lean`. Each of the two results is one of
+  the conditional theorems applied to it. Their statements are written with
+  `Terminates` and `Correct` of `SpecTermination.lean` and with `solve`, and
+  with no definition of a proof file.
 
-## What is not proved
-
-The hypothesis of the last two theorems:
+## The hypothesis of the two conditional theorems
 
 ```
 ∀ (z : Var) (d : Dict), d.Feasible z → z ∈ d → ∃ fuel r, simplexPivot fuel z d = .ok r
 ```
 
-It says that the pivoting loop stops. That is what Bland's rule is for, and it
-is not proved in this development yet. So `Terminates solve` and
-`Correct solve` are not theorems here: they are conclusions of two
-implications whose hypothesis is open. The hypothesis is written out in both
-statements, and not given a name, so that a reader sees what is assumed.
+It says that the pivoting loop stops. That is what Bland's rule is for, and
+`Proofs/Bland.lean` and `Proofs/SimplexPivotTermination.lean` prove it. The
+two conditional theorems remain as the steps the proof goes through. The
+hypothesis is written out in both statements, and not given a name, so that a
+reader sees what each step assumes.
 
 The hypothesis is written with three definitions of the proof files:
 `Dict.Feasible` (`Proofs/Feasible.lean`), `Dict.WellFormed`
 (`Proofs/Dict.lean`) and `coeff` (`Proofs/LinearExpr.lean`). A reader of the
 two conditional theorems has to read those; they leave the statement when the
 hypothesis is proved.
+
+## What is not proved
+
+How much fuel is enough. `Terminates` says that some amount of fuel gives an
+answer, and `Correct` does not claim more. No theorem here bounds that amount
+in terms of the problem, so nothing here is about running time. The one bound
+in the proof is for one run of the pivoting loop
+(`simplexPivot_terminates_of_varsBelow`: fuel `2 ^ N` when the variables of
+the dictionary are below `N`), and it is a bound for the proof, not a cost.
 
 ## How the proofs are organised
 
@@ -131,8 +152,9 @@ theorem exists_fuel_forall_mem {α : Type} {P : Nat → α → Prop}
 /-- **Termination, reduced to one statement about `simplexPivot`.** If
 `simplexPivot` answers, with some fuel, on every feasible dictionary that has
 its objective row, then the solver answers every problem with some fuel. The
-hypothesis is what Bland's rule gives; it is not proved in this development
-yet. -/
+hypothesis is what Bland's rule gives: it is `simplexPivot_terminates` of
+`Proofs/SimplexPivotTermination.lean`, and `solve_terminates` below is this
+theorem applied to it. -/
 theorem terminates_of_simplexPivot
     (hpivot : ∀ (z : Var) (d : Dict), d.Feasible z → z ∈ d →
       ∃ fuel r, simplexPivot fuel z d = .ok r) :
@@ -181,5 +203,24 @@ theorem solve_correct_of_simplexPivot
   ⟨solve_sound, terminates_of_simplexPivot hpivot, solve_fuelMonotone⟩
 
 end Terminates
+
+/-! ## The solver terminates, and is correct
+
+The hypothesis of the two theorems above is `simplexPivot_terminates`. -/
+
+section Correct
+
+/-- **The solver terminates**: for every problem there is an amount of fuel
+with which `solve` answers. Not claimed: how much fuel that is. -/
+theorem solve_terminates : Terminates solve :=
+  terminates_of_simplexPivot simplexPivot_terminates
+
+/-- **The solver is totally correct**, with no hypothesis: every answer is
+true, every problem gets an answer with some fuel, and more fuel never changes
+an answer. This is `Correct` of `SpecTermination.lean`. -/
+theorem solve_correct : Correct solve :=
+  solve_correct_of_simplexPivot simplexPivot_terminates
+
+end Correct
 
 end Linear.Simplex

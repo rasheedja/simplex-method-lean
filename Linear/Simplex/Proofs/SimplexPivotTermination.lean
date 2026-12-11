@@ -43,6 +43,11 @@ of that theorem has to read it. A reader of `simplexPivot_terminates` does
 not: there the bound comes from `Dict.exists_varsBelow` inside the proof and
 is not in the statement.
 
+Both theorems are also stated with `Dict.Feasible` (`Proofs/Feasible.lean`),
+which is written with `Dict.WellFormed` (`Proofs/Dict.lean`) and `coeff`
+(`Proofs/LinearExpr.lean`). A reader of either theorem has to read those
+three; they are not definitions of this file.
+
 `VarsBelow` is about keys and not about coefficients: the lemmas that say a
 pivot introduces no variable are about keys, and a variable with a nonzero
 coefficient is a key. A key with coefficient 0 can only make `N` larger.
@@ -342,9 +347,7 @@ theorem exists_isRun_of_outOfFuel {fuel : Nat} {z : Var} {d : Dict}
 its objective row whose variables are all below `N`.
 
 `2 ^ N` is a bound for the proof, not a cost: it counts every set of
-variables below `N` as a possible basis. In the evaluation made for the review
-of this proof, 6.96 million feasible dictionaries run with fuel `2 ^ N + 1`,
-the longest run made 13 pivots. -/
+variables below `N` as a possible basis. -/
 theorem simplexPivot_terminates_of_varsBelow {z : Var} {d : Dict} {N : Nat} (hf : d.Feasible z)
     (hz : z ∈ d) (hN : d.VarsBelow N) : ∃ r, simplexPivot (2 ^ N) z d = .ok r := by
   cases h : simplexPivot (2 ^ N) z d with

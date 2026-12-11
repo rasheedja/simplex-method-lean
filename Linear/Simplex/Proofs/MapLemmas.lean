@@ -30,6 +30,10 @@ Contents, one section per stand-in, after one about lookups in any map:
 * Order and division on `Rat`: `a ≤ b / c` without the division, and the sign
   of a quotient with a positive divisor. Not about a stand-in; the ratio test
   compares quotients, and core has only the strict forms.
+* Signs of a product on `Rat`: a positive number times a negative one is not
+  positive, and a positive product whose first factor is not positive has two
+  negative factors. Not about a stand-in; the termination proof reads the
+  sign of a product of two coefficients, and `grind` does not decide it.
 * `signum`: the three values, and what equal signs say about a quotient.
 
 Conventions:

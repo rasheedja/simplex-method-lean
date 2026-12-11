@@ -68,10 +68,13 @@ variable, `l` the leaving variable, `row` the row of `l`.
 
 Termination, and with it everything specific to Bland's rule: which of the
 improving variables enters, and which of the tied rows leaves, do not matter
-for the truth of an answer. Two facts are stated for the termination proof
-all the same, because they come out of the proofs here: the tie-break of the
-ratio test (the last conjunct of `ratioTest_eq_some`) and the objective
-constant of one step (the last conjunct of `simplexPivot_step`).
+for the truth of an answer. One fact is stated for the termination proof all
+the same, because it comes out of the proofs here: the tie-break of the ratio
+test (the last conjunct of `ratioTest_eq_some`), which `Proofs/Bland.lean`
+uses. The last conjunct of `simplexPivot_step` says that the objective
+constant does not decrease. The termination proof does not use it: it needs
+by how much the constant grows, and takes that from `pivot_constant`
+(`PivotStep.constants`).
 
 ## Conventions
 
@@ -321,8 +324,9 @@ variable `e` and the leaving variable `l` that the solver selects:
   (it grew by the coefficient of `e` in the objective row times the step, both
   non-negative).
 
-The loop theorems use the first three. The fourth is for the termination
-proof. -/
+The loop theorems and the termination proof use the first three, and
+`simplexPivot_error` uses the row of the fourth. That the constant did not
+decrease is used by no later proof. -/
 theorem simplexPivot_step {z l e : Var} {d : Dict} {rowz : DictValue} (hf : d.Feasible z)
     (hz : d[z]? = some rowz)
     (he : (rowz.varMapSum.filter (fun _ c => c > 0)).minKey? = some e)

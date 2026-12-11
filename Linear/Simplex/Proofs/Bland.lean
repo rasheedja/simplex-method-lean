@@ -7,11 +7,11 @@ import Linear.Simplex.Proofs.SimplexPivot
 the least variable with a positive coefficient in the objective row. The
 leaving variable is taken among the rows that limit the entering variable the
 most, and is the least basic variable among those. `Proofs/SimplexPivot.lean`
-proves that the answers of the loop are true and never uses which variable
-was chosen. This file proves what the choice is for: started on a feasible
-dictionary, the loop never comes back to a set of basic variables it has
-already been at. `Proofs/SimplexPivotTermination.lean` counts the possible
-sets and concludes that the loop stops.
+proves that the answers of the loop are true and never uses that the least
+variable was chosen, in either selection. This file proves what the choice is
+for: started on a feasible dictionary, the loop never comes back to a set of
+basic variables it has already been at. `Proofs/SimplexPivotTermination.lean`
+counts the possible sets and concludes that the loop stops.
 
 Nothing here mentions fuel, constraints or phases.
 
@@ -140,7 +140,9 @@ the identity compares two points and not two rows at every point.
 ## How the proofs are organised
 
 Throughout, `e` is the entering variable and `l` the leaving variable of one
-iteration; in a run they are `E k` and `L k`.
+iteration; in a run they are `E k` and `L k`. In items 1 and 2, `t` is a
+number, the parameter of a ray or the length of a step, as in
+`Proofs/Dict.lean`; it is not the variable `t` of the argument above.
 
 1. **The direction of a ray, and Bland's identity.** The points of the ray of
    `e` in `d` are the basic solution plus `t` times `d.direction e`
@@ -149,12 +151,13 @@ iteration; in a run they are `E k` and `L k`.
    identity says that the coefficient of `e` in `r₁` is the value of the
    expression of `r₂` at the direction of the ray of `e` in `d₁`. In the usual
    notation, with `B` the basis of `d₁` and `a_ie` the coefficient of `e` in
-   the row of `i` in `d₁`: `c_e = c*_e + Σ_{i ∈ B} c*_i a_ie`. The proof
-   evaluates the equation of `z` in `d₂` at two solutions of `d₁`, the basic
-   solution and the point of the ray at `t = 1`, and subtracts. Neither point
-   need be non-negative, which is why `Dict.Sat` has no sign condition. The
-   argument uses the identity as a sign fact
-   (`Dict.exists_mul_direction_pos`).
+   the row of `i` in `d₁`: `c_e = c*_e + Σ_{i ∈ B} c*_i a_ie` for `e` not
+   basic in `d₁`, which is the case the argument uses (for a basic `e` the
+   theorem holds without the term `c*_e`). The proof evaluates the equation of
+   `z` in `d₂` at two solutions of `d₁`, the basic solution and the point of
+   the ray at `t = 1`, and subtracts. Neither point need be non-negative,
+   which is why `Dict.Sat` has no sign condition. The argument uses the
+   identity as a sign fact (`Dict.exists_mul_direction_pos`).
 2. **One pivoting iteration.** Bland's rule, as two statements about signs of
    `coeff` (`PivotStep.entering`, `PivotStep.leaving`); the basis after the
    iteration (`PivotStep.mem_iff`, and four lemmas that say on which side of
@@ -301,8 +304,8 @@ end Direction
 `PivotStep z d e l d'` says that the loop of `simplexPivot`, on the dictionary
 `d`, pivots: it selects `e` to enter and `l` to leave, and goes on with `d'`.
 The lemmas of this section are everything the termination proof reads off one
-iteration; after them no proof mentions `simplexPivot.ratioTest`, `minKey?` or
-`pivot`. -/
+iteration; after them no proof of this file mentions
+`simplexPivot.ratioTest`, `minKey?` or `pivot`. -/
 
 section PivotStep
 

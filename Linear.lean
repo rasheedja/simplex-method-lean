@@ -22,3 +22,5 @@ import Linear.Simplex.Proofs.PhaseOneFinish
 import Linear.Simplex.Proofs.PhaseOneRows
 import Linear.Simplex.Proofs.PhaseOneStart
 import Linear.Simplex.Proofs.PhaseOne
+import Linear.Simplex.Proofs.PhaseTwo
+import Linear.Simplex.Proofs.Sound

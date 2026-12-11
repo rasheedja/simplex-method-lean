@@ -818,6 +818,27 @@ theorem foldr_eq_add_evalLinear {σ : Type u} (expr : VarLitMapSum)
   | nil => exact (Rat.add_zero _).symm
   | cons p l ih => simp only [List.foldr_cons, hstep, ih, List.map_cons, List.sum_cons]; grind
 
+/-- A `foldr` over an expression keeps every invariant that each step keeps.
+The step is given the entry it handles, so the invariant may depend on which
+variables the expression has. The companion of `foldr_eq_add_evalLinear` for a
+property that is not a sum: `phase2ObjectiveRow` keeps "the coefficient of `b`
+is 0" this way. -/
+theorem foldr_induction {σ : Type u} (expr : VarLitMapSum) (step : Var → SimplexNum → σ → σ)
+    (init : σ) (P : σ → Prop) (h0 : P init)
+    (hstep : ∀ v c acc, expr[v]? = some c → P acc → P (step v c acc)) :
+    P (expr.foldr step init) := by
+  rw [TreeMap.foldr_eq_foldr_toList]
+  have key : ∀ l : List (Var × SimplexNum), (∀ p ∈ l, expr[p.1]? = some p.2) →
+      P (l.foldr (fun p acc => step p.1 p.2 acc) init) := by
+    intro l
+    induction l with
+    | nil => exact fun _ => h0
+    | cons p l ih =>
+      intro hl
+      exact hstep p.1 p.2 _ (hl p List.mem_cons_self)
+        (ih fun q hq => hl q (List.mem_cons_of_mem _ hq))
+  exact key _ fun p hp => TreeMap.mem_toList_iff_getElem?_eq_some.mp hp
+
 /-- The test of `isConstantConstraint`: every entry is 0 exactly when every
 coefficient is 0. With `evalLinear_eq_zero_of_coeff`, the left-hand side of
 such a constraint has value 0 at every assignment. -/

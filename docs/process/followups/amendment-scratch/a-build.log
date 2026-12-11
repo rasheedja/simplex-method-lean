@@ -1,0 +1,37 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+warning: Git tree '/Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups' is dirty
+✔ [24/64] Built Linear.Simplex.Solver.TwoPhase (388ms)
+✔ [26/64] Built Linear.Simplex.Proofs.Nonneg (407ms)
+✔ [28/64] Built Linear.Simplex.Proofs.Fuel (566ms)
+✔ [30/64] Built Linear.Simplex.Proofs.SimplifySystem (601ms)
+✔ [32/64] Built Linear.Simplex.Proofs.PhaseOneDefs (480ms)
+✔ [34/64] Built Linear.Simplex.Proofs.PhaseOneRows (594ms)
+✔ [36/64] Built Linear.Simplex.Proofs.Pivot (637ms)
+✔ [38/64] Built Linear.Simplex.Proofs.Transforms (647ms)
+✔ [40/64] Built Linear.Simplex.Proofs.SimplexPivot (348ms)
+✔ [42/64] Built Linear.Simplex.Proofs.Preprocess (513ms)
+✔ [44/64] Built Linear.Simplex.Proofs.PhaseOneStart (405ms)
+✔ [46/64] Built Linear.Simplex.Proofs.PhaseOneFinish (407ms)
+✔ [48/64] Built Linear.Simplex.Proofs.PhaseTwo (353ms)
+✔ [50/64] Built Linear.Simplex.Proofs.Bland (404ms)
+✔ [52/64] Built Linear.Simplex.Proofs.PhaseOne (241ms)
+✔ [54/64] Built Linear.Simplex.Proofs.SimplexPivotTermination (283ms)
+✔ [56/64] Built Linear.Simplex.Proofs.Sound (246ms)
+✔ [58/64] Built Linear.Simplex.Proofs.Termination (205ms)
+✔ [60/64] Built Linear.Simplex.Solver.Total (195ms)
+✔ [62/64] Built Linear (194ms)
+Build completed successfully (64 jobs).
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+warning: Git tree '/Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups' is dirty
+ℹ [68/76] Built Test.Readme (266ms)
+info: Test/Readme.lean:7:0: { feasibleSystem := some { dict := Std.TreeMap.ofList [(2,
+                                { varMapSum := Std.TreeMap.ofList [(1, -1)], constant := 15 })],
+                      slackVars := [2],
+                      artificialVars := [],
+                      objectiveVar := 3 },
+  objectiveResults := [{ objectiveFunction := Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)]),
+                         outcome := Linear.Simplex.OptimisationOutcome.optimal (Std.TreeMap.ofList [(1, 15)]) }] }
+✔ [70/76] Built Test.Total (514ms)
+✔ [72/76] Built Test.TwoPhase (2.8s)
+✔ [74/76] Built Test (186ms)
+Build completed successfully (76 jobs).

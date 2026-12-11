@@ -1,0 +1,30 @@
+c3: built, 0 lines with warning or error (nix's note that the worktree is dirty not counted)
+wrote /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/amendment-scratch/build/a/Test/TwoPhase.lean: 317 blocks, 343 guards, 30 functions
+a: built, 0 lines with warning or error (nix's note that the worktree is dirty not counted)
+axioms: as recorded in docs/process/proof-total/axioms.out
+banned words: none
+as in stage 3: Linear/Simplex/Spec.lean
+as in stage 3: Linear/Simplex/SpecSanity.lean
+as in stage 3: Linear/Simplex/SpecTermination.lean
+as in stage 3: Linear/Simplex/SpecTerminationSanity.lean
+as in stage 3: Linear/Simplex/Types.lean
+as in stage 3: Linear/Simplex/Util.lean
+as in stage 3: Linear/Simplex/Proofs/Termination.lean
+as in stage 3: Linear/Simplex/Solver/Total.lean
+as in stage 3: Linear/Simplex/Proofs/Sound.lean
+as in stage 3: Linear/Simplex/Proofs/Fuel.lean
+as in stage 3: Test/Total.lean
+as in stage 3: Test/Util.lean
+as in stage 3: Test/Support.lean
+as in the base commit: Linear/Simplex/Spec.lean
+as in the base commit: Linear/Simplex/SpecSanity.lean
+as in the base commit: Linear/Simplex/SpecTermination.lean
+as in the base commit: Linear/Simplex/SpecTerminationSanity.lean
+as in the base commit: Linear/Simplex/Types.lean
+as in the base commit: Linear/Simplex/Util.lean
+as in the base commit: Linear/Simplex/Proofs/Termination.lean
+as in the base commit: Linear/Simplex/Solver/Total.lean
+as in the base commit: Test/Total.lean
+as in the base commit: Test/Util.lean
+as in the base commit: Test/Support.lean
+lines over 100 columns outside string literals: 0

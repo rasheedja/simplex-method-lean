@@ -793,15 +793,71 @@ fn: optimizeFeasibleSystem
 arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
 arg: FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}
 result: Unbounded
-== reserved-2a | without the reservation the slack variable takes the objective's id: phase one
+== reserved-2a | without the reservation the slack variable takes the objective's id (phase two then rejects the objective: error-optimize-1 of errors.ghci): phase one
 fn: findFeasibleSolution
 arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
 result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3})
-== reserved-2b | without the reservation the slack variable takes the objective's id: phase two
+== reserved-7a | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3})
+== reserved-7b | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
 fn: optimizeFeasibleSystem
-arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
-arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+arg: Max {objective = fromList [(7,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Unbounded
+== reserved-7c | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(7,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
 result: Optimal {varValMap = fromList []}
+== reserved-7d | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(7,(-1) % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
+== reserved-8a | the same with artificial variables: phase one
+fn: findFeasibleSolution
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5})
+== reserved-8b | the same with artificial variables: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(7,(-1) % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
+== reserved-8c | the same with artificial variables: phase two
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(1,1 % 1),(7,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5}
+result: Optimal {varValMap = fromList [(1,1 % 1)]}
+== reserved-9a | a key with coefficient 0 on the slack variable's id or on the objective variable's id is accepted: phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3})
+== reserved-9b | a key with coefficient 0 on the slack variable's id or on the objective variable's id is accepted: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(2,0 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
+== reserved-9c | a key with coefficient 0 on the slack variable's id or on the objective variable's id is accepted: phase two
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(1,(-1) % 1),(3,0 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
+== reserved-10a | keys with coefficient 0 on every kind of allocated id, with artificial variables: phase one
+fn: findFeasibleSolution
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5})
+== reserved-10b | keys with coefficient 0 on every kind of allocated id, with artificial variables: phase two
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(1,1 % 1),(2,0 % 1),(3,0 % 1),(4,0 % 1),(5,0 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5}
+result: Optimal {varValMap = fromList [(1,1 % 1)]}
+== reserved-10c | keys with coefficient 0 on every kind of allocated id, with artificial variables: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(4,0 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
 == reserved-3 | an unbounded objective over an objective-only variable (spec 2931)
 fn: twoPhaseSimplex
 arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}

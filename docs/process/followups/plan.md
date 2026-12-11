@@ -1689,3 +1689,23 @@ differ, this section wins.**
 - **Order:** each Haskell branch first, then its Lean branch citing that
   commit.
 - No commit in either repository carries a co-author trailer.
+
+---
+
+# Revision 3: the amended rule for change 3
+
+The owner prefers that the algorithm handle an objective with a zero
+coefficient on a clashing id rather than reject it. `amendment.md` works that
+out in both code bases and is adopted in full. **It overrides change 3 and
+Revision 2 wherever they say a key with coefficient 0 counts.**
+
+- `optimizeFeasibleSystem` rejects an objective when a key with a **nonzero**
+  coefficient is a slack, artificial or objective variable id of the feasible
+  system. The objective handed on is unchanged.
+- Haskell: the edits, tests (358 examples expected) and texts of
+  `amendment.md`, in the one commit of change 3. Revision 2's sentence "A key
+  with coefficient 0 counts as a mention." is not added; the amendment's
+  sentence replaces it.
+- Lean: the code edit, statement changes, proofs, tests and docs of
+  `amendment.md`; `optimizeFeasibleSystem_optimal` and `_unbounded` still have
+  no hypothesis on the objective.

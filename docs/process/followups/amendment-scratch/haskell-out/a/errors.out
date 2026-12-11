@@ -1,0 +1,46 @@
+## Calls to `error`
+== error-pivot-1 | the leaving variable has no row
+fn: pivot
+arg: 7
+arg: 1
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "pivot: Basic variable not found in Dict"
+== error-pivot-2 | the entering variable is not in the leaving row
+fn: pivot
+arg: 5
+arg: 2
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "pivot: non basic variable not found in basic row"
+== error-pivot-3 | both are missing: the leaving row is checked first
+fn: pivot
+arg: 7
+arg: 8
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "pivot: Basic variable not found in Dict"
+== error-simplex-1 | the objective variable has no row
+fn: simplexPivot
+arg: 1
+arg: 8
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "simplexPivot: objective row missing from the dictionary"
+## optimizeFeasibleSystem rejects an objective that mentions an id phase one allocated
+== error-optimize-1 | a slack variable's id: the system of reserved-2a, found without reserving the objective's x2
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+error: "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables."
+== error-optimize-2 | the objective variable's id
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(3,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+error: "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables."
+== error-optimize-3 | an artificial variable's id, which is no longer in the dictionary
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(3,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(4,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [2], artificialVars = [3], objectiveVar = 4}
+error: "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables."
+== error-optimize-4 | a nonzero coefficient on the objective variable's id, next to a key with coefficient 0 on the slack variable's id
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(2,0 % 1),(3,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+error: "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables."

@@ -379,7 +379,9 @@ def findFeasibleSolutionReserving (fuel : Nat) (reservedVars : Std.TreeSet Var)
   | [] => runPhaseOne fuel reservedVars unsimplifiedSystem
 
 /-- Finds a feasible solution for the given system of `PolyConstraint`s. No
-variable ids are reserved beyond those appearing in the constraints. -/
+variable ids are reserved beyond those appearing in the constraints. To
+optimise an objective that may mention a variable outside the constraints, use
+`findFeasibleSolutionReserving` instead. -/
 def findFeasibleSolution (fuel : Nat) :
     List PolyConstraint → Except SolverError (Option FeasibleSystem) :=
   findFeasibleSolutionReserving fuel ∅
@@ -423,22 +425,49 @@ def optimizeFeasibleSystem.phase2ObjectiveRow (objFunction : ObjectiveFunction)
     (optimizeFeasibleSystem.phase2ObjectiveRow.substitute phase1Dict)
     { varMapSum := ∅, constant := 0 }
 
+/-- The terms of the objective, with a nonzero coefficient, on ids that phase
+one allocated for its own slack, artificial and objective variables. Such an id
+does not name a variable of the caller's in the feasible system, so an
+objective that uses one cannot be optimised over it.
+`findFeasibleSolutionReserving` keeps the allocated ids off the objective's
+variables. A term with coefficient 0 is left out: it adds nothing to the
+objective row, whatever its variable. -/
+def optimizeFeasibleSystem.clashingTerms (objFunction : ObjectiveFunction)
+    (slackVars artificialVars : List Var) (objectiveVar : Var) : VarLitMapSum :=
+  (restrictKeys objFunction.objective
+    (Std.TreeSet.ofList (objectiveVar :: slackVars ++ artificialVars))).filter
+    (fun _ coeff => coeff != 0)
+
 /-- Optimises a feasible system by performing the second phase of the two-phase
 simplex method. Gives `optimal` with the variable values, or `unbounded`. The
 variable values do not include the objective value: use `computeObjective` for
-that. -/
+that.
+
+Gives an `impossible` error if the objective has a nonzero coefficient on a
+slack, artificial or objective variable id of the feasible system. That happens
+when a variable of the objective is in no constraint and phase one did not
+reserve its id: build the feasible system with `findFeasibleSolutionReserving`,
+passing the objective's variables. A key with coefficient 0 does not count. -/
 def optimizeFeasibleSystem (fuel : Nat) (objFunction : ObjectiveFunction)
-    (feasibleSystem : FeasibleSystem) : Except SolverError OptimisationOutcome := do
-  let mResult ←
-    simplexPivot fuel feasibleSystem.objectiveVar
-      (feasibleSystem.dict.insert feasibleSystem.objectiveVar
-        (optimizeFeasibleSystem.phase2ObjectiveRow objFunction feasibleSystem.dict))
-  match mResult with
-  | none => pure .unbounded
-  | some resultDict =>
-    pure
-      (optimizeFeasibleSystem.displayResults feasibleSystem.slackVars
-        feasibleSystem.artificialVars feasibleSystem.objectiveVar resultDict)
+    (feasibleSystem : FeasibleSystem) : Except SolverError OptimisationOutcome :=
+  if
+    !(optimizeFeasibleSystem.clashingTerms objFunction feasibleSystem.slackVars
+        feasibleSystem.artificialVars feasibleSystem.objectiveVar).isEmpty
+  then
+    throw
+      (.impossible
+        "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.")
+  else do
+    let mResult ←
+      simplexPivot fuel feasibleSystem.objectiveVar
+        (feasibleSystem.dict.insert feasibleSystem.objectiveVar
+          (optimizeFeasibleSystem.phase2ObjectiveRow objFunction feasibleSystem.dict))
+    match mResult with
+    | none => pure .unbounded
+    | some resultDict =>
+      pure
+        (optimizeFeasibleSystem.displayResults feasibleSystem.slackVars
+          feasibleSystem.artificialVars feasibleSystem.objectiveVar resultDict)
 
 /-! ## Variable transforms -/
 

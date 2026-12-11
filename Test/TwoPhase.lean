@@ -2440,7 +2440,7 @@ namespace Linear.Simplex.Test
         objectiveVar := 4 }
     == .ok .unbounded
 
--- reserved-2a (`solver.ghci`): without the reservation the slack variable takes the objective's id: phase one
+-- reserved-2a (`solver.ghci`): without the reservation the slack variable takes the objective's id (phase two then rejects the objective: error-optimize-1 of errors.ghci): phase one
 #guard
   findFeasibleSolution 1000 [.leq (varLitMap [(1, 1)]) 1]
     == .ok
@@ -2450,16 +2450,162 @@ namespace Linear.Simplex.Test
               artificialVars := []
               objectiveVar := 3 })
 
--- reserved-2b (`solver.ghci`): without the reservation the slack variable takes the objective's id: phase two
+-- reserved-7a (`solver.ghci`): an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase one
+#guard
+  findFeasibleSolution 1000 [.leq (varLitMap [(1, 1)]) 5]
+    == .ok
+         (some
+            { dict := dict [(2, ⟨varLitMap [(1, -1)], 5⟩)]
+              slackVars := [2]
+              artificialVars := []
+              objectiveVar := 3 })
+
+-- reserved-7b (`solver.ghci`): an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
 #guard
   optimizeFeasibleSystem
       1000
-      (.max (varLitMap [(1, 1), (2, 1)]))
-      { dict := dict [(2, ⟨varLitMap [(1, -1)], 1⟩)]
+      (.max (varLitMap [(7, 1)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 5⟩)]
+        slackVars := [2]
+        artificialVars := []
+        objectiveVar := 3 }
+    == .ok .unbounded
+
+-- reserved-7c (`solver.ghci`): an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.min (varLitMap [(7, 1)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 5⟩)]
         slackVars := [2]
         artificialVars := []
         objectiveVar := 3 }
     == .ok (.optimal (varLitMap []))
+
+-- reserved-7d (`solver.ghci`): an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.max (varLitMap [(1, 1), (7, -1)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 5⟩)]
+        slackVars := [2]
+        artificialVars := []
+        objectiveVar := 3 }
+    == .ok (.optimal (varLitMap [(1, 5)]))
+
+-- reserved-8a (`solver.ghci`): the same with artificial variables: phase one
+#guard
+  findFeasibleSolution 1000 [.geq (varLitMap [(1, 1)]) 1, .leq (varLitMap [(1, 1)]) 5]
+    == .ok
+         (some
+            { dict := dict
+                [ (1, ⟨varLitMap [(2, 1)], 1⟩)
+                , (3, ⟨varLitMap [(2, -1)], 4⟩)
+                , (5, ⟨varLitMap [(2, 0)], 0⟩) ]
+              slackVars := [3, 2]
+              artificialVars := [4]
+              objectiveVar := 5 })
+
+-- reserved-8b (`solver.ghci`): the same with artificial variables: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.max (varLitMap [(1, 1), (7, -1)]))
+      { dict := dict
+          [ (1, ⟨varLitMap [(2, 1)], 1⟩)
+          , (3, ⟨varLitMap [(2, -1)], 4⟩)
+          , (5, ⟨varLitMap [(2, 0)], 0⟩) ]
+        slackVars := [3, 2]
+        artificialVars := [4]
+        objectiveVar := 5 }
+    == .ok (.optimal (varLitMap [(1, 5)]))
+
+-- reserved-8c (`solver.ghci`): the same with artificial variables: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.min (varLitMap [(1, 1), (7, 1)]))
+      { dict := dict
+          [ (1, ⟨varLitMap [(2, 1)], 1⟩)
+          , (3, ⟨varLitMap [(2, -1)], 4⟩)
+          , (5, ⟨varLitMap [(2, 0)], 0⟩) ]
+        slackVars := [3, 2]
+        artificialVars := [4]
+        objectiveVar := 5 }
+    == .ok (.optimal (varLitMap [(1, 1)]))
+
+-- reserved-9a (`solver.ghci`): a key with coefficient 0 on the slack variable's id or on the objective variable's id is accepted: phase one
+#guard
+  findFeasibleSolution 1000 [.leq (varLitMap [(1, 1)]) 5]
+    == .ok
+         (some
+            { dict := dict [(2, ⟨varLitMap [(1, -1)], 5⟩)]
+              slackVars := [2]
+              artificialVars := []
+              objectiveVar := 3 })
+
+-- reserved-9b (`solver.ghci`): a key with coefficient 0 on the slack variable's id or on the objective variable's id is accepted: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.max (varLitMap [(1, 1), (2, 0)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 5⟩)]
+        slackVars := [2]
+        artificialVars := []
+        objectiveVar := 3 }
+    == .ok (.optimal (varLitMap [(1, 5)]))
+
+-- reserved-9c (`solver.ghci`): a key with coefficient 0 on the slack variable's id or on the objective variable's id is accepted: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.min (varLitMap [(1, -1), (3, 0)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 5⟩)]
+        slackVars := [2]
+        artificialVars := []
+        objectiveVar := 3 }
+    == .ok (.optimal (varLitMap [(1, 5)]))
+
+-- reserved-10a (`solver.ghci`): keys with coefficient 0 on every kind of allocated id, with artificial variables: phase one
+#guard
+  findFeasibleSolution 1000 [.geq (varLitMap [(1, 1)]) 1, .leq (varLitMap [(1, 1)]) 5]
+    == .ok
+         (some
+            { dict := dict
+                [ (1, ⟨varLitMap [(2, 1)], 1⟩)
+                , (3, ⟨varLitMap [(2, -1)], 4⟩)
+                , (5, ⟨varLitMap [(2, 0)], 0⟩) ]
+              slackVars := [3, 2]
+              artificialVars := [4]
+              objectiveVar := 5 })
+
+-- reserved-10b (`solver.ghci`): keys with coefficient 0 on every kind of allocated id, with artificial variables: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.min (varLitMap [(1, 1), (2, 0), (3, 0), (4, 0), (5, 0)]))
+      { dict := dict
+          [ (1, ⟨varLitMap [(2, 1)], 1⟩)
+          , (3, ⟨varLitMap [(2, -1)], 4⟩)
+          , (5, ⟨varLitMap [(2, 0)], 0⟩) ]
+        slackVars := [3, 2]
+        artificialVars := [4]
+        objectiveVar := 5 }
+    == .ok (.optimal (varLitMap [(1, 1)]))
+
+-- reserved-10c (`solver.ghci`): keys with coefficient 0 on every kind of allocated id, with artificial variables: phase two
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.max (varLitMap [(1, 1), (4, 0)]))
+      { dict := dict
+          [ (1, ⟨varLitMap [(2, 1)], 1⟩)
+          , (3, ⟨varLitMap [(2, -1)], 4⟩)
+          , (5, ⟨varLitMap [(2, 0)], 0⟩) ]
+        slackVars := [3, 2]
+        artificialVars := [4]
+        objectiveVar := 5 }
+    == .ok (.optimal (varLitMap [(1, 5)]))
 
 -- reserved-3 (`solver.ghci`): an unbounded objective over an objective-only variable (spec 2931)
 #guard
@@ -3969,5 +4115,51 @@ namespace Linear.Simplex.Test
          , (5, ⟨varLitMap [(1, -3)], 6⟩)
          , (9, ⟨varLitMap [(1, 1), (2, 1)], 0⟩) ])
     == .error (.impossible "simplexPivot: objective row missing from the dictionary")
+
+/-! ## optimizeFeasibleSystem rejects an objective with a nonzero coefficient on an id phase one allocated -/
+
+-- error-optimize-1 (`errors.ghci`): a slack variable's id: the system of reserved-2a, found without reserving the objective's x2
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.max (varLitMap [(1, 1), (2, 1)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 1⟩)]
+        slackVars := [2]
+        artificialVars := []
+        objectiveVar := 3 }
+    == .error (.impossible "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.")
+
+-- error-optimize-2 (`errors.ghci`): the objective variable's id
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.max (varLitMap [(3, 1)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 1⟩)]
+        slackVars := [2]
+        artificialVars := []
+        objectiveVar := 3 }
+    == .error (.impossible "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.")
+
+-- error-optimize-3 (`errors.ghci`): an artificial variable's id, which is no longer in the dictionary
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.min (varLitMap [(3, 1)]))
+      { dict := dict [(1, ⟨varLitMap [(2, 1)], 1⟩), (4, ⟨varLitMap [(2, 0)], 0⟩)]
+        slackVars := [2]
+        artificialVars := [3]
+        objectiveVar := 4 }
+    == .error (.impossible "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.")
+
+-- error-optimize-4 (`errors.ghci`): a nonzero coefficient on the objective variable's id, next to a key with coefficient 0 on the slack variable's id
+#guard
+  optimizeFeasibleSystem
+      1000
+      (.max (varLitMap [(1, 1), (2, 0), (3, 1)]))
+      { dict := dict [(2, ⟨varLitMap [(1, -1)], 1⟩)]
+        slackVars := [2]
+        artificialVars := []
+        objectiveVar := 3 }
+    == .error (.impossible "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.")
 
 end Linear.Simplex.Test

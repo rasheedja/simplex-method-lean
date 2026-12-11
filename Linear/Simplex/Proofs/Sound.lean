@@ -112,9 +112,10 @@ file puts them together and proves nothing about the mathematics of any step.
    transport theorem of `Proofs/Preprocess.lean` applied to one lemma of 2.
 
 The set of reserved ids that `twoPhaseSimplex` hands to phase one appears as
-"some set that holds every key of every transformed objective". That is all
-any proof uses of it. It is fixed by the problem, before the fuel is chosen,
-which `Proofs/Termination.lean` needs.
+"some set that holds every key of every transformed objective". The proofs of
+this file do not use that: the answers of phase two are true for every
+objective. `Proofs/Termination.lean` uses it, and it needs the set to be fixed
+by the problem, before the fuel is chosen.
 
 A problem with no objective, and a problem with several, need no case of their
 own: the list of objective results is the `mapM` of phase two over the
@@ -237,23 +238,20 @@ theorem FeasibleSystem.Represents.exists_feasibleNonneg (h : fs.Represents reser
 /-- Phase two's "optimal": the reported point is optimal for the transformed
 problem, whatever the other objectives. -/
 theorem isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok (h : fs.Represents reserved cs)
-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved) (hobj : obj ∈ objs) {m : VarLitMap}
+    (hobj : obj ∈ objs) {m : VarLitMap}
     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
     IsOptimalNonneg objs cs obj (assignmentOf m) := by
-  obtain ⟨⟨h0, hcs⟩, hbest⟩ :=
-    optimizeFeasibleSystem_optimal h (fun v hv => Or.inl (hkeys v hv)) hrun
+  obtain ⟨⟨h0, hcs⟩, hbest⟩ := optimizeFeasibleSystem_optimal h hrun
   exact isOptimalNonneg_of_forall_nonneg hobj (feasibleNonneg_of_nonneg hcs h0)
     fun y' h0' hcs' => hbest y' ⟨h0', hcs'⟩
 
 /-- Phase two's "unbounded": the transformed problem is unbounded for the
 objective, whatever the other objectives. -/
 theorem isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok (h : fs.Represents reserved cs)
-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved)
     (hrun : optimizeFeasibleSystem fuel obj fs = .ok .unbounded) (objs : List ObjectiveFunction) :
     IsUnboundedNonneg objs cs obj :=
   isUnboundedNonneg_of_forall_exists_nonneg fun bound =>
-    let ⟨y, ⟨h0, hcs⟩, hbeat⟩ :=
-      optimizeFeasibleSystem_unbounded h (fun v hv => Or.inl (hkeys v hv)) hrun bound
+    let ⟨y, ⟨h0, hcs⟩, hbeat⟩ := optimizeFeasibleSystem_unbounded h hrun bound
     ⟨y, h0, hcs, hbeat⟩
 
 end Phases
@@ -348,15 +346,14 @@ theorem twoPhaseSimplex_optimal_and_keys (h : twoPhaseSimplex fuel dm objs cs = 
     (hm : r.outcome = .optimal m) :
     IsOptimal dm objs cs r.objectiveFunction (assignmentOf m) ∧
       ∀ var ∈ m, Mentions objs cs var := by
-  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, hres, hrep, hpair, hout, hpost⟩ :=
+  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, -, hrep, hpair, hout, hpost⟩ :=
     exists_of_mem_objectiveResults h hr
   rw [hm] at hpost
   cases outcome with
   | unbounded => cases hpost
   | optimal m₀ =>
     exact postprocess_eq_optimal hpre hpair
-      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep (hres tObj (List.of_mem_zip hpair).2)
-        (List.of_mem_zip hpair).2 hout)
+      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep (List.of_mem_zip hpair).2 hout)
       hpost.symm
 
 /-- **`Sound.optimal`**: when the solver says "optimal", the reported point is
@@ -379,15 +376,14 @@ reach arbitrarily good values of the objective. -/
 theorem twoPhaseSimplex_unbounded (h : twoPhaseSimplex fuel dm objs cs = .ok result)
     {r : ObjectiveResult} (hr : r ∈ result.objectiveResults) (hu : r.outcome = .unbounded) :
     IsUnbounded dm objs cs r.objectiveFunction := by
-  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, hres, hrep, hpair, hout, hpost⟩ :=
+  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, -, hrep, hpair, hout, hpost⟩ :=
     exists_of_mem_objectiveResults h hr
   rw [hu] at hpost
   cases outcome with
   | optimal m₀ => cases hpost
   | unbounded =>
     exact isUnbounded_of_preprocess hpre hpair
-      (isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok hrep
-        (hres tObj (List.of_mem_zip hpair).2) hout tObjs)
+      (isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok hrep hout tObjs)
 
 end Fields
 

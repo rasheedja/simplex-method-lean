@@ -5,15 +5,14 @@ machine-checked proof that every answer it gives is true and that it always
 gives one.
 
 The solver mirrors the Haskell library `simplex-method` as it is at commit
-`e335e38` of https://github.com/rasheedja/simplex-method (branch
-`fix/optimal-map-without-objective-row`, not yet merged when this was
-written). It was ported from commit `2da3c6f` (pull request #46); changes made
-to the Haskell solver since then are made here too, and
-`docs/process/followups/` records them. It ports the modules
-`Linear.Simplex.Types`, `Linear.Simplex.Util` and
-`Linear.Simplex.Solver.TwoPhase`, function for function, without the logging.
-The fourth module, the pretty-printer `Linear.Simplex.Prettify`, is not
-ported.
+`dc67b06` of https://github.com/rasheedja/simplex-method (branch
+`fix/reject-clashing-objective`, not yet merged when this was written). It
+was ported from commit `2da3c6f` (pull request #46); changes made to the
+Haskell solver since then are made here too, and `docs/process/followups/`
+records them. It ports the modules `Linear.Simplex.Types`,
+`Linear.Simplex.Util` and `Linear.Simplex.Solver.TwoPhase`, function for
+function, without the logging. The fourth module, the pretty-printer
+`Linear.Simplex.Prettify`, is not ported.
 
 The proofs are about the Lean code. That the Lean code behaves like the
 Haskell is tested, not proved; see "Agreement with the Haskell library".
@@ -156,8 +155,8 @@ table, and `docs/process/proof-total/axioms.out` is its output.
 
 This is tested, not proved.
 
-- The test files hold 404 guards (327 in `Test/TwoPhase.lean`, 77 in
-  `Test/Util.lean`), made from 378 recorded runs of the Haskell library. A
+- The test files hold 420 guards (343 in `Test/TwoPhase.lean`, 77 in
+  `Test/Util.lean`), made from 394 recorded runs of the Haskell library. A
   guard calls a Lean function on the arguments of a run and compares the
   result with what the run printed. Fuel is the exception, since the Haskell
   has none. For 8 runs the fuel is taken from the pivots the Haskell logged,
@@ -181,7 +180,10 @@ the inputs on which the Haskell throws were left out of the comparison. The
 Lean functions that pivot take a fuel argument, which the Haskell does not
 have, and return `.outOfFuel` when it is too small. Where the Haskell calls
 `error`, the Lean returns `.impossible` with the fixed text of the message;
-`twoPhaseSimplex` itself never does (`twoPhaseSimplex_error`).
+`twoPhaseSimplex` itself never does (`twoPhaseSimplex_error`). A direct call
+of `optimizeFeasibleSystem` does, as the Haskell does, for an objective that
+has a nonzero coefficient on a slack, artificial or objective variable id of
+the feasible system.
 
 `Test/Total.lean` has 20 more guards. They run `twoPhaseSimplexTotal` on
 cases copied from `Test/TwoPhase.lean`.

@@ -1,9 +1,12 @@
--- Expected values for Test/TwoPhase.lean: the three `error` sites that can be
--- reached from ghci (review round 1, finding 2). A block ends in an "error:"
--- line with the text of the Haskell exception where the other scripts print a
--- "result:" line; the Lean call must give `.error (.impossible "<that text>")`.
--- The blocks are the reviewer's, from review-scratch/tests/errors.ghci, without
--- its control block.
+-- Expected values for Test/TwoPhase.lean: the four `error` sites that can be
+-- reached from ghci (review round 1, finding 2, and the check of the objective
+-- in optimizeFeasibleSystem). A block ends in an "error:" line with the text of
+-- the Haskell exception where the other scripts print a "result:" line; the
+-- Lean call must give `.error (.impossible "<that text>")`.
+-- The first four blocks are the reviewer's, from
+-- review-scratch/tests/errors.ghci, without its control block. The four blocks
+-- of optimizeFeasibleSystem came with its check of the objective
+-- (docs/process/followups/).
 -- Run from a checkout of the Haskell library at the commit the root README.md names:
 --   nix develop -c cabal repl -v0 lib:simplex-method < errors.ghci > errors.out
 :set -XOverloadedRecordDot
@@ -37,3 +40,20 @@ errorBlock "error-pivot-1" "the leaving variable has no row" "pivot" [show (7 ::
 errorBlock "error-pivot-2" "the entering variable is not in the leaving row" "pivot" [show (5 :: Var), show (2 :: Var), show dictionary] (pure (pivot 5 2 dictionary))
 errorBlock "error-pivot-3" "both are missing: the leaving row is checked first" "pivot" [show (7 :: Var), show (8 :: Var), show dictionary] (pure (pivot 7 8 dictionary))
 errorBlock "error-simplex-1" "the objective variable has no row" "simplexPivot" [show (1 :: Int), show (8 :: Var), show dictionary] (runNoLoggingT (simplexPivot 1 8 dictionary))
+
+:{
+slackOnly :: FeasibleSystem
+slackOnly = FeasibleSystem (M.fromList [(2, DictValue (M.fromList [(1, -1)]) 1)]) [2] [] 3
+
+withArtificial :: FeasibleSystem
+withArtificial = FeasibleSystem (M.fromList [(1, DictValue (M.fromList [(2, 1)]) 1), (4, DictValue (M.fromList [(2, 0)]) 0)]) [2] [3] 4
+
+optimizeError :: String -> String -> ObjectiveFunction -> FeasibleSystem -> IO ()
+optimizeError label description objective feasible =
+  errorBlock label description "optimizeFeasibleSystem" [show objective, show feasible] (runNoLoggingT (optimizeFeasibleSystem objective feasible))
+:}
+putStrLn "## optimizeFeasibleSystem rejects an objective with a nonzero coefficient on an id phase one allocated"
+optimizeError "error-optimize-1" "a slack variable's id: the system of reserved-2a, found without reserving the objective's x2" (Max (M.fromList [(1, 1), (2, 1)])) slackOnly
+optimizeError "error-optimize-2" "the objective variable's id" (Max (M.singleton 3 1)) slackOnly
+optimizeError "error-optimize-3" "an artificial variable's id, which is no longer in the dictionary" (Min (M.singleton 3 1)) withArtificial
+optimizeError "error-optimize-4" "a nonzero coefficient on the objective variable's id, next to a key with coefficient 0 on the slack variable's id" (Max (M.fromList [(1, 1), (2, 0), (3, 1)])) slackOnly

@@ -301,14 +301,17 @@ theorem findFeasibleSolution_refines (hle : fuel ≤ fuel') (system : List PolyC
     Refines (findFeasibleSolution fuel system) (findFeasibleSolution fuel' system) :=
   findFeasibleSolutionReserving_refines hle ∅ system
 
-/-- `optimizeFeasibleSystem` with more fuel refines it with less. Its only use
-of the fuel is the one call of `simplexPivot` on the phase-two dictionary. -/
+/-- `optimizeFeasibleSystem` with more fuel refines it with less. The check of
+the objective takes no fuel; its only use of the fuel is the one call of
+`simplexPivot` on the phase-two dictionary. -/
 theorem optimizeFeasibleSystem_refines (hle : fuel ≤ fuel') (objFunction : ObjectiveFunction)
     (feasibleSystem : FeasibleSystem) :
     Refines (optimizeFeasibleSystem fuel objFunction feasibleSystem)
       (optimizeFeasibleSystem fuel' objFunction feasibleSystem) := by
   unfold optimizeFeasibleSystem
-  exact Refines.bind (simplexPivot_refines hle _ _) (fun _ => Refines.refl _)
+  split
+  · exact Refines.refl _
+  · exact Refines.bind (simplexPivot_refines hle _ _) (fun _ => Refines.refl _)
 
 /-- `optimizeAllObjectives.optimizeOne` with more fuel refines it with less.
 This is the form a termination proof needs for phase two: each objective

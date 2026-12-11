@@ -1,0 +1,26 @@
+removed: 2 (0 generated auxiliaries not shown)
+  theorem  Linear.Simplex.FeasibleSystem.Represents.objectiveVar_not_mem   [Linear.Simplex.Proofs.PhaseTwo]
+  theorem  Linear.Simplex.mem_signedObjective   [Linear.Simplex.Proofs.PhaseTwo]
+added: 10 (3 generated auxiliaries not shown)
+  theorem  Linear.Simplex.FeasibleSystem.Represents.fresh_of_keys   [Linear.Simplex.Proofs.PhaseTwo]
+  theorem  Linear.Simplex.coeff_signedObjective_eq_zero   [Linear.Simplex.Proofs.PhaseTwo]
+  theorem  Linear.Simplex.fresh_of_optimizeFeasibleSystem_eq_ok   [Linear.Simplex.Proofs.PhaseTwo]
+  theorem  Linear.Simplex.isEmpty_clashingTerms_iff   [Linear.Simplex.Proofs.PhaseTwo]
+  def      Linear.Simplex.optimizeFeasibleSystem.clashingTerms   [Linear.Simplex.Solver.TwoPhase]
+  theorem  Linear.Simplex.optimizeFeasibleSystem_of_fresh   [Linear.Simplex.Proofs.PhaseTwo]
+  theorem  Linear.Simplex.optimizeFeasibleSystem_of_not_fresh   [Linear.Simplex.Proofs.PhaseTwo]
+changed: 14 (0 generated auxiliaries not shown)
+  theorem  Linear.Simplex.FeasibleSystem.Represents.exists_feasiblePoint_phase2   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.FeasibleSystem.Represents.feasible_insert_phase2ObjectiveRow   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.FeasibleSystem.Represents.holds_of_feasiblePoint_phase2   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.coeff_phase2ObjectiveRow_eq_zero   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok   [Linear.Simplex.Proofs.Sound]  statement
+  theorem  Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok   [Linear.Simplex.Proofs.Sound]  statement
+  def      Linear.Simplex.optimizeFeasibleSystem   [Linear.Simplex.Solver.TwoPhase]  value
+  theorem  Linear.Simplex.optimizeFeasibleSystem_eq_error   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.optimizeFeasibleSystem_eq_ok_optimal   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.optimizeFeasibleSystem_eq_ok_unbounded   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.optimizeFeasibleSystem_optimal   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.optimizeFeasibleSystem_unbounded   [Linear.Simplex.Proofs.PhaseTwo]  statement
+  theorem  Linear.Simplex.value_phase2ObjectiveRow_of_sat   [Linear.Simplex.Proofs.PhaseTwo]  statement

@@ -37,7 +37,9 @@ largest pivot number among the `simplexPivot: pivot n:` lines is the fuel the
 Lean call needs; each such block becomes a `#guard` with that fuel, one with one
 less (expecting `.outOfFuel`), and one with 1000.
 
-`gaps.ghci` and `errors.ghci` hold the reviewer's blocks from review round 1.
+`gaps.ghci` holds the reviewer's blocks from review round 1, and so does
+`errors.ghci` in its first four blocks. Its other four blocks came with the
+check of the objective in `optimizeFeasibleSystem` (`docs/process/followups/`).
 `gaps.ghci` has inputs chosen so that a particular wrong port fails: which
 variable `removeArtificialBasics` lets enter, on which sign, and in which
 order, and behaviours that show only in direct calls. In `errors.ghci` the
@@ -110,5 +112,5 @@ No output from the last command means the Lean port gives the whole
   unexported top-level functions (`simplexPivot`, `runPhaseOne`,
   `isConstantConstraint` and so on) in scope and makes `EQ` the constraint
   constructor rather than `Prelude.EQ`.
-- Apart from the four blocks of `errors.ghci`, no call in them makes the
+- Apart from the eight blocks of `errors.ghci`, no call in them makes the
   Haskell throw.

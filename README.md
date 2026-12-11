@@ -59,7 +59,8 @@ How to read it:
   `some`, its contents describe the solver's internal problem, not yours.
 - `transforms` and `originalVars` relate that internal problem to yours: the
   changes of variables the solver made (none here), and the variables your
-  problem mentions. Both are there for an infeasible problem too.
+  problem mentions. Both are there for an infeasible problem too. See "A
+  further objective" below for their use.
 - `varDomainMap`, `varLitMap`, `dict` and `varSet` are helpers of
   `Test/Support.lean` that build the maps and the set from lists. That file
   also derives the `BEq` instances that `==` uses. They are not part of the
@@ -144,6 +145,42 @@ No theorem named above depends on an axiom other than `propext`,
 asks Lean for the axioms of the end result and of the seven theorems of the
 table, and `docs/process/proof-total/axioms.out` is its output.
 
+### A further objective
+
+A result holds the feasible system that phase one found, and with
+`transforms` and `originalVars` what is needed to optimise an objective that
+was not passed to the solver: apply the transforms to the objective, run
+`optimizeFeasibleSystem` on it over the feasible system, and map the outcome
+back with `postprocess`. `Proofs/FurtherObjective.lean` proves that what
+comes out is true of the problem that was solved:
+
+```lean
+theorem twoPhaseSimplex_further_optimal
+    (h : twoPhaseSimplex fuel dm objs cs = .ok result) (hfs : result.feasibleSystem = some fs)
+    (hobj : ∀ var, var ∈ obj.objective → var ∈ result.originalVars)
+    (hrun : optimizeFeasibleSystem fuel'
+      (result.transforms.foldr applyTransformToObjective obj) fs = .ok outcome)
+    {m : VarLitMap}
+    (hm : postprocess result.originalVars result.transforms outcome = .optimal m) :
+    IsOptimal dm objs cs obj (assignmentOf m)
+```
+
+`twoPhaseSimplex_further_unbounded` is the same for an outcome that is mapped
+to `.unbounded`, with the conclusion `IsUnbounded dm objs cs obj`, and
+`twoPhaseSimplex_further_keys` says that the point assigns values only to
+variables the problem mentions. `IsOptimal` and `IsUnbounded` are the
+definitions of `Spec.lean`, for the feasible points of the problem that was
+solved. `twoPhaseSimplex_transforms_originalVars` says what the two stored
+values are: the transforms `preprocess` generated and `collectAllVars` of the
+problem. The result of `twoPhaseSimplexTotal` is such a `result`, for some
+fuel (`exists_fuel_twoPhaseSimplex_eq_ok`). These four theorems depend on the
+same three axioms: `docs/process/transforms-in-result/AxiomsFurther.lean` asks
+Lean for them, and `axioms-further.out` next to it is its output.
+
+The hypothesis `hobj` is needed: the further objective may mention only
+variables of the problem as given. A variable the problem never had has no
+transform, and its id may be one the solver gave to a variable of its own.
+
 ## What is not proved
 
 - **Running time.** No bound is proved on the fuel a problem needs or on the
@@ -155,7 +192,12 @@ table, and `docs/process/proof-total/axioms.out` is its output.
   which one is reported.
 - **The contents of `feasibleSystem`.** `Sound` claims nothing about it beyond
   whether it is `none` or `some`, and nothing about `transforms` and
-  `originalVars`.
+  `originalVars`. What is proved of the three is in "A further objective".
+- **That a further objective gets an answer.** The theorems of "A further
+  objective" say that an answer is true. They do not say that
+  `optimizeFeasibleSystem` answers for such an objective and does not return
+  an error. Nor do they say that the outcome is the one a call with every
+  objective reports. The Haskell tests check both.
 - **Agreement with the Haskell library.** It is tested; see the next section.
 
 ## Agreement with the Haskell library

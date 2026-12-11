@@ -1,0 +1,51 @@
+@Linear.Simplex.twoPhaseSimplex_transforms_originalVars : ∀ {fuel : Nat} {dm : Linear.Simplex.VarDomainMap}
+  {objs : List Linear.Simplex.ObjectiveFunction} {cs : List Linear.Simplex.PolyConstraint}
+  {result : Linear.Simplex.SimplexResult},
+  Linear.Simplex.twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.transforms = (Linear.Simplex.preprocess (Linear.Simplex.collectAllVars objs cs) objs dm cs).snd.snd ∧
+      result.originalVars = Linear.Simplex.collectAllVars objs cs
+@Linear.Simplex.twoPhaseSimplex_further_optimal : ∀ {fuel fuel' : Nat} {dm : Linear.Simplex.VarDomainMap}
+  {objs : List Linear.Simplex.ObjectiveFunction} {cs : List Linear.Simplex.PolyConstraint}
+  {result : Linear.Simplex.SimplexResult} {fs : Linear.Simplex.FeasibleSystem} {obj : Linear.Simplex.ObjectiveFunction}
+  {outcome : Linear.Simplex.OptimisationOutcome},
+  Linear.Simplex.twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.feasibleSystem = some fs →
+      (∀ (var : Linear.Simplex.Var), var ∈ obj.objective → var ∈ result.originalVars) →
+        Linear.Simplex.optimizeFeasibleSystem fuel'
+              (List.foldr Linear.Simplex.applyTransformToObjective obj result.transforms) fs =
+            Except.ok outcome →
+          ∀ {m : Linear.Simplex.VarLitMap},
+            Linear.Simplex.postprocess result.originalVars result.transforms outcome =
+                Linear.Simplex.OptimisationOutcome.optimal m →
+              Linear.Simplex.IsOptimal dm objs cs obj (Linear.Simplex.assignmentOf m)
+@Linear.Simplex.twoPhaseSimplex_further_keys : ∀ {fuel fuel' : Nat} {dm : Linear.Simplex.VarDomainMap}
+  {objs : List Linear.Simplex.ObjectiveFunction} {cs : List Linear.Simplex.PolyConstraint}
+  {result : Linear.Simplex.SimplexResult} {fs : Linear.Simplex.FeasibleSystem} {obj : Linear.Simplex.ObjectiveFunction}
+  {outcome : Linear.Simplex.OptimisationOutcome},
+  Linear.Simplex.twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.feasibleSystem = some fs →
+      (∀ (var : Linear.Simplex.Var), var ∈ obj.objective → var ∈ result.originalVars) →
+        Linear.Simplex.optimizeFeasibleSystem fuel'
+              (List.foldr Linear.Simplex.applyTransformToObjective obj result.transforms) fs =
+            Except.ok outcome →
+          ∀ {m : Linear.Simplex.VarLitMap},
+            Linear.Simplex.postprocess result.originalVars result.transforms outcome =
+                Linear.Simplex.OptimisationOutcome.optimal m →
+              ∀ (var : Linear.Simplex.Var), var ∈ m → Linear.Simplex.Mentions objs cs var
+@Linear.Simplex.twoPhaseSimplex_further_unbounded : ∀ {fuel fuel' : Nat} {dm : Linear.Simplex.VarDomainMap}
+  {objs : List Linear.Simplex.ObjectiveFunction} {cs : List Linear.Simplex.PolyConstraint}
+  {result : Linear.Simplex.SimplexResult} {fs : Linear.Simplex.FeasibleSystem} {obj : Linear.Simplex.ObjectiveFunction}
+  {outcome : Linear.Simplex.OptimisationOutcome},
+  Linear.Simplex.twoPhaseSimplex fuel dm objs cs = Except.ok result →
+    result.feasibleSystem = some fs →
+      (∀ (var : Linear.Simplex.Var), var ∈ obj.objective → var ∈ result.originalVars) →
+        Linear.Simplex.optimizeFeasibleSystem fuel'
+              (List.foldr Linear.Simplex.applyTransformToObjective obj result.transforms) fs =
+            Except.ok outcome →
+          Linear.Simplex.postprocess result.originalVars result.transforms outcome =
+              Linear.Simplex.OptimisationOutcome.unbounded →
+            Linear.Simplex.IsUnbounded dm objs cs obj
+'Linear.Simplex.twoPhaseSimplex_transforms_originalVars' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_further_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_further_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_further_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]

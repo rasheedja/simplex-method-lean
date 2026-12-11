@@ -1,0 +1,47 @@
+== every file that differs from HEAD (2db4457)
+ M Linear.lean
+ M Linear/Simplex/Proofs/Sound.lean
+ M README.md
+?? Linear/Simplex/Proofs/FurtherObjective.lean
+?? docs/process/transforms-in-result/AxiomsFurther.lean
+?? docs/process/transforms-in-result/axioms-further.out
+?? docs/process/transforms-in-result/scratch/h4/
+?? docs/process/transforms-in-result/scratch/stage2/
+== git diff --stat HEAD over the files the stage must not touch (empty means unchanged)
+(end of diff --stat)
+Linear/Simplex/Spec.lean: byte for byte the file of 24cdc5d
+Linear/Simplex/Spec.lean: byte for byte the file of HEAD
+Linear/Simplex/SpecTermination.lean: byte for byte the file of 24cdc5d
+Linear/Simplex/SpecTermination.lean: byte for byte the file of HEAD
+== Proofs/Sound.lean: what changed outside comments
+Linear/Simplex/Proofs/Sound.lean: comments only (206 lines of code, identical)
+(exit status: 0)
+== the diff of Sound.lean and Linear.lean
+--- a/Linear.lean
++++ b/Linear.lean
++import Linear.Simplex.Proofs.FurtherObjective
+--- a/Linear/Simplex/Proofs/Sound.lean
++++ b/Linear/Simplex/Proofs/Sound.lean
+-`result.feasibleSystem` beyond `none`/`some`.
++`result.feasibleSystem` beyond `none`/`some`. `Sound` does not mention
++`result.transforms` and `result.originalVars` either.
++`Proofs/FurtherObjective.lean` says what those two are, and proves what they
++are for.
+== lines over 100 columns in the new file and the new lines of Linear/ (string literals excepted)
+  none
+== generators
+TwoPhase.lean matches: 317 blocks, 343 guards
+(exit 0)
+Test/Total.lean: 20 guards, identical to the generator's output
+(exit 0)
+Test/TwoPhase.lean: 343 guards
+Test/Util.lean: 77 guards
+Test/Total.lean: 20 guards
+== the tree against the planner's l4
+DIFFERS: README.md
+893 files compared, 1 differ
+8c8
+< `59b3d1a` of https://github.com/rasheedja/simplex-method (branch
+---
+> `<H4>` of https://github.com/rasheedja/simplex-method (branch
+same list of files as the planner's l4 (the records of this change apart)

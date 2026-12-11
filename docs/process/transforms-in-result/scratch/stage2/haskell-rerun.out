@@ -1,0 +1,10 @@
+export of 59b3d1a; head of hs-followups: 59b3d1a
+solver.ghci | diff - solver.out: 0 lines of difference
+functions.ghci | diff - functions.out: 0 lines of difference
+fuel.ghci | diff - fuel.out: 0 lines of difference
+gaps.ghci | diff - gaps.out: 0 lines of difference
+errors.ghci | diff - errors.out: 0 lines of difference
+util.ghci | diff - util.out: 0 lines of difference
+step0.ghci | diff - step0.out: 0 lines of difference
+random.ghci: exit 0, 600 blocks
+random.out = planner's random-h4.out

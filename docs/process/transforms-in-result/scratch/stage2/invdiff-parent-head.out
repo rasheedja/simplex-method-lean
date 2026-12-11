@@ -1,0 +1,16 @@
+removed: 0 (0 generated auxiliaries not shown)
+added: 13 (0 generated auxiliaries not shown)
+  theorem  Linear.Simplex.collectAllVars_append_singleton_equiv   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.exists_of_further   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.feasible_append_singleton_iff   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.isOptimal_append_singleton_iff   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.isUnbounded_append_singleton_iff   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.mentions_append_singleton_iff   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.preprocess_append_singleton   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.restrictKeys_collectAllVars_append_singleton   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.twoPhaseSimplex_further_keys   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.twoPhaseSimplex_further_optimal   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.twoPhaseSimplex_further_optimal_and_keys   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.twoPhaseSimplex_further_unbounded   [Linear.Simplex.Proofs.FurtherObjective]
+  theorem  Linear.Simplex.twoPhaseSimplex_transforms_originalVars   [Linear.Simplex.Proofs.FurtherObjective]
+changed: 0 (0 generated auxiliaries not shown)

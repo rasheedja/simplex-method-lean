@@ -1,0 +1,18 @@
+README blocks of Lean: 4 | the block of twoPhaseSimplex_further_optimal: 8 lines
+it occurs in Proofs/FurtherObjective.lean, followed by ' :=': 1 time(s)
+the first block is a guard of Test/Total.lean, verbatim: True | the block of `import Linear` is Test/Readme.lean: True
+docs/process/transforms-in-result/AxiomsFurther.lean exists: True
+docs/process/transforms-in-result/axioms-further.out exists: True
+Linear/Simplex/Proofs/FurtherObjective.lean exists: True
+def IsOptimal in Spec.lean: True
+def IsUnbounded in Spec.lean: True
+def Mentions in Spec.lean: True
+def Feasible in Spec.lean: True
+theorem twoPhaseSimplex_further_unbounded: in FurtherObjective.lean 1, in README 1, in AxiomsFurther.lean 2
+theorem twoPhaseSimplex_further_keys: in FurtherObjective.lean 1, in README 1, in AxiomsFurther.lean 2
+theorem twoPhaseSimplex_transforms_originalVars: in FurtherObjective.lean 1, in README 1, in AxiomsFurther.lean 2
+theorem twoPhaseSimplex_further_optimal: in FurtherObjective.lean 1, in README 1, in AxiomsFurther.lean 2
+section title 'A further objective' in README: 1 | references to it in quotes: 3
+'<H4>' in README.md: 0
+guards: 343 + 77 = 420 in the README; Test/Total.lean 20
+after the module doc: 13 theorems, 0 without a doc comment; '@[simp]' occurs 0 time(s) there (the module doc says there is none); definitions: 0

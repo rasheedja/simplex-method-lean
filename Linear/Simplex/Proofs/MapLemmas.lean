@@ -30,6 +30,10 @@ Contents, one section per stand-in, after one about lookups in any map:
 * Order and division on `Rat`: `a ≤ b / c` without the division, and the sign
   of a quotient with a positive divisor. Not about a stand-in; the ratio test
   compares quotients, and core has only the strict forms.
+* Signs of a product on `Rat`: a positive number times a negative one is not
+  positive, and a positive product whose first factor is not positive has two
+  negative factors. Not about a stand-in; the termination proof reads the
+  sign of a product of two coefficients, and `grind` does not decide it.
 * `signum`: the three values, and what equal signs say about a quotient.
 
 Conventions:
@@ -661,6 +665,35 @@ theorem div_nonneg_of_pos {a b : SimplexNum} (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤
   exact Rat.mul_nonneg ha (Rat.le_of_lt (Rat.inv_pos.mpr hb))
 
 end RatOrder
+
+/-! ## Signs of a product on `Rat`
+
+Not about a stand-in. The termination proof (`Proofs/Bland.lean`) reads the
+sign of a product `coefficient * coefficient` twice. `grind` does not decide
+the sign of a product on `Rat`; these two lemmas are all that proof needs. -/
+
+section RatMulSign
+
+/-- A product of a positive and a negative number is not positive. -/
+theorem not_mul_pos_of_pos_of_neg {a b : SimplexNum} (ha : 0 < a) (hb : b < 0) :
+    ¬ 0 < a * b :=
+  fun h => Rat.not_lt.mpr (Rat.le_of_lt hb) ((Rat.mul_pos_iff_of_pos_left ha).mp h)
+
+/-- If a product is positive and its first factor is not, both factors are
+negative. -/
+theorem neg_of_mul_pos_of_nonpos {a b : SimplexNum} (h : 0 < a * b) (ha : a ≤ 0) :
+    a < 0 ∧ b < 0 := by
+  have ha0 : a ≠ 0 := by
+    intro h0
+    rw [h0, Rat.zero_mul] at h
+    exact Rat.lt_irrefl h
+  have hneg : a < 0 := by grind
+  refine ⟨hneg, Rat.not_le.mp fun hb => ?_⟩
+  have h' := Rat.mul_nonneg (by grind : (0 : SimplexNum) ≤ -a) hb
+  rw [Rat.neg_mul] at h'
+  grind
+
+end RatMulSign
 
 /-! ## `signum` -/
 

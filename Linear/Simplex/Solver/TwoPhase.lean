@@ -356,7 +356,12 @@ def runPhaseOne (fuel : Nat) (reservedVars : Std.TreeSet Var)
           throw
             (.impossible
               "findFeasibleSolution: Objective RHS is positive after pivoting. This should be impossible. System without artificial vars (in Dict form)")
-    | none => pure none
+    | none =>
+      -- The phase-one objective is minus a sum of non-negative artificial
+      -- variables, so it is at most zero and cannot be unbounded.
+      throw
+        (.impossible
+          "findFeasibleSolution: Objective is unbounded in phase one. This should be impossible. System that could not be pivoted (in Dict form)")
 
 /-- Finds a feasible solution for the given system of `PolyConstraint`s by
 performing the first phase of the two-phase simplex method. All variables in

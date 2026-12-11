@@ -43,11 +43,12 @@ well as useful. The first three, and `_objective_mem_iff`, hold for
 
 `findFeasibleSolutionReserving_error` covers every "impossible" error on the
 paths of phase one: the three of `toTableauRow`; "objective row missing after
-phase one"; "objective RHS is positive"; "artificial basic variable is
-nonzero" of `removeBasic`; the two of `pivot` as `removeBasic` calls it; and,
-through `simplexPivot_error`, the two of `pivot` and the one of `simplexPivot`
-inside the phase-one run. The errors of `pivot` and `simplexPivot` can also be
-reached from phase two, which has to exclude them on its own path.
+phase one"; "objective RHS is positive"; "objective is unbounded in phase
+one"; "artificial basic variable is nonzero" of `removeBasic`; the two of
+`pivot` as `removeBasic` calls it; and, through `simplexPivot_error`, the two
+of `pivot` and the one of `simplexPivot` inside the phase-one run. The errors
+of `pivot` and `simplexPivot` can also be reached from phase two, which has to
+exclude them on its own path.
 
 The form the termination proof uses is
 `exists_dict_findFeasibleSolutionReserving_ok`. "The only error is

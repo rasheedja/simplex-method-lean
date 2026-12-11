@@ -1,0 +1,120 @@
+-- Expected values for Test/TwoPhase.lean: how much fuel a run needs.
+-- Run from the Haskell checkout (hs-fix):
+--   nix develop -c cabal repl -v0 lib:simplex-method < fuel.ghci > fuel.out
+-- Each block also carries the Info lines the Haskell logs. simplexPivot logs
+-- one line per call, "simplexPivot: pivot n: ...", where n counts the calls of
+-- one descent from 1. The largest n in a block is the fuel the Lean run
+-- needs: with that fuel it gives the result below, with one less it gives
+-- outOfFuel.
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Control.Monad.Logger (LogLevel (..), LoggingT, fromLogStr, runLoggingT)
+import Linear.Simplex.Types
+import Linear.Simplex.Util
+:{
+infoLogged :: LoggingT IO a -> IO a
+infoLogged action =
+  runLoggingT action $ \_ _ level message ->
+    if level == LevelInfo then putStrLn ("log: " ++ show (fromLogStr message)) else pure ()
+
+header :: String -> String -> String -> [String] -> IO ()
+header label description fn args = do
+  putStrLn ("== " ++ label ++ " | " ++ description)
+  putStrLn ("fn: " ++ fn)
+  mapM_ (\a -> putStrLn ("arg: " ++ a)) args
+
+fuelTps :: String -> String -> VarDomainMap -> [ObjectiveFunction] -> [PolyConstraint] -> IO ()
+fuelTps label description domainMap objectives constraints = do
+  header label description "twoPhaseSimplex" [show domainMap, show objectives, show constraints]
+  result <- infoLogged (twoPhaseSimplex domainMap objectives constraints)
+  putStrLn ("result: " ++ show result)
+
+fuelPivot :: String -> String -> Var -> Dict -> IO ()
+fuelPivot label description objectiveVar dictionary = do
+  header label description "simplexPivot" [show (1 :: Int), show objectiveVar, show dictionary]
+  result <- infoLogged (simplexPivot 1 objectiveVar dictionary)
+  putStrLn ("result: " ++ show result)
+
+fuelPhaseOne :: String -> String -> [PolyConstraint] -> IO ()
+fuelPhaseOne label description constraints = do
+  header label description "findFeasibleSolution" [show constraints]
+  result <- infoLogged (findFeasibleSolution constraints)
+  putStrLn ("result: " ++ show result)
+
+fuelPhaseTwo :: String -> String -> ObjectiveFunction -> FeasibleSystem -> IO ()
+fuelPhaseTwo label description objective feasible = do
+  header label description "optimizeFeasibleSystem" [show objective, show feasible]
+  result <- infoLogged (optimizeFeasibleSystem objective feasible)
+  putStrLn ("result: " ++ show result)
+
+domains :: [(Var, VarDomain)] -> VarDomainMap
+domains = VarDomainMap . M.fromList
+:}
+
+putStrLn "## Fuel"
+:{
+fuelTps "fuel-1" "page 50 LP, one call of simplexPivot with three pivots (spec 256)"
+  (domains [(1, nonNegative), (2, nonNegative)])
+  [Max (M.fromList [(1, 3), (2, 5)])]
+  [ LEQ (M.fromList [(1, 3), (2, 1)]) 15
+  , LEQ (M.fromList [(1, 1), (2, 1)]) 7
+  , LEQ (M.fromList [(2, 1)]) 4
+  , LEQ (M.fromList [(1, -1), (2, 2)]) 6
+  ]
+:}
+:{
+fuelTps "fuel-2" "an already optimal dictionary needs fuel 1"
+  (domains [(1, nonNegative)])
+  [Min (M.fromList [(1, 1)])]
+  [LEQ (M.fromList [(1, 1)]) 15]
+:}
+:{
+fuelTps "fuel-3" "phase one and two objectives: every call of simplexPivot gets the whole fuel"
+  (domains [(1, nonNegative), (2, nonNegative), (3, nonNegative)])
+  [Max (M.fromList [(1, 1), (2, -1), (3, 1)]), Min (M.fromList [(1, 1), (2, -1), (3, 1)])]
+  [ GEQ (M.fromList [(1, 2), (2, -1), (3, 2)]) 4
+  , GEQ (M.fromList [(1, 2), (2, -3), (3, 1)]) (-5)
+  , GEQ (M.fromList [(1, -1), (2, 1), (3, -2)]) (-1)
+  ]
+:}
+:{
+fuelTps "fuel-4" "an unbounded objective: the last call finds no leaving variable"
+  (domains [(1, nonNegative), (2, nonNegative)])
+  [Max (M.fromList [(1, 3), (2, 5)])]
+  [ GEQ (M.fromList [(1, 3), (2, 1)]) 15
+  , GEQ (M.fromList [(1, 1), (2, 1)]) 7
+  , GEQ (M.fromList [(2, 1)]) 4
+  , GEQ (M.fromList [(1, -1), (2, 2)]) 6
+  ]
+:}
+:{
+fuelTps "fuel-5" "an infeasible system: only phase one pivots"
+  (domains [(1, nonNegative), (2, nonNegative)])
+  [Min (M.fromList [(1, 1)])]
+  [GEQ (M.fromList [(1, 1), (2, 1)]) 2, LEQ (M.fromList [(1, 1), (2, 1)]) 1]
+:}
+:{
+fuelPivot "fuel-6" "simplexPivot itself: one pivot"
+  9
+  (M.fromList
+    [ (6, DictValue (M.fromList [(1, -2), (2, 1)]) 4)
+    , (4, DictValue (M.fromList [(1, -1), (2, -1)]) 2)
+    , (5, DictValue (M.fromList [(1, -3)]) 6)
+    , (9, DictValue (M.fromList [(1, 1), (2, 1)]) 0)
+    ])
+:}
+:{
+fuelPhaseOne "fuel-7" "findFeasibleSolution: phase one of the page 49 LP"
+  [EQ (M.fromList [(1, 1), (3, 2), (4, -2)]) 2, EQ (M.fromList [(2, 1), (3, 1), (4, 4)]) 6]
+:}
+:{
+fuelPhaseTwo "fuel-8" "optimizeFeasibleSystem: one pivot"
+  (Max (M.singleton 1 1))
+  FeasibleSystem
+    { dict = M.fromList [(2, DictValue (M.singleton 1 (-1)) 1), (3, DictValue (M.singleton 1 (-1)) 0)]
+    , slackVars = [2]
+    , artificialVars = []
+    , objectiveVar = 3
+    }
+:}

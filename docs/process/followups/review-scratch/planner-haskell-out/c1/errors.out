@@ -1,0 +1,25 @@
+## Calls to `error`
+== error-pivot-1 | the leaving variable has no row
+fn: pivot
+arg: 7
+arg: 1
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "pivot: Basic variable not found in Dict"
+== error-pivot-2 | the entering variable is not in the leaving row
+fn: pivot
+arg: 5
+arg: 2
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "pivot: non basic variable not found in basic row"
+== error-pivot-3 | both are missing: the leaving row is checked first
+fn: pivot
+arg: 7
+arg: 8
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "pivot: Basic variable not found in Dict"
+== error-simplex-1 | the objective variable has no row
+fn: simplexPivot
+arg: 1
+arg: 8
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+error: "simplexPivot: objective row missing from the dictionary"

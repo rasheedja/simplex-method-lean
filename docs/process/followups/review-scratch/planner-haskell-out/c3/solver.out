@@ -1,0 +1,917 @@
+## Bland's anti-cycling rule
+== bland-1 | the bounded cycling LP, three objectives (spec 104)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)}),(5,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)})]}
+arg: [Max {objective = fromList [(5,1 % 1)]},Min {objective = fromList [(5,(-1) % 1)]},Min {objective = fromList [(5,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(2,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,(-3) % 2),(2,1 % 2),(3,1 % 1),(4,(-1) % 2)], rhs = 0 % 1},LEQ {lhs = fromList [(1,(-11) % 2),(2,1 % 2),(3,9 % 1),(4,(-5) % 2)], rhs = 0 % 1},LEQ {lhs = fromList [(1,57 % 1),(2,(-10) % 1),(3,24 % 1),(4,9 % 1),(5,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(7,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 10 % 1}),(8,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 10 % 1}),(9,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 10 % 1}),(10,DictValue {varMapSum = fromList [(5,(-1) % 1)], constant = 10 % 1}),(11,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 1 % 1}),(12,DictValue {varMapSum = fromList [(1,3 % 2),(2,(-1) % 2),(3,(-1) % 1),(4,1 % 2)], constant = 0 % 1}),(13,DictValue {varMapSum = fromList [(1,11 % 2),(2,(-1) % 2),(3,(-9) % 1),(4,5 % 2)], constant = 0 % 1}),(14,DictValue {varMapSum = fromList [(1,(-57) % 1),(2,10 % 1),(3,(-24) % 1),(4,(-9) % 1),(5,(-1) % 1)], constant = 0 % 1})], slackVars = [14,13,12,11,10,9,8,7,6], artificialVars = [], objectiveVar = 15}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(5,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,1 % 1),(4,1 % 1),(5,1 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(5,(-1) % 1)]}, outcome = Optimal {varValMap = fromList [(2,1 % 1),(4,1 % 1),(5,1 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(5,1 % 1)]}, outcome = Optimal {varValMap = fromList []}}]}
+== bland-2a | the cycling LP through the separate phases (spec 124): phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(2,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,(-3) % 2),(2,1 % 2),(3,1 % 1),(4,(-1) % 2)], rhs = 0 % 1},LEQ {lhs = fromList [(1,(-11) % 2),(2,1 % 2),(3,9 % 1),(4,(-5) % 2)], rhs = 0 % 1},LEQ {lhs = fromList [(1,57 % 1),(2,(-10) % 1),(3,24 % 1),(4,9 % 1),(5,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(3,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(4,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(5,1 % 1)], rhs = 10 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 1 % 1}),(7,DictValue {varMapSum = fromList [(1,3 % 2),(2,(-1) % 2),(3,(-1) % 1),(4,1 % 2)], constant = 0 % 1}),(8,DictValue {varMapSum = fromList [(1,11 % 2),(2,(-1) % 2),(3,(-9) % 1),(4,5 % 2)], constant = 0 % 1}),(9,DictValue {varMapSum = fromList [(1,(-57) % 1),(2,10 % 1),(3,(-24) % 1),(4,(-9) % 1),(5,(-1) % 1)], constant = 0 % 1}),(10,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(11,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 10 % 1}),(12,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 10 % 1}),(13,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 10 % 1}),(14,DictValue {varMapSum = fromList [(5,(-1) % 1)], constant = 10 % 1})], slackVars = [14,13,12,11,10,9,8,7,6], artificialVars = [], objectiveVar = 15})
+== bland-2b | the cycling LP through the separate phases (spec 124): phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(5,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 1 % 1}),(7,DictValue {varMapSum = fromList [(1,3 % 2),(2,(-1) % 2),(3,(-1) % 1),(4,1 % 2)], constant = 0 % 1}),(8,DictValue {varMapSum = fromList [(1,11 % 2),(2,(-1) % 2),(3,(-9) % 1),(4,5 % 2)], constant = 0 % 1}),(9,DictValue {varMapSum = fromList [(1,(-57) % 1),(2,10 % 1),(3,(-24) % 1),(4,(-9) % 1),(5,(-1) % 1)], constant = 0 % 1}),(10,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(11,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 10 % 1}),(12,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 10 % 1}),(13,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 10 % 1}),(14,DictValue {varMapSum = fromList [(5,(-1) % 1)], constant = 10 % 1})], slackVars = [14,13,12,11,10,9,8,7,6], artificialVars = [], objectiveVar = 15}
+result: Optimal {varValMap = fromList [(2,1 % 1),(4,1 % 1),(5,1 % 1)]}
+== bland-3a | least entering index and least tied leaving index in phase one (spec 137): phase one
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,2 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,2 % 1),(2,4 % 1)], rhs = 0 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-2) % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [3,4], objectiveVar = 5})
+== bland-4 | a retained objective row is excluded from the ratio test (spec 169)
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 0 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Optimal {varValMap = fromList [(1,1 % 1)]}
+## removeArtificialBasics
+== artificial-1 | zero artificial basics stay fixed (spec 186)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (1 % 1), upperBound = Just (2 % 1)}),(2,Bounded {lowerBound = Just (1 % 1), upperBound = Just (2 % 1)})]}
+arg: [Min {objective = fromList [(1,1 % 1)]},Max {objective = fromList [(1,1 % 1)]},Min {objective = fromList [(2,1 % 1)]},Max {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 2 % 1},LEQ {lhs = fromList [(1,2 % 1),(2,2 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 1 % 1}),(7,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-1) % 1)], constant = 0 % 1}),(8,DictValue {varMapSum = fromList [(3,(-2) % 1),(4,(-2) % 1)], constant = 1 % 1})], slackVars = [8,7,6,5], artificialVars = [], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1),(2,1 % 1)]}},ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1),(2,1 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1),(2,1 % 1)]}},ObjectiveResult {objectiveFunction = Max {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1),(2,1 % 1)]}}]}
+== artificial-2 | only redundant zero rows are dropped (spec 212)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]},Max {objective = fromList [(1,1 % 1)]},Min {objective = fromList [(2,1 % 1)]},Max {objective = fromList [(2,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 1 % 1},EQ {lhs = fromList [(1,2 % 1),(2,2 % 1)], rhs = 2 % 1},EQ {lhs = fromList [(1,3 % 1),(2,3 % 1)], rhs = 3 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [3,4,5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,1 % 1)]}},ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}},ObjectiveResult {objectiveFunction = Max {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,1 % 1)]}}]}
+== artificial-3a | an artificial basic leaves by a pivot on a negative coefficient (spec 238): phase one
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,2 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,1 % 1),(2,3 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [], constant = 0 % 1}),(2,DictValue {varMapSum = fromList [], constant = 0 % 1}),(6,DictValue {varMapSum = fromList [], constant = 0 % 1})], slackVars = [], artificialVars = [3,4,5], objectiveVar = 6})
+== artificial-3b | an artificial basic leaves by a pivot on a negative coefficient (spec 238): phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(2,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [], constant = 0 % 1}),(2,DictValue {varMapSum = fromList [], constant = 0 % 1}),(6,DictValue {varMapSum = fromList [], constant = 0 % 1})], slackVars = [], artificialVars = [3,4,5], objectiveVar = 6}
+result: Optimal {varValMap = fromList [(1,0 % 1),(2,0 % 1)]}
+## Linear and Integer Programming Made Easy
+== made-easy-p50-1 | page 50, Max 3x1 + 5x2 with LEQ rows (spec 298)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,3 % 1),(2,1 % 1)], rhs = 15 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 7 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(1,(-1) % 1),(2,2 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-3) % 1),(2,(-1) % 1)], constant = 15 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 7 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 6 % 1})], slackVars = [6,5,4,3], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,4 % 1)]}}]}
+== made-easy-p50-2 | page 50, Min 3x1 + 5x2 with LEQ rows (spec 309)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,3 % 1),(2,5 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,3 % 1),(2,1 % 1)], rhs = 15 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 7 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(1,(-1) % 1),(2,2 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-3) % 1),(2,(-1) % 1)], constant = 15 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 7 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 6 % 1})], slackVars = [6,5,4,3], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,3 % 1),(2,5 % 1)]}, outcome = Optimal {varValMap = fromList []}}]}
+== made-easy-p50-3 | page 50, Max 3x1 + 5x2 with GEQ rows: unbounded (spec 320)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,3 % 1),(2,1 % 1)], rhs = 15 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 7 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(1,(-1) % 1),(2,2 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,2 % 7),(6,(-1) % 7)], constant = 24 % 7}),(2,DictValue {varMapSum = fromList [(3,1 % 7),(6,3 % 7)], constant = 33 % 7}),(4,DictValue {varMapSum = fromList [(3,3 % 7),(6,2 % 7)], constant = 8 % 7}),(5,DictValue {varMapSum = fromList [(3,1 % 7),(6,3 % 7)], constant = 5 % 7}),(11,DictValue {varMapSum = fromList [(3,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4,3], artificialVars = [7,8,9,10], objectiveVar = 11}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}, outcome = Unbounded}]}
+== made-easy-p50-4 | page 50, Min 3x1 + 5x2 with GEQ rows (spec 331)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,3 % 1),(2,5 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,3 % 1),(2,1 % 1)], rhs = 15 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 7 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(1,(-1) % 1),(2,2 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,2 % 7),(6,(-1) % 7)], constant = 24 % 7}),(2,DictValue {varMapSum = fromList [(3,1 % 7),(6,3 % 7)], constant = 33 % 7}),(4,DictValue {varMapSum = fromList [(3,3 % 7),(6,2 % 7)], constant = 8 % 7}),(5,DictValue {varMapSum = fromList [(3,1 % 7),(6,3 % 7)], constant = 5 % 7}),(11,DictValue {varMapSum = fromList [(3,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4,3], artificialVars = [7,8,9,10], objectiveVar = 11}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,3 % 1),(2,5 % 1)]}, outcome = Optimal {varValMap = fromList [(1,24 % 7),(2,33 % 7)]}}]}
+== made-easy-p49-1 | page 49, Min x1 + x2 + 2x3 + x4 with EQ rows (spec 386)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,2 % 1),(4,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(3,2 % 1),(4,(-2) % 1)], rhs = 2 % 1},EQ {lhs = fromList [(2,1 % 1),(3,1 % 1),(4,4 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-2) % 1),(4,2 % 1)], constant = 2 % 1}),(2,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-4) % 1)], constant = 6 % 1}),(7,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [5,6], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,2 % 1),(4,1 % 1)]}, outcome = Optimal {varValMap = fromList [(3,2 % 1),(4,1 % 1)]}}]}
+== made-easy-p49-2 | page 49, Max x1 + x2 + 2x3 + x4 with EQ rows (spec 395)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1),(3,2 % 1),(4,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(3,2 % 1),(4,(-2) % 1)], rhs = 2 % 1},EQ {lhs = fromList [(2,1 % 1),(3,1 % 1),(4,4 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-2) % 1),(4,2 % 1)], constant = 2 % 1}),(2,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-4) % 1)], constant = 6 % 1}),(7,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [5,6], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1),(3,2 % 1),(4,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,2 % 1),(2,6 % 1)]}}]}
+== made-easy-p52-1 | page 52, Max -2x3 + 2x4 + x5 with EQ rows (spec 406)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(5,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(3,(-2) % 1),(4,2 % 1),(5,1 % 1)]}]
+arg: [EQ {lhs = fromList [(3,(-2) % 1),(4,1 % 1),(5,1 % 1)], rhs = 4 % 1},EQ {lhs = fromList [(3,3 % 1),(4,(-1) % 1),(5,2 % 1)], rhs = 2 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(5,(-3) % 1)], constant = 6 % 1}),(4,DictValue {varMapSum = fromList [(5,(-7) % 1)], constant = 16 % 1}),(8,DictValue {varMapSum = fromList [(5,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [6,7], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(3,(-2) % 1),(4,2 % 1),(5,1 % 1)]}, outcome = Optimal {varValMap = fromList [(3,6 % 1),(4,16 % 1)]}}]}
+== made-easy-p52-2 | page 52, Min -2x3 + 2x4 + x5 with EQ rows (spec 415)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(5,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(3,(-2) % 1),(4,2 % 1),(5,1 % 1)]}]
+arg: [EQ {lhs = fromList [(3,(-2) % 1),(4,1 % 1),(5,1 % 1)], rhs = 4 % 1},EQ {lhs = fromList [(3,3 % 1),(4,(-1) % 1),(5,2 % 1)], rhs = 2 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(5,(-3) % 1)], constant = 6 % 1}),(4,DictValue {varMapSum = fromList [(5,(-7) % 1)], constant = 16 % 1}),(8,DictValue {varMapSum = fromList [(5,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [6,7], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(3,(-2) % 1),(4,2 % 1),(5,1 % 1)]}, outcome = Optimal {varValMap = fromList [(4,2 % 1),(5,2 % 1)]}}]}
+== made-easy-p59a-1 | page 59, Max 2x1 + x2 with LEQ rows, two phases (spec 426)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,4 % 1),(2,1 % 1)], rhs = 150 % 1},LEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1)], rhs = (-40) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,2 % 3),(4,1 % 3)], constant = 40 % 3}),(3,DictValue {varMapSum = fromList [(1,(-14) % 3),(4,(-1) % 3)], constant = 410 % 3}),(6,DictValue {varMapSum = fromList [(1,0 % 1),(4,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,150 % 1)]}}]}
+== made-easy-p59a-2 | page 59, Min 2x1 + x2 with LEQ rows, two phases (spec 435)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,4 % 1),(2,1 % 1)], rhs = 150 % 1},LEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1)], rhs = (-40) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,2 % 3),(4,1 % 3)], constant = 40 % 3}),(3,DictValue {varMapSum = fromList [(1,(-14) % 3),(4,(-1) % 3)], constant = 410 % 3}),(6,DictValue {varMapSum = fromList [(1,0 % 1),(4,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,40 % 3)]}}]}
+== made-easy-p59a-3 | page 59, Max 2x1 + x2 with GEQ rows: unbounded (spec 444)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,4 % 1),(2,1 % 1)], rhs = 150 % 1},GEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1)], rhs = (-40) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 4),(3,1 % 4)], constant = 75 % 2}),(4,DictValue {varMapSum = fromList [(2,(-7) % 2),(3,1 % 2)], constant = 115 % 1}),(6,DictValue {varMapSum = fromList [(2,0 % 1),(3,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}, outcome = Unbounded}]}
+== made-easy-p59a-4 | page 59, Min 2x1 + x2 with GEQ rows (spec 453)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,4 % 1),(2,1 % 1)], rhs = 150 % 1},GEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1)], rhs = (-40) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 4),(3,1 % 4)], constant = 75 % 2}),(4,DictValue {varMapSum = fromList [(2,(-7) % 2),(3,1 % 2)], constant = 115 % 1}),(6,DictValue {varMapSum = fromList [(2,0 % 1),(3,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,75 % 2)]}}]}
+== made-easy-p59b-1 | page 59, Min -6x1 - 4x2 + 2x3 with LEQ rows (spec 464)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,4 % 1)], rhs = 20 % 1},LEQ {lhs = fromList [(2,(-5) % 1),(3,5 % 1)], rhs = 100 % 1},LEQ {lhs = fromList [(1,1 % 1),(3,1 % 1)], rhs = 400 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1),(3,(-4) % 1)], constant = 20 % 1}),(5,DictValue {varMapSum = fromList [(2,5 % 1),(3,(-5) % 1)], constant = 100 % 1}),(6,DictValue {varMapSum = fromList [(1,(-1) % 1),(3,(-1) % 1)], constant = 400 % 1})], slackVars = [6,5,4], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}, outcome = Optimal {varValMap = fromList [(1,20 % 1)]}}]}
+== made-easy-p59b-2 | page 59, Max -6x1 - 4x2 + 2x3 with LEQ rows (spec 474)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,4 % 1)], rhs = 20 % 1},LEQ {lhs = fromList [(2,(-5) % 1),(3,5 % 1)], rhs = 100 % 1},LEQ {lhs = fromList [(1,1 % 1),(3,1 % 1)], rhs = 400 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1),(3,(-4) % 1)], constant = 20 % 1}),(5,DictValue {varMapSum = fromList [(2,5 % 1),(3,(-5) % 1)], constant = 100 % 1}),(6,DictValue {varMapSum = fromList [(1,(-1) % 1),(3,(-1) % 1)], constant = 400 % 1})], slackVars = [6,5,4], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}, outcome = Optimal {varValMap = fromList [(3,5 % 1)]}}]}
+== made-easy-p59b-3 | page 59, Min -6x1 - 4x2 + 2x3 with GEQ rows: unbounded (spec 484)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,4 % 1)], rhs = 20 % 1},GEQ {lhs = fromList [(2,(-5) % 1),(3,5 % 1)], rhs = 100 % 1},GEQ {lhs = fromList [(1,1 % 1),(3,1 % 1)], rhs = 400 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 1),(5,(-1) % 5),(6,1 % 1)], constant = 380 % 1}),(3,DictValue {varMapSum = fromList [(2,1 % 1),(5,1 % 5),(6,0 % 1)], constant = 20 % 1}),(4,DictValue {varMapSum = fromList [(2,4 % 1),(5,3 % 5),(6,1 % 1)], constant = 440 % 1}),(10,DictValue {varMapSum = fromList [(2,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7,8,9], objectiveVar = 10}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}, outcome = Unbounded}]}
+== made-easy-p59b-4 | page 59, Max -6x1 - 4x2 + 2x3 with GEQ rows: unbounded (spec 494)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,4 % 1)], rhs = 20 % 1},GEQ {lhs = fromList [(2,(-5) % 1),(3,5 % 1)], rhs = 100 % 1},GEQ {lhs = fromList [(1,1 % 1),(3,1 % 1)], rhs = 400 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 1),(5,(-1) % 5),(6,1 % 1)], constant = 380 % 1}),(3,DictValue {varMapSum = fromList [(2,1 % 1),(5,1 % 5),(6,0 % 1)], constant = 20 % 1}),(4,DictValue {varMapSum = fromList [(2,4 % 1),(5,3 % 5),(6,1 % 1)], constant = 440 % 1}),(10,DictValue {varMapSum = fromList [(2,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7,8,9], objectiveVar = 10}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,(-6) % 1),(2,(-4) % 1),(3,2 % 1)]}, outcome = Unbounded}]}
+== made-easy-p59c-1 | page 59, Max 3x1 + 5x2 + 2x3 with LEQ rows (spec 506)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,5 % 1),(2,1 % 1),(3,4 % 1)], rhs = 50 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)], rhs = 150 % 1},LEQ {lhs = fromList [(1,2 % 1),(2,1 % 1),(3,2 % 1)], rhs = 100 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(1,(-5) % 1),(2,(-1) % 1),(3,(-4) % 1)], constant = 50 % 1}),(5,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,1 % 1),(3,(-1) % 1)], constant = 150 % 1}),(6,DictValue {varMapSum = fromList [(1,(-2) % 1),(2,(-1) % 1),(3,(-2) % 1)], constant = 100 % 1})], slackVars = [6,5,4], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}, outcome = Optimal {varValMap = fromList [(2,50 % 1)]}}]}
+== made-easy-p59c-2 | page 59, Min 3x1 + 5x2 + 2x3 with LEQ rows (spec 516)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,5 % 1),(2,1 % 1),(3,4 % 1)], rhs = 50 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)], rhs = 150 % 1},LEQ {lhs = fromList [(1,2 % 1),(2,1 % 1),(3,2 % 1)], rhs = 100 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(1,(-5) % 1),(2,(-1) % 1),(3,(-4) % 1)], constant = 50 % 1}),(5,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,1 % 1),(3,(-1) % 1)], constant = 150 % 1}),(6,DictValue {varMapSum = fromList [(1,(-2) % 1),(2,(-1) % 1),(3,(-2) % 1)], constant = 100 % 1})], slackVars = [6,5,4], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}, outcome = Optimal {varValMap = fromList []}}]}
+== made-easy-p59c-3 | page 59, Max 3x1 + 5x2 + 2x3 with GEQ rows: unbounded (spec 526)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,5 % 1),(2,1 % 1),(3,4 % 1)], rhs = 50 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)], rhs = 150 % 1},GEQ {lhs = fromList [(1,2 % 1),(2,1 % 1),(3,2 % 1)], rhs = 100 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,1 % 1),(5,1 % 1)], constant = 150 % 1}),(4,DictValue {varMapSum = fromList [(1,1 % 1),(2,5 % 1),(5,4 % 1)], constant = 550 % 1}),(6,DictValue {varMapSum = fromList [(1,0 % 1),(2,3 % 1),(5,2 % 1)], constant = 200 % 1}),(10,DictValue {varMapSum = fromList [(1,0 % 1),(2,0 % 1),(5,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7,8,9], objectiveVar = 10}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}, outcome = Unbounded}]}
+== made-easy-p59c-4 | page 59, Min 3x1 + 5x2 + 2x3 with GEQ rows (spec 536)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,5 % 1),(2,1 % 1),(3,4 % 1)], rhs = 50 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)], rhs = 150 % 1},GEQ {lhs = fromList [(1,2 % 1),(2,1 % 1),(3,2 % 1)], rhs = 100 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,1 % 1),(5,1 % 1)], constant = 150 % 1}),(4,DictValue {varMapSum = fromList [(1,1 % 1),(2,5 % 1),(5,4 % 1)], constant = 550 % 1}),(6,DictValue {varMapSum = fromList [(1,0 % 1),(2,3 % 1),(5,2 % 1)], constant = 200 % 1}),(10,DictValue {varMapSum = fromList [(1,0 % 1),(2,0 % 1),(5,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7,8,9], objectiveVar = 10}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,3 % 1),(2,5 % 1),(3,2 % 1)]}, outcome = Optimal {varValMap = fromList [(3,150 % 1)]}}]}
+## Systems that need two phases (eng.uwaterloo.ca phase1.pdf)
+== two-phase-1 | Max x1 - x2 + x3 with LEQ rows (spec 344)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,2 % 1),(2,(-1) % 1),(3,2 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1),(3,1 % 1)], rhs = (-5) % 1},LEQ {lhs = fromList [(1,(-1) % 1),(2,1 % 1),(3,(-2) % 1)], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,0 % 1),(6,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(4,(-3) % 5),(5,2 % 5),(6,(-2) % 5)], constant = 4 % 1}),(3,DictValue {varMapSum = fromList [(4,1 % 5),(5,1 % 5),(6,4 % 5)], constant = 1 % 1}),(9,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7,8], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,14 % 5),(3,17 % 5)]}}]}
+== two-phase-2 | Min x1 - x2 + x3 with LEQ rows: unbounded (spec 354)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,2 % 1),(2,(-1) % 1),(3,2 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1),(3,1 % 1)], rhs = (-5) % 1},LEQ {lhs = fromList [(1,(-1) % 1),(2,1 % 1),(3,(-2) % 1)], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,0 % 1),(6,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(4,(-3) % 5),(5,2 % 5),(6,(-2) % 5)], constant = 4 % 1}),(3,DictValue {varMapSum = fromList [(4,1 % 5),(5,1 % 5),(6,4 % 5)], constant = 1 % 1}),(9,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7,8], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}, outcome = Unbounded}]}
+== two-phase-3 | Max x1 - x2 + x3 with GEQ rows (spec 364)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,2 % 1),(2,(-1) % 1),(3,2 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1),(3,1 % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,(-1) % 1),(2,1 % 1),(3,(-2) % 1)], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,0 % 1),(4,1 % 1),(6,1 % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,2 % 1),(4,1 % 1),(6,2 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(3,(-5) % 1),(4,(-1) % 1),(6,(-4) % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}]}
+== two-phase-4 | Min x1 - x2 + x3 with GEQ rows (spec 374)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,2 % 1),(2,(-1) % 1),(3,2 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(1,2 % 1),(2,(-3) % 1),(3,1 % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,(-1) % 1),(2,1 % 1),(3,(-2) % 1)], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,0 % 1),(4,1 % 1),(6,1 % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,2 % 1),(4,1 % 1),(6,2 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(3,(-5) % 1),(4,(-1) % 1),(6,(-4) % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,17 % 4),(2,9 % 2)]}}]}
+## Simple systems, infeasible systems and the LEQ/GEQ reduction
+== simple-1 | Max x1 with x1 <= 15 (spec 547)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 15 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 15 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,15 % 1)]}}]}
+== simple-2 | Max 2x1 with mixed rows (spec 555)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,2 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,2 % 1)], rhs = 20 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(4,1 % 1)], constant = 10 % 1}),(3,DictValue {varMapSum = fromList [(1,(-2) % 1)], constant = 20 % 1}),(6,DictValue {varMapSum = fromList [(4,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,2 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1),(2,10 % 1)]}}]}
+== simple-3 | Min 2x1 with mixed rows (spec 572)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,2 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,2 % 1)], rhs = 20 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(4,1 % 1)], constant = 10 % 1}),(3,DictValue {varMapSum = fromList [(1,(-2) % 1)], constant = 20 % 1}),(6,DictValue {varMapSum = fromList [(4,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,2 % 1)]}, outcome = Optimal {varValMap = fromList [(2,10 % 1)]}}]}
+== infeasible-1 | x1 <= 15 and x1 >= 15.01 (spec 582)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 15 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 1501 % 100}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== infeasible-2 | conflicting bounds with a further row (spec 591)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 15 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 1501 % 100},GEQ {lhs = fromList [(2,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== infeasible-3 | duplicate GEQ rows are feasible (spec 601)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 1 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1)], constant = 1 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1),(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,1 % 1)]}}]}
+== infeasible-4 | x1 + x2 >= 2 and x1 + x2 <= 1 (spec 610)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 2 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== leq-geq-1 | GEQ and LEQ pairs reduce to equations, Min x1 (spec 620)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 3 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 3 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [], constant = 3 % 1}),(5,DictValue {varMapSum = fromList [], constant = 0 % 1})], slackVars = [], artificialVars = [3,4], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,3 % 1)]}}]}
+== leq-geq-2 | GEQ and LEQ pairs reduce to equations, Max x1 + 2x2
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,2 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 3 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 3 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [], constant = 3 % 1}),(5,DictValue {varMapSum = fromList [], constant = 0 % 1})], slackVars = [], artificialVars = [3,4], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,2 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,3 % 1)]}}]}
+== leq-geq-3 | the corner simplifySystem does not fully reduce: LEQ, GEQ, LEQ on one key
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(4,1 % 1)], constant = 2 % 1}),(3,DictValue {varMapSum = fromList [(4,0 % 1)], constant = 0 % 1}),(6,DictValue {varMapSum = fromList [(4,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}]}
+## Fractional data (PolyPaver)
+== polypaver-1 | region [0, 2.5]^2, Min x1 (spec 689)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 5 % 2}),(2,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 3}),(5,DictValue {varMapSum = fromList [(3,(-1) % 9),(4,(-8) % 9),(7,1 % 90)], constant = 17 % 12}),(6,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 5 % 2}),(8,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 3}),(9,DictValue {varMapSum = fromList [(3,10 % 9),(4,(-10) % 9),(7,(-10) % 9)], constant = 5 % 6}),(10,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(12,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(7,0 % 1)], constant = 0 % 1})], slackVars = [10,9,8,7,6,5,4], artificialVars = [11], objectiveVar = 12}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,7 % 4),(2,5 % 2),(3,0 % 1)]}}]}
+== polypaver-2 | region [0, 2.5]^2, Max x1 (spec 694)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 5 % 2}),(2,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 3}),(5,DictValue {varMapSum = fromList [(3,(-1) % 9),(4,(-8) % 9),(7,1 % 90)], constant = 17 % 12}),(6,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 5 % 2}),(8,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 3}),(9,DictValue {varMapSum = fromList [(3,10 % 9),(4,(-10) % 9),(7,(-10) % 9)], constant = 5 % 6}),(10,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(12,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(7,0 % 1)], constant = 0 % 1})], slackVars = [10,9,8,7,6,5,4], artificialVars = [11], objectiveVar = 12}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 2),(2,5 % 3)]}}]}
+== polypaver-3 | region [0, 2.5]^2, Min x2 (spec 702)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 5 % 2}),(2,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 3}),(5,DictValue {varMapSum = fromList [(3,(-1) % 9),(4,(-8) % 9),(7,1 % 90)], constant = 17 % 12}),(6,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 5 % 2}),(8,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 3}),(9,DictValue {varMapSum = fromList [(3,10 % 9),(4,(-10) % 9),(7,(-10) % 9)], constant = 5 % 6}),(10,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(12,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(7,0 % 1)], constant = 0 % 1})], slackVars = [10,9,8,7,6,5,4], artificialVars = [11], objectiveVar = 12}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 2),(2,5 % 3),(3,0 % 1)]}}]}
+== polypaver-4 | region [0, 1.5]^2, Max x1: infeasible (spec 738)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 3 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== polypaver-5 | region [0, 3.5]^2, Min x1 (spec 789)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 7 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 7 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 7 % 2}),(2,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 9}),(5,DictValue {varMapSum = fromList [(3,(-1) % 9),(4,(-8) % 9),(7,1 % 90)], constant = 253 % 180}),(6,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 7 % 2}),(8,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 9}),(9,DictValue {varMapSum = fromList [(3,10 % 9),(4,(-10) % 9),(7,(-10) % 9)], constant = 53 % 18}),(10,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(12,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(7,0 % 1)], constant = 0 % 1})], slackVars = [10,9,8,7,6,5,4], artificialVars = [11], objectiveVar = 12}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,17 % 20),(2,7 % 2),(3,0 % 1)]}}]}
+== polypaver-6 | region [0, 3.5]^2, Max x2 (spec 794)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 7 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 7 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 7 % 2}),(2,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 9}),(5,DictValue {varMapSum = fromList [(3,(-1) % 9),(4,(-8) % 9),(7,1 % 90)], constant = 253 % 180}),(6,DictValue {varMapSum = fromList [(7,(-1) % 1)], constant = 7 % 2}),(8,DictValue {varMapSum = fromList [(3,(-10) % 9),(4,10 % 9),(7,10 % 9)], constant = 5 % 9}),(9,DictValue {varMapSum = fromList [(3,10 % 9),(4,(-10) % 9),(7,(-10) % 9)], constant = 53 % 18}),(10,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(12,DictValue {varMapSum = fromList [(3,0 % 1),(4,0 % 1),(7,0 % 1)], constant = 0 % 1})], slackVars = [10,9,8,7,6,5,4], artificialVars = [11], objectiveVar = 12}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,22 % 9),(2,7 % 2)]}}]}
+== polypaver-7 | two functions, Min x2: infeasible (spec 852)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(4,(-1) % 1)], rhs = (-1) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(4,(-1) % 1)], rhs = (-2) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(4,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== polypaver-8 | two functions, Max x1 (spec 890)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},LEQ {lhs = fromList [(1,(-33) % 50),(2,(-33) % 50),(4,(-1) % 1)], rhs = (-3) % 1},GEQ {lhs = fromList [(1,(-33) % 50),(2,(-33) % 50),(4,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(4,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(10,(-1) % 1)], constant = 5 % 2}),(2,DictValue {varMapSum = fromList [(3,0 % 1),(7,50 % 33),(10,1 % 1),(14,50 % 33)], constant = 45 % 22}),(4,DictValue {varMapSum = fromList [(14,(-1) % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(3,1 % 1),(7,15 % 11),(10,(-1) % 10),(14,15 % 11)], constant = 15 % 44}),(6,DictValue {varMapSum = fromList [(3,(-1) % 1),(7,(-40) % 33),(10,1 % 10),(14,(-40) % 33)], constant = 49 % 44}),(8,DictValue {varMapSum = fromList [(3,0 % 1),(7,(-1) % 1),(10,0 % 1),(14,0 % 1)], constant = 1 % 1}),(9,DictValue {varMapSum = fromList [(10,(-1) % 1)], constant = 5 % 2}),(11,DictValue {varMapSum = fromList [(3,0 % 1),(7,50 % 33),(10,1 % 1),(14,50 % 33)], constant = 45 % 22}),(12,DictValue {varMapSum = fromList [(3,0 % 1),(7,(-50) % 33),(10,(-1) % 1),(14,(-50) % 33)], constant = 5 % 11}),(13,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(17,DictValue {varMapSum = fromList [(3,0 % 1),(7,0 % 1),(10,0 % 1),(14,0 % 1)], constant = 0 % 1})], slackVars = [14,13,12,11,10,9,8,7,6,5], artificialVars = [15,16], objectiveVar = 17}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 2),(2,45 % 22),(4,0 % 1)]}}]}
+== polypaver-9 | two functions, Min x1 (spec 895)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-1) % 1),(2,(-9) % 10),(3,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,(-9) % 10),(2,(-4) % 5),(3,(-1) % 1)], rhs = (-5) % 1},LEQ {lhs = fromList [(1,(-33) % 50),(2,(-33) % 50),(4,(-1) % 1)], rhs = (-3) % 1},GEQ {lhs = fromList [(1,(-33) % 50),(2,(-33) % 50),(4,(-1) % 1)], rhs = (-4) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2},GEQ {lhs = fromList [(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 2},LEQ {lhs = fromList [(3,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(4,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(10,(-1) % 1)], constant = 5 % 2}),(2,DictValue {varMapSum = fromList [(3,0 % 1),(7,50 % 33),(10,1 % 1),(14,50 % 33)], constant = 45 % 22}),(4,DictValue {varMapSum = fromList [(14,(-1) % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(3,1 % 1),(7,15 % 11),(10,(-1) % 10),(14,15 % 11)], constant = 15 % 44}),(6,DictValue {varMapSum = fromList [(3,(-1) % 1),(7,(-40) % 33),(10,1 % 10),(14,(-40) % 33)], constant = 49 % 44}),(8,DictValue {varMapSum = fromList [(3,0 % 1),(7,(-1) % 1),(10,0 % 1),(14,0 % 1)], constant = 1 % 1}),(9,DictValue {varMapSum = fromList [(10,(-1) % 1)], constant = 5 % 2}),(11,DictValue {varMapSum = fromList [(3,0 % 1),(7,50 % 33),(10,1 % 1),(14,50 % 33)], constant = 45 % 22}),(12,DictValue {varMapSum = fromList [(3,0 % 1),(7,(-50) % 33),(10,(-1) % 1),(14,(-50) % 33)], constant = 5 % 11}),(13,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(17,DictValue {varMapSum = fromList [(3,0 % 1),(7,0 % 1),(10,0 % 1),(14,0 % 1)], constant = 0 % 1})], slackVars = [14,13,12,11,10,9,8,7,6,5], artificialVars = [15,16], objectiveVar = 17}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,45 % 22),(2,5 % 2),(4,0 % 1)]}}]}
+## QuickCheck regressions and explicit zero coefficients
+== quickcheck-1 | an explicit zero coefficient in a non-constant row (spec 911)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,12 % 1),(2,(-15) % 1)]}]
+arg: [EQ {lhs = fromList [(1,24 % 1),(2,(-2) % 1)], rhs = (-12) % 1},GEQ {lhs = fromList [(1,(-20) % 1),(2,11 % 1)], rhs = (-7) % 1},GEQ {lhs = fromList [(1,(-28) % 1),(2,5 % 1)], rhs = (-8) % 1},GEQ {lhs = fromList [(1,3 % 1),(2,0 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,(-48) % 1)], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(5,1 % 3)], constant = 5 % 3}),(2,DictValue {varMapSum = fromList [(5,4 % 1)], constant = 26 % 1}),(3,DictValue {varMapSum = fromList [(5,112 % 3)], constant = 779 % 3}),(4,DictValue {varMapSum = fromList [(5,32 % 3)], constant = 274 % 3}),(6,DictValue {varMapSum = fromList [(5,16 % 1)], constant = 79 % 1}),(10,DictValue {varMapSum = fromList [(5,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4,3], artificialVars = [7,8,9], objectiveVar = 10}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,12 % 1),(2,(-15) % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 3),(2,26 % 1)]}}]}
+== quickcheck-2 | testQuickCheck2 (spec 923)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,(-3) % 1),(2,5 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,(-6) % 1),(2,6 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,(-4) % 1),(3,3 % 1)], rhs = (-2) % 1},LEQ {lhs = fromList [(1,(-4) % 1),(2,7 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,7 % 3),(5,7 % 9),(6,4 % 9)], constant = 14 % 9}),(2,DictValue {varMapSum = fromList [(3,4 % 3),(5,4 % 9),(6,1 % 9)], constant = 8 % 9}),(4,DictValue {varMapSum = fromList [(3,6 % 1),(5,2 % 1),(6,2 % 1)], constant = 8 % 1}),(8,DictValue {varMapSum = fromList [(3,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [6,5,4], artificialVars = [7], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,(-3) % 1),(2,5 % 1)]}, outcome = Optimal {varValMap = fromList [(1,14 % 9),(2,8 % 9)]}}]}
+== quickcheck-3 | testQuickCheck3 (spec 933)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(2,(-4) % 1)]}]
+arg: [GEQ {lhs = fromList [(1,5 % 1),(2,4 % 1)], rhs = (-4) % 1},LEQ {lhs = fromList [(1,(-1) % 1),(2,(-1) % 1)], rhs = 2 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 2 % 1},GEQ {lhs = fromList [(1,(-5) % 1),(2,1 % 1)], rhs = (-5) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,5 % 1),(2,4 % 1)], constant = 4 % 1}),(4,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 2 % 1}),(6,DictValue {varMapSum = fromList [(1,(-5) % 1),(2,1 % 1)], constant = 5 % 1})], slackVars = [6,5,4,3], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(2,(-4) % 1)]}, outcome = Optimal {varValMap = fromList [(2,2 % 1)]}}]}
+== zero-coefficient-1 | an explicit zero coefficient in an objective and in a non-constant row
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,0 % 1)]},Min {objective = fromList [(1,0 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(1,1 % 1),(2,0 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,0 % 1),(4,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1),(4,(-1) % 1)], constant = 3 % 1}),(6,DictValue {varMapSum = fromList [(2,0 % 1),(4,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,0 % 1)]}, outcome = Optimal {varValMap = fromList [(1,4 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,0 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}}]}
+== zero-coefficient-2 | explicit zero coefficients on a shifted and on a split variable
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-2) % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,0 % 1),(2,1 % 1),(3,0 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,0 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(1,0 % 1),(2,1 % 1)], rhs = (-3) % 1},EQ {lhs = fromList [(2,0 % 1),(3,1 % 1)], rhs = 2 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1)], constant = 2 % 1}),(7,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,1 % 1),(6,(-1) % 1)], constant = 6 % 1}),(8,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1),(6,0 % 1)], constant = 3 % 1}),(10,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1)], constant = 0 % 1})], slackVars = [8,7], artificialVars = [9], objectiveVar = 10}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,0 % 1),(2,1 % 1),(3,0 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-2) % 1),(2,6 % 1),(3,2 % 1)]}}]}
+## Zero objectives, and an objective over a variable that is basic after phase one
+== zero-objective-1 | Max of the empty objective after artificial variables (spec 944)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList []}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(4,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [2], artificialVars = [3], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList []}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}}]}
+== zero-objective-2 | Min of the empty objective after artificial variables (spec 944)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList []}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(4,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [2], artificialVars = [3], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList []}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}}]}
+== basic-objective-1a | the objective mentions a variable that is basic after phase one (spec 959): phase one
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 1 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4,5], objectiveVar = 6})
+== basic-objective-1b | the objective mentions a variable that is basic after phase one (spec 959): phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4,5], objectiveVar = 6}
+result: Optimal {varValMap = fromList [(1,3 % 1),(2,1 % 1)]}
+== basic-objective-1c | the objective mentions a variable that is basic after phase one (spec 959): phase two
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4,5], objectiveVar = 6}
+result: Optimal {varValMap = fromList [(2,4 % 1)]}
+== basic-objective-2 | the same system through twoPhaseSimplex
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,2 % 1),(2,1 % 1)]},Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 4 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1}),(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4,5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,1 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,4 % 1)]}}]}
+## Constant constraints
+== constant-1 | id collision regression: a variable that only occurs in a constant row (spec 989)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(7,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,(-1) % 1)]}]
+arg: [LEQ {lhs = fromList [(7,0 % 1)], rhs = 1 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 11 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 12 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(8,1 % 1)], constant = 1 % 1}),(9,DictValue {varMapSum = fromList [(8,(-1) % 1)], constant = 9 % 1}),(10,DictValue {varMapSum = fromList [(8,(-1) % 1)], constant = 10 % 1}),(11,DictValue {varMapSum = fromList [(8,(-1) % 1)], constant = 11 % 1}),(13,DictValue {varMapSum = fromList [(8,0 % 1)], constant = 0 % 1})], slackVars = [11,10,9,8], artificialVars = [12], objectiveVar = 13}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,(-1) % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}}]}
+== constant-2 | id collision regression through the shift path (spec 1001)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(7,Bounded {lowerBound = Just (3 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,(-1) % 1)]}]
+arg: [LEQ {lhs = fromList [(7,0 % 1)], rhs = 1 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 11 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 12 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 13 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(9,1 % 1)], constant = 1 % 1}),(10,DictValue {varMapSum = fromList [(9,(-1) % 1)], constant = 9 % 1}),(11,DictValue {varMapSum = fromList [(9,(-1) % 1)], constant = 10 % 1}),(12,DictValue {varMapSum = fromList [(9,(-1) % 1)], constant = 11 % 1}),(13,DictValue {varMapSum = fromList [(9,(-1) % 1)], constant = 12 % 1}),(15,DictValue {varMapSum = fromList [(9,0 % 1)], constant = 0 % 1})], slackVars = [13,12,11,10,9], artificialVars = [14], objectiveVar = 15}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,(-1) % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1),(7,3 % 1)]}}]}
+== constant-3a | ids are allocated above a variable that only occurs in a constant row (spec 1014): phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(7,0 % 1)], rhs = 1 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 11 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 12 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(8,1 % 1)], constant = 1 % 1}),(9,DictValue {varMapSum = fromList [(8,(-1) % 1)], constant = 9 % 1}),(10,DictValue {varMapSum = fromList [(8,(-1) % 1)], constant = 10 % 1}),(11,DictValue {varMapSum = fromList [(8,(-1) % 1)], constant = 11 % 1}),(13,DictValue {varMapSum = fromList [(8,0 % 1)], constant = 0 % 1})], slackVars = [11,10,9,8], artificialVars = [12], objectiveVar = 13})
+== constant-4 | the tautology 0 <= 1 (spec 1027)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: [LEQ {lhs = fromList [], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 1}), objectiveResults = []}
+== constant-5 | the tautology 0 >= -1 (spec 1027)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: [GEQ {lhs = fromList [], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 1}), objectiveResults = []}
+== constant-6 | the tautology 0 = 0 (spec 1027)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: [EQ {lhs = fromList [], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 1}), objectiveResults = []}
+== constant-7 | the contradiction 0 <= -1 (spec 1036)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: [LEQ {lhs = fromList [], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== constant-8 | the contradiction 0 >= 1 (spec 1036)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: [GEQ {lhs = fromList [], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== constant-9 | the contradiction 0 = 1 (spec 1036)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: [EQ {lhs = fromList [], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== constant-10 | the contradiction 0 = -1 (spec 1036)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: [EQ {lhs = fromList [], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== constant-11 | variable rows alongside constant tautologies (spec 1045)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (3 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1},LEQ {lhs = fromList [], rhs = 1 % 1},LEQ {lhs = fromList [], rhs = 0 % 1},GEQ {lhs = fromList [], rhs = (-1) % 1},GEQ {lhs = fromList [], rhs = 0 % 1},EQ {lhs = fromList [], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1}),(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 2 % 1})], slackVars = [3,2], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,2 % 1)]}}]}
+== constant-12 | an explicit zero coefficient makes a constant contradiction (spec 1059)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: []
+arg: [LEQ {lhs = fromList [(1,0 % 1)], rhs = (-1) % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== constant-13a | a single constant tautology (spec 1064): phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [], rhs = 1 % 1}]
+result: Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 1})
+== constant-14 | a contradiction after a feasible variable row, with an objective
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1},GEQ {lhs = fromList [(2,0 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+## Empty constraint systems
+== empty-1 | Max x1 with 0 <= x1 <= 10 (spec 1076)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1)]}}]}
+== empty-2 | Min x1 with 5 <= x1 <= 15 (spec 1103)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (5 % 1), upperBound = Just (15 % 1)})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 10 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}]}
+== empty-3 | Max x1 with -5 <= x1 <= 10 (spec 1112)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Just (10 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 15 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1)]}}]}
+== empty-4 | Max 2x1 - x2 over two bounded ranges (spec 1149)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Just (5 % 1)})]}
+arg: [Max {objective = fromList [(1,2 % 1),(2,(-1) % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(4,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 5 % 1})], slackVars = [4,3], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,2 % 1),(2,(-1) % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1)]}}]}
+== empty-5 | Max x1 with x1 >= 0 only: unbounded (spec 1160)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 2}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Unbounded}]}
+== empty-6 | Min x1 with x1 >= 0 only (spec 1167)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 2}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList []}}]}
+== empty-7 | no objectives, no constraints, no domains
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: []
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 1}), objectiveResults = []}
+== empty-8 | an objective over a variable without a domain, no constraints: unbounded
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: [Max {objective = fromList [(3,1 % 1)]},Min {objective = fromList [(3,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(3,1 % 1)]}, outcome = Unbounded},ObjectiveResult {objectiveFunction = Min {objective = fromList [(3,1 % 1)]}, outcome = Unbounded}]}
+## Shift
+== shift-1 | a negative lower bound, Max (spec 1176)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 15 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1)]}}]}
+== shift-2 | a negative lower bound, Min (spec 1183)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 5 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-5) % 1)]}}]}
+== shift-3 | the fresh variable is distinct from the existing ones (spec 1190)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-1) % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,(-1) % 1)], constant = 6 % 1})], slackVars = [4], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-1) % 1),(2,6 % 1)]}}]}
+== shift-4 | a positive lower bound, Min (spec 1224)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (5 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 5 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}]}
+== shift-5 | a lower bound above the constraint: infeasible (spec 1267)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (10 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== shift-6 | a GEQ row tightens the bound, Min (spec 1514)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 7 % 1}),(4,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 8 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [4,3], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,2 % 1)]}}]}
+== shift-7 | an equation and negative bounds, Max (spec 1526)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 15 % 1}),(7,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [5], artificialVars = [6], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1),(2,10 % 1)]}}]}
+== shift-8 | an equation and negative bounds, Min (spec 1543)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 15 % 1}),(7,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [5], artificialVars = [6], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-5) % 1),(2,(-5) % 1)]}}]}
+== shift-9 | fractional bounds, Max (spec 1561)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-7) % 2), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 6 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 2)]}}]}
+== shift-10 | fractional bounds, Min (spec 1568)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-7) % 2), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 2}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 6 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-7) % 2)]}}]}
+== shift-11 | Min 2x1 - x2 with two negative bounds (spec 1482)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just ((-4) % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,2 % 1),(2,(-1) % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 8 % 1}),(6,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 10 % 1})], slackVars = [6,5], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,2 % 1),(2,(-1) % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-5) % 1),(2,6 % 1)]}}]}
+== shift-12 | a variable at exactly zero with a negative lower bound (spec 1796)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [], constant = 5 % 1}),(4,DictValue {varMapSum = fromList [], constant = 0 % 1})], slackVars = [], artificialVars = [3], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,0 % 1)]}}]}
+== shift-13 | a negative bound against conflicting rows: infeasible (spec 1775)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+## Split
+== split-1 | an unbounded variable in a box, Max (spec 1197)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = (-10) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1)], constant = 10 % 1}),(5,DictValue {varMapSum = fromList [(2,1 % 1),(3,(-1) % 1)], constant = 10 % 1})], slackVars = [5,4], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1)]}}]}
+== split-2 | an unbounded variable in a box, Min (spec 1207)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = (-10) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1)], constant = 10 % 1}),(5,DictValue {varMapSum = fromList [(2,1 % 1),(3,(-1) % 1)], constant = 10 % 1})], slackVars = [5,4], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-10) % 1)]}}]}
+== split-3 | an unbounded variable with only an upper row, Min: unbounded (spec 1598)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1)], constant = 5 % 1})], slackVars = [4], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Unbounded}]}
+== split-4 | Max x1 - x2 over two unbounded variables (spec 1641)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing}),(2,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,(-1) % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = (-5) % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 7 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = (-3) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(5,(-1) % 1),(6,1 % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(5,1 % 1),(6,(-1) % 1)], constant = 5 % 1}),(9,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1)], constant = 7 % 1}),(10,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1)], constant = 3 % 1})], slackVars = [10,9,8,7], artificialVars = [], objectiveVar = 11}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,(-1) % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1),(2,(-3) % 1)]}}]}
+== split-5 | an equation over unbounded variables, Max (spec 1659)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing}),(2,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 10 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = (-5) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 10 % 1}),(7,DictValue {varMapSum = fromList [(4,0 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 15 % 1}),(9,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [7], artificialVars = [8], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,15 % 1),(2,(-5) % 1)]}}]}
+== split-6 | an equation over unbounded variables, Min (spec 1673)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing}),(2,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 20 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 10 % 1}),(7,DictValue {varMapSum = fromList [(4,0 % 1),(5,1 % 1),(6,(-1) % 1)], constant = 10 % 1}),(9,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1),(6,0 % 1)], constant = 0 % 1})], slackVars = [7], artificialVars = [8], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-10) % 1),(2,20 % 1)]}}]}
+== split-7 | an unbounded variable against conflicting rows: infeasible (spec 1786)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== split-8 | an unbounded variable constrained to zero (spec 1804)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [EQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [4], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,0 % 1)]}}]}
+== split-9 | variables without a domain are unbounded: three splits
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: [Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = (-1) % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = (-2) % 1},GEQ {lhs = fromList [(3,1 % 1)], rhs = (-3) % 1},LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(10,DictValue {varMapSum = fromList [(8,1 % 1),(9,(-1) % 1)], constant = 1 % 1}),(11,DictValue {varMapSum = fromList [(6,1 % 1),(7,(-1) % 1)], constant = 2 % 1}),(12,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1)], constant = 3 % 1}),(13,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,1 % 1),(6,(-1) % 1),(7,1 % 1),(8,(-1) % 1),(9,1 % 1)], constant = 6 % 1})], slackVars = [13,12,11,10], artificialVars = [], objectiveVar = 14}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-1) % 1),(2,(-2) % 1),(3,(-3) % 1)]}}]}
+## Fix
+== fix-1 | a fixed variable is substituted out (spec 1354)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (10 % 1)}),(2,Bounded {lowerBound = Just (1 % 1), upperBound = Just (1 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 4 % 1})], slackVars = [4,3], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,4 % 1),(2,1 % 1)]}}]}
+== fix-2 | a fixed value contradicts a row: infeasible (spec 1368)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(2,Bounded {lowerBound = Just (7 % 1), upperBound = Just (7 % 1)})]}
+arg: [Max {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(2,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== fix-3 | an objective that only mentions a fixed variable (spec 1376)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(2,Bounded {lowerBound = Just (2 % 1), upperBound = Just (2 % 1)})]}
+arg: [Max {objective = fromList [(2,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 3}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,2 % 1)]}}]}
+== fix-4 | an objective that mixes a fixed and a free variable (spec 1382)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (1 % 1)}),(2,Bounded {lowerBound = Just (2 % 1), upperBound = Just (2 % 1)})]}
+arg: [Max {objective = fromList [(1,2 % 1),(2,3 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,2 % 1),(2,3 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1),(2,2 % 1)]}}]}
+== fix-5 | a variable fixed at zero and one fixed at a negative fraction
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (0 % 1)}),(2,Bounded {lowerBound = Just ((-3) % 2), upperBound = Just ((-3) % 2)}),(3,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,2 % 1),(3,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(4,1 % 1)], constant = 4 % 1}),(6,DictValue {varMapSum = fromList [(4,0 % 1)], constant = 0 % 1})], slackVars = [4], artificialVars = [5], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,0 % 1),(2,(-3) % 2),(3,4 % 1)]}}]}
+## AddUpperBound, and combinations of transforms
+== upper-1 | a lower bound above the upper bound: infeasible (spec 1306)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (10 % 1), upperBound = Just (5 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== upper-2 | Max 2x1 - x2 over two ranges with negative lower bounds (spec 1324)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-2) % 1), upperBound = Just (5 % 1)}),(2,Bounded {lowerBound = Just ((-3) % 1), upperBound = Just (4 % 1)})]}
+arg: [Max {objective = fromList [(1,2 % 1),(2,(-1) % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 7 % 1}),(6,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 7 % 1})], slackVars = [6,5], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,2 % 1),(2,(-1) % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1),(2,(-3) % 1)]}}]}
+== upper-3 | a non-negative variable and one with only an upper bound (spec 1336)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Nothing, upperBound = Just (10 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 20 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1)], constant = 10 % 1}),(6,DictValue {varMapSum = fromList [(1,(-1) % 1),(3,(-1) % 1),(4,1 % 1)], constant = 20 % 1})], slackVars = [6,5], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,20 % 1),(2,0 % 1)]}}]}
+== upper-4 | only an upper bound, Min: unbounded (spec 2675)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Just (10 % 1)})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1)], constant = 10 % 1})], slackVars = [4], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Unbounded}]}
+== upper-5 | two variables with only upper bounds (spec 2682)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Just (5 % 1)}),(2,Bounded {lowerBound = Nothing, upperBound = Just (3 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 8 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(5,(-1) % 1),(6,1 % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1)], constant = 3 % 1}),(9,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 8 % 1})], slackVars = [9,8,7], artificialVars = [], objectiveVar = 10}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1),(2,3 % 1)]}}]}
+== upper-6 | only an upper bound and a GEQ row, Min (spec 2694)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Just (5 % 1)})]}
+arg: [Min {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = (-3) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1)], constant = 5 % 1}),(5,DictValue {varMapSum = fromList [(2,1 % 1),(3,(-1) % 1)], constant = 3 % 1})], slackVars = [5,4], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-3) % 1)]}}]}
+== upper-7 | two fully negative ranges, Min (spec 2729)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-8) % 1), upperBound = Just ((-1) % 1)}),(2,Bounded {lowerBound = Just ((-6) % 1), upperBound = Just ((-2) % 1)})]}
+arg: [Min {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 7 % 1}),(6,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 4 % 1})], slackVars = [6,5], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-8) % 1),(2,(-6) % 1)]}}]}
+== upper-8 | two fully negative ranges and a row (spec 2739)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-5) % 1), upperBound = Just ((-1) % 1)}),(2,Bounded {lowerBound = Just ((-5) % 1), upperBound = Just ((-1) % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 0 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 4 % 1}),(6,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 4 % 1}),(7,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-1) % 1)], constant = 10 % 1})], slackVars = [7,6,5], artificialVars = [], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-1) % 1),(2,(-5) % 1)]}}]}
+== mixed-1 | a shift and a split (spec 1231)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just ((-2) % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = (-3) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1)], constant = 7 % 1}),(7,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1)], constant = 3 % 1})], slackVars = [7,6], artificialVars = [], objectiveVar = 8}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-2) % 1),(2,7 % 1)]}}]}
+== mixed-2 | non-negative, shifted and split variables, Max (spec 1689)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)], rhs = 20 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 8 % 1},LEQ {lhs = fromList [(3,1 % 1)], rhs = 15 % 1},GEQ {lhs = fromList [(3,1 % 1)], rhs = (-10) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(1,(-1) % 1),(4,(-1) % 1),(5,1 % 1),(6,(-1) % 1)], constant = 25 % 1}),(8,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(9,DictValue {varMapSum = fromList [(6,(-1) % 1)], constant = 13 % 1}),(10,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,1 % 1)], constant = 15 % 1}),(11,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1)], constant = 10 % 1})], slackVars = [11,10,9,8,7], artificialVars = [], objectiveVar = 12}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1),(2,(-5) % 1),(3,15 % 1)]}}]}
+== mixed-3 | non-negative, shifted and split variables, Min (spec 1710)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just ((-5) % 1), upperBound = Nothing}),(3,Bounded {lowerBound = Nothing, upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)], rhs = (-10) % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 8 % 1},LEQ {lhs = fromList [(3,1 % 1)], rhs = 15 % 1},GEQ {lhs = fromList [(3,1 % 1)], rhs = (-20) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(1,1 % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1}),(9,DictValue {varMapSum = fromList [(6,(-1) % 1)], constant = 13 % 1}),(10,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,1 % 1)], constant = 15 % 1}),(11,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1)], constant = 20 % 1})], slackVars = [11,10,9,8,7], artificialVars = [], objectiveVar = 12}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,(-5) % 1),(3,(-5) % 1)]}}]}
+== mixed-4 | a positive and a negative lower bound, Min (spec 1756)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just ((-3) % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(1,2 % 1),(2,3 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,1 % 1)], constant = 1 % 1}),(6,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 8 % 1}),(7,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1)], constant = 12 % 1}),(9,DictValue {varMapSum = fromList [(4,0 % 1),(5,0 % 1)], constant = 0 % 1})], slackVars = [7,6,5], artificialVars = [8], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,2 % 1),(2,3 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,(-3) % 1)]}}]}
+== mixed-5 | positive lower bounds are shifted, two objectives (spec 2366)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (3 % 10), upperBound = Just (1 % 2)}),(2,Bounded {lowerBound = Just (1 % 1), upperBound = Just (2 % 1)}),(3,Bounded {lowerBound = Just (1 % 1), upperBound = Just (2 % 1)})]}
+arg: [Min {objective = fromList [(1,1 % 1)]},Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,(-1) % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(6,(-1) % 1)], constant = 1 % 5}),(8,DictValue {varMapSum = fromList [(5,(-1) % 1)], constant = 1 % 1}),(9,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 1 % 1}),(10,DictValue {varMapSum = fromList [(4,1 % 1),(5,(-1) % 1),(6,(-1) % 1)], constant = 7 % 10})], slackVars = [10,9,8,7], artificialVars = [], objectiveVar = 11}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 10),(2,1 % 1),(3,1 % 1)]}},ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 2),(2,1 % 1),(3,1 % 1)]}}]}
+== mixed-6 | every transform at once: fix, shift, split, upper bound, non-negative
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Just (2 % 1)}),(2,Bounded {lowerBound = Just ((-1) % 1), upperBound = Just (4 % 1)}),(3,Bounded {lowerBound = Nothing, upperBound = Just (6 % 1)}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(5,Bounded {lowerBound = Just (1 % 2), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)]},Min {objective = fromList [(2,1 % 1),(3,(-2) % 1),(6,3 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1),(4,1 % 1)], rhs = 12 % 1},GEQ {lhs = fromList [(3,1 % 1),(5,1 % 1)], rhs = (-2) % 1},EQ {lhs = fromList [(4,1 % 1),(6,1 % 1)], rhs = 3 % 1},GEQ {lhs = fromList [(6,1 % 1)], rhs = (-1) % 1},LEQ {lhs = fromList [(5,2 % 1),(6,(-1) % 1)], rhs = 9 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(7,(-1) % 1),(8,1 % 1)], constant = 3 % 1}),(13,DictValue {varMapSum = fromList [(12,(-1) % 1)], constant = 5 % 1}),(14,DictValue {varMapSum = fromList [(10,(-1) % 1),(11,1 % 1)], constant = 6 % 1}),(15,DictValue {varMapSum = fromList [(7,1 % 1),(8,(-1) % 1),(10,(-1) % 1),(11,1 % 1),(12,(-1) % 1)], constant = 8 % 1}),(16,DictValue {varMapSum = fromList [(9,1 % 1),(10,1 % 1),(11,(-1) % 1)], constant = 5 % 2}),(17,DictValue {varMapSum = fromList [(7,1 % 1),(8,(-1) % 1)], constant = 1 % 1}),(18,DictValue {varMapSum = fromList [(7,1 % 1),(8,(-1) % 1),(9,(-2) % 1)], constant = 8 % 1}),(20,DictValue {varMapSum = fromList [(7,0 % 1),(8,0 % 1)], constant = 0 % 1})], slackVars = [18,17,16,15,14,13], artificialVars = [19], objectiveVar = 20}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,2 % 1),(2,4 % 1),(3,6 % 1),(5,1 % 2),(6,3 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(2,1 % 1),(3,(-2) % 1),(6,3 % 1)]}, outcome = Optimal {varValMap = fromList [(1,2 % 1),(2,(-1) % 1),(3,6 % 1),(4,4 % 1),(5,1 % 2),(6,(-1) % 1)]}}]}
+## Multiple objectives
+== objectives-1 | two objectives over one feasible region (spec 2831)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]},Max {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 10 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 6 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 8 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 10 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 6 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 8 % 1})], slackVars = [5,4,3], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,6 % 1)]}},ObjectiveResult {objectiveFunction = Max {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(2,8 % 1)]}}]}
+== objectives-2 | an empty objective list (spec 2853)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: []
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}), objectiveResults = []}
+== objectives-3 | an infeasible system with two objectives (spec 2858)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]},Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = []}
+== objectives-4 | Max and Min of one function (spec 2870)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]},Min {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 10 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 10 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList []}}]}
+== objectives-5 | an unbounded objective among others (spec 2891)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]},Min {objective = fromList [(1,1 % 1)]}]
+arg: []
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [], slackVars = [], artificialVars = [], objectiveVar = 2}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Unbounded},ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList []}}]}
+## Reserved ids and objective-only variables
+== reserved-1a | the objective's variables are reserved, so phase two is unbounded (spec 2920): phase one
+fn: findFeasibleSolutionReserving
+arg: fromList [1,2]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4})
+== reserved-1b | the objective's variables are reserved, so phase two is unbounded (spec 2920): phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}
+result: Unbounded
+== reserved-2a | without the reservation the slack variable takes the objective's id (phase two then rejects the objective: error-optimize-1 of errors.ghci): phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3})
+== reserved-7a | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3})
+== reserved-7b | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(7,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Unbounded
+== reserved-7c | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(7,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Optimal {varValMap = fromList []}
+== reserved-7d | an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(7,(-1) % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 5 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
+== reserved-8a | the same with artificial variables: phase one
+fn: findFeasibleSolution
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5})
+== reserved-8b | the same with artificial variables: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(7,(-1) % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5}
+result: Optimal {varValMap = fromList [(1,5 % 1)]}
+== reserved-8c | the same with artificial variables: phase two
+fn: optimizeFeasibleSystem
+arg: Min {objective = fromList [(1,1 % 1),(7,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [3,2], artificialVars = [4], objectiveVar = 5}
+result: Optimal {varValMap = fromList [(1,1 % 1)]}
+== reserved-3 | an unbounded objective over an objective-only variable (spec 2931)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Unbounded}]}
+== reserved-4 | a variable that only appears in a later objective (spec 2944)
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]},Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}},ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Unbounded}]}
+== reserved-5a | slack ids are allocated above the reserved ids (spec 2955): phase one
+fn: findFeasibleSolutionReserving
+arg: fromList [5]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1})], slackVars = [6], artificialVars = [], objectiveVar = 7})
+== reserved-6a | slack and artificial ids above a reserved set with a gap: phase one
+fn: findFeasibleSolutionReserving
+arg: fromList [2,9]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(4,1 % 1)], rhs = 2 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1},EQ {lhs = fromList [(4,1 % 1),(6,1 % 1)], rhs = 3 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(10,1 % 1)], constant = 2 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(10,(-1) % 1)], constant = 1 % 1}),(11,DictValue {varMapSum = fromList [(1,(-1) % 1),(10,0 % 1)], constant = 5 % 1}),(14,DictValue {varMapSum = fromList [(1,0 % 1),(10,0 % 1)], constant = 0 % 1})], slackVars = [11,10], artificialVars = [12,13], objectiveVar = 14})
+== reserved-6b | slack and artificial ids above a reserved set with a gap: phase two
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1),(9,(-1) % 1)]}
+arg: FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(10,1 % 1)], constant = 2 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(10,(-1) % 1)], constant = 1 % 1}),(11,DictValue {varMapSum = fromList [(1,(-1) % 1),(10,0 % 1)], constant = 5 % 1}),(14,DictValue {varMapSum = fromList [(1,0 % 1),(10,0 % 1)], constant = 0 % 1})], slackVars = [11,10], artificialVars = [12,13], objectiveVar = 14}
+result: Optimal {varValMap = fromList [(1,5 % 1),(6,3 % 1)]}
+## Artificial variable construction
+== construction-1a | one artificial variable for a GEQ row (spec 2381): phase one
+fn: findFeasibleSolution
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 2 % 1}),(4,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [2], artificialVars = [3], objectiveVar = 4})
+== construction-2a | no artificial variable for a LEQ row (spec 2387): phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 2 % 1})], slackVars = [2], artificialVars = [], objectiveVar = 3})
+== construction-3a | one artificial variable for an EQ row (spec 2393): phase one
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [], constant = 2 % 1}),(3,DictValue {varMapSum = fromList [], constant = 0 % 1})], slackVars = [], artificialVars = [2], objectiveVar = 3})
+== construction-4a | a LEQ row with a negative right-hand side needs an artificial variable: phase one
+fn: findFeasibleSolution
+arg: [LEQ {lhs = fromList [(1,(-1) % 1)], rhs = (-2) % 1},GEQ {lhs = fromList [(1,1 % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,1 % 1)], rhs = (-1) % 1}]
+result: Nothing
+== construction-5a | an infeasible system: phase one ends below zero: phase one
+fn: findFeasibleSolution
+arg: [GEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 2 % 1}]
+result: Nothing
+## Functions the Haskell module does not export
+== internal-1 | simplexPivot: an optimal dictionary is returned as it is
+fn: simplexPivot
+arg: 1
+arg: 3
+arg: fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 0 % 1})]
+result: Just (fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 0 % 1})])
+== internal-2 | simplexPivot: one pivot
+fn: simplexPivot
+arg: 1
+arg: 3
+arg: fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(1,1 % 1)], constant = 0 % 1})]
+result: Just (fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 1 % 1})])
+== internal-3 | simplexPivot: no row limits the entering variable, so unbounded
+fn: simplexPivot
+arg: 1
+arg: 3
+arg: fromList [(2,DictValue {varMapSum = fromList [(1,1 % 1)], constant = 1 % 1}),(3,DictValue {varMapSum = fromList [(1,1 % 1)], constant = 0 % 1})]
+result: Nothing
+== internal-4 | simplexPivot: ties in the ratio test go to the least basic variable
+fn: simplexPivot
+arg: 1
+arg: 9
+arg: fromList [(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(1,(-3) % 1)], constant = 6 % 1}),(6,DictValue {varMapSum = fromList [(1,(-2) % 1),(2,1 % 1)], constant = 4 % 1}),(9,DictValue {varMapSum = fromList [(1,1 % 1),(2,1 % 1)], constant = 0 % 1})]
+result: Just (fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 1),(4,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(2,3 % 1),(4,3 % 1)], constant = 0 % 1}),(6,DictValue {varMapSum = fromList [(2,3 % 1),(4,2 % 1)], constant = 0 % 1}),(9,DictValue {varMapSum = fromList [(2,0 % 1),(4,(-1) % 1)], constant = 2 % 1})])
+== internal-5 | runPhaseOne with a reserved set
+fn: runPhaseOne
+arg: fromList [3]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 2 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,(-1) % 1),(4,1 % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(2,1 % 1),(4,(-1) % 1)], constant = 3 % 1}),(7,DictValue {varMapSum = fromList [(2,0 % 1),(4,0 % 1)], constant = 0 % 1})], slackVars = [5,4], artificialVars = [6], objectiveVar = 7})
+== internal-6 | optimizeAllObjectives unapplies the transforms for each objective
+fn: optimizeAllObjectives
+arg: fromList [1]
+arg: [Shift {originalVar = 1, shiftedVar = 2, shiftBy = (-5) % 1}]
+arg: FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 15 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}
+arg: [(Max {objective = fromList [(1,1 % 1)]},Max {objective = fromList [(2,1 % 1)]}),(Min {objective = fromList [(1,1 % 1)]},Min {objective = fromList [(2,1 % 1)]})]
+result: [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,10 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,(-5) % 1)]}}]

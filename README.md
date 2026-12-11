@@ -4,10 +4,13 @@ A two-phase simplex solver for linear programs over exact rationals, with a
 machine-checked proof that every answer it gives is true and that it always
 gives one.
 
-The solver is a port of the Haskell library `simplex-method` as it was at
-commit `2da3c6f` of https://github.com/rasheedja/simplex-method
-(pull request #46, not yet merged when this was written). It ports the
-modules `Linear.Simplex.Types`, `Linear.Simplex.Util` and
+The solver mirrors the Haskell library `simplex-method` as it is at commit
+`67ac229` of https://github.com/rasheedja/simplex-method (branch
+`fix/phase-one-unbounded-is-impossible`, not yet merged when this was
+written). It was ported from commit `2da3c6f` (pull request #46); changes made
+to the Haskell solver since then are made here too, and
+`docs/process/followups/` records them. It ports the modules
+`Linear.Simplex.Types`, `Linear.Simplex.Util` and
 `Linear.Simplex.Solver.TwoPhase`, function for function, without the logging.
 The fourth module, the pretty-printer `Linear.Simplex.Prettify`, is not
 ported.
@@ -161,28 +164,30 @@ This is tested, not proved.
   and 26 further guards check that one unit less gives no answer and that
   more fuel changes nothing. The scripts and their output are in
   `docs/process/port-algorithm/haskell-expected/` and
-  `docs/process/port-two-phase/haskell-expected/`.
+  `docs/process/port-two-phase/haskell-expected/`. The runs were recorded
+  again at the mirrored commit.
 - The reviewers of the port ran the two libraries side by side on generated
   and enumerated inputs and compared the output. Their reviews report
   byte-identical output on 105,253 inputs for `Util.lean`
   (`docs/process/port-algorithm/review-round1.md`) and on 1,411,956 cases for
   `Solver/TwoPhase.lean` (`docs/process/port-two-phase/review-round1.md`).
-  These runs are not part of the build.
+  These runs are not part of the build. These runs were made at the ported
+  commit, before the later changes.
 
-The same two reviews list the known differences. Among them: variable ids
-are `Nat` where the Haskell, at that commit, has `Int`. Division by zero
-gives 0 where the Haskell throws; the inputs on which the Haskell throws were
-left out of the comparison. The Lean functions that pivot take a fuel
-argument, which the Haskell does not have, and return `.outOfFuel` when it is
-too small. Where the Haskell calls `error`, the Lean returns `.impossible`
-with the fixed text of the message; `twoPhaseSimplex` itself never does
-(`twoPhaseSimplex_error`).
+The same two reviews list the known differences. Variable ids are `Nat`; the
+Haskell has `Natural` (at the ported commit it had `Int`). Among the
+differences that remain: division by zero gives 0 where the Haskell throws;
+the inputs on which the Haskell throws were left out of the comparison. The
+Lean functions that pivot take a fuel argument, which the Haskell does not
+have, and return `.outOfFuel` when it is too small. Where the Haskell calls
+`error`, the Lean returns `.impossible` with the fixed text of the message;
+`twoPhaseSimplex` itself never does (`twoPhaseSimplex_error`).
 
 `Test/Total.lean` has 20 more guards. They run `twoPhaseSimplexTotal` on
 cases copied from `Test/TwoPhase.lean`.
 
-The process records under `docs/process/` call that commit `7e29aee`, its
-hash before the branch was rewritten; the source tree is the same.
+The process records under `docs/process/` call the ported commit `7e29aee`,
+its hash before the branch was rewritten; the source tree is the same.
 
 ## What you have to trust
 

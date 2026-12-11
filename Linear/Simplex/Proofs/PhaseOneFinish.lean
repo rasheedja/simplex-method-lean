@@ -654,14 +654,17 @@ theorem phaseOneFinish_of_error (hne : start.artificialVars.isEmpty = false) {e 
   dsimp only
   rw [hrun, error_bind]
 
-/-- `phaseOneFinish` when `simplexPivot` answered "unbounded": "infeasible".
-`IsPhaseOneStart.not_unbounded` shows this does not happen. -/
+/-- `phaseOneFinish` when `simplexPivot` answered "unbounded": an "impossible"
+error. `IsPhaseOneStart.not_unbounded` shows this does not happen. -/
 theorem phaseOneFinish_of_none (hne : start.artificialVars.isEmpty = false)
     (hrun : simplexPivot fuel start.objectiveVar (phase1System start) = .ok none) :
-    phaseOneFinish fuel start = .ok none := by
+    phaseOneFinish fuel start
+      = .error (.impossible
+          "findFeasibleSolution: Objective is unbounded in phase one. This should be impossible. System that could not be pivoted (in Dict form)") := by
   rw [phaseOneFinish, ite_eq_right (Bool.ne_true_of_eq_false hne)]
   dsimp only
-  rw [hrun, ok_bind, pure_eq]
+  rw [hrun, ok_bind]
+  rfl
 
 /-- `phaseOneFinish` when `simplexPivot` answered with a dictionary whose
 objective row is known: the three branches on the constant of that row. -/
@@ -694,7 +697,7 @@ satisfies `IsPhaseOneStart`:
   `d₃`, and `d₃` with the artificial keys stripped is returned.
 
 No other error is possible: the fold does not throw, the objective row is
-present, and its constant is not positive. -/
+present, its constant is not positive, and the run is not unbounded. -/
 theorem phaseOneFinish_cases (h : IsPhaseOneStart reserved cs start) (fuel : Nat) :
     (start.artificialVars = [] ∧ phaseOneFinish fuel start = .ok (some start)) ∨
     (∃ e, simplexPivot fuel start.objectiveVar (phase1System start) = .error e ∧

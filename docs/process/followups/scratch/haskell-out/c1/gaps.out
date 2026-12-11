@@ -1,0 +1,68 @@
+## removeArtificialBasics: which variable enters, on which sign, in which order
+== gap-remove-1 | two candidates in a zero artificial row: the least one enters
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 0 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,2 % 1)], rhs = 0 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,1 % 1)], constant = 0 % 1}),(2,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [3], artificialVars = [4], objectiveVar = 5})
+== gap-remove-2 | the least candidate has a negative coefficient and still enters
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,(-1) % 1),(2,1 % 1)], rhs = 0 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(2,1 % 1)], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(2,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [3,4], objectiveVar = 5})
+== gap-remove-3 | a negative least candidate, three variables
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(1,(-2) % 1),(2,(-1) % 1),(3,(-1) % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,(-2) % 1),(2,1 % 1)], rhs = 0 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(1,DictValue {varMapSum = fromList [(3,(-1) % 4)], constant = 0 % 1}),(2,DictValue {varMapSum = fromList [(3,(-1) % 2)], constant = 0 % 1}),(6,DictValue {varMapSum = fromList [(3,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [4,5], objectiveVar = 6})
+== gap-remove-4 | artificial basics are removed in creation order: an explicit zero shows it
+fn: findFeasibleSolution
+arg: [EQ {lhs = fromList [(2,(-2) % 1)], rhs = 0 % 1},EQ {lhs = fromList [(1,0 % 1),(2,(-1) % 1)], rhs = 0 % 1}]
+result: Just (FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [], constant = 0 % 1}),(5,DictValue {varMapSum = fromList [(1,0 % 1)], constant = 0 % 1})], slackVars = [], artificialVars = [3,4], objectiveVar = 5})
+## The ratio test skips a row with a negative constant
+== gap-ratio-1 | optimizeFeasibleSystem: a row with a negative constant does not limit the entering variable
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = (-2) % 1}),(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [2,3], artificialVars = [], objectiveVar = 4}
+result: Optimal {varValMap = fromList [(1,3 % 1),(4,3 % 1)]}
+## displayResults leaves out artificial rows as well as slack rows
+== gap-display-1 | optimizeFeasibleSystem: a basic artificial variable is not reported
+fn: optimizeFeasibleSystem
+arg: Max {objective = fromList [(1,1 % 1)]}
+arg: FeasibleSystem {dict = fromList [(2,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 1 % 1}),(5,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [2], artificialVars = [5], objectiveVar = 6}
+result: Optimal {varValMap = fromList [(1,1 % 1),(6,1 % 1)]}
+## applyTransforms: the fold direction is visible in the objective
+== gap-apply-1 | chained shifts: the last transform is applied to the objective first
+fn: applyTransforms
+arg: [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 5 % 1},Shift {originalVar = 2, shiftedVar = 3, shiftBy = 7 % 1}]
+arg: Max {objective = fromList [(1,1 % 1),(2,10 % 1)]}
+arg: []
+result: (Max {objective = fromList [(2,1 % 1),(3,10 % 1)]},[])
+## Replacement variables that are not fresh
+== gap-shift-map-1 | shiftVarInMap onto the same variable: delete, then insert
+fn: shiftVarInMap
+arg: 1
+arg: 1
+arg: 3 % 1
+arg: fromList [(1,4 % 1),(2,5 % 1)]
+result: (fromList [(1,4 % 1),(2,5 % 1)],12 % 1)
+== gap-split-map-1 | splitVarInMap whose positive part is the old variable
+fn: splitVarInMap
+arg: 1
+arg: 1
+arg: 2
+arg: fromList [(1,3 % 1)]
+result: fromList [(1,3 % 1),(2,(-3) % 1)]
+== gap-split-map-2 | splitVarInMap whose negative part is the old variable
+fn: splitVarInMap
+arg: 1
+arg: 2
+arg: 1
+arg: fromList [(1,3 % 1)]
+result: fromList [(1,(-3) % 1),(2,3 % 1)]
+== gap-unapply-1 | unapply a shift onto the same variable
+fn: unapplyTransformToVarMap
+arg: Shift {originalVar = 1, shiftedVar = 1, shiftBy = 5 % 1}
+arg: fromList [(1,2 % 1)]
+result: fromList [(1,7 % 1)]
+== gap-unapply-2 | unapply a split whose positive part is the original variable
+fn: unapplyTransformToVarMap
+arg: Split {originalVar = 1, posVar = 1, negVar = 2}
+arg: fromList [(1,5 % 1),(2,3 % 1)]
+result: fromList [(1,2 % 1)]

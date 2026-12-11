@@ -1,0 +1,35 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+✔ [24/64] Built Linear.Simplex.Solver.TwoPhase (348ms)
+✔ [26/64] Built Linear.Simplex.Proofs.Nonneg (422ms)
+✔ [28/64] Built Linear.Simplex.Proofs.Fuel (602ms)
+✔ [30/64] Built Linear.Simplex.Proofs.Pivot (602ms)
+✔ [32/64] Built Linear.Simplex.Proofs.SimplifySystem (570ms)
+✔ [34/64] Built Linear.Simplex.Proofs.Transforms (585ms)
+✔ [36/64] Built Linear.Simplex.Proofs.PhaseOneDefs (520ms)
+✔ [38/64] Built Linear.Simplex.Proofs.PhaseOneRows (556ms)
+✔ [40/64] Built Linear.Simplex.Proofs.SimplexPivot (354ms)
+✔ [42/64] Built Linear.Simplex.Proofs.PhaseOneStart (423ms)
+✔ [44/64] Built Linear.Simplex.Proofs.Preprocess (513ms)
+✔ [46/64] Built Linear.Simplex.Proofs.PhaseOneFinish (394ms)
+✔ [48/64] Built Linear.Simplex.Proofs.PhaseTwo (327ms)
+✔ [50/64] Built Linear.Simplex.Proofs.Bland (385ms)
+✔ [52/64] Built Linear.Simplex.Proofs.PhaseOne (221ms)
+✔ [54/64] Built Linear.Simplex.Proofs.SimplexPivotTermination (269ms)
+✔ [56/64] Built Linear.Simplex.Proofs.Sound (250ms)
+✔ [58/64] Built Linear.Simplex.Proofs.Termination (213ms)
+✔ [60/64] Built Linear.Simplex.Solver.Total (190ms)
+✔ [62/64] Built Linear (180ms)
+Build completed successfully (64 jobs).
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+ℹ [68/76] Built Test.Readme (233ms)
+info: Test/Readme.lean:7:0: { feasibleSystem := some { dict := Std.TreeMap.ofList [(2,
+                                { varMapSum := Std.TreeMap.ofList [(1, -1)], constant := 15 })],
+                      slackVars := [2],
+                      artificialVars := [],
+                      objectiveVar := 3 },
+  objectiveResults := [{ objectiveFunction := Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)]),
+                         outcome := Linear.Simplex.OptimisationOutcome.optimal (Std.TreeMap.ofList [(1, 15)]) }] }
+✔ [70/76] Built Test.Total (469ms)
+✔ [72/76] Built Test.TwoPhase (2.6s)
+✔ [74/76] Built Test (180ms)
+Build completed successfully (76 jobs).

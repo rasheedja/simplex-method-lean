@@ -1,0 +1,16 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups'
+warning: Git tree '/Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups' is dirty
+✔ [64/76] Built Test.Support (260ms)
+ℹ [66/76] Built Test.Readme (208ms)
+info: Test/Readme.lean:7:0: { feasibleSystem := some { dict := Std.TreeMap.ofList [(2,
+                                { varMapSum := Std.TreeMap.ofList [(1, -1)], constant := 15 })],
+                      slackVars := [2],
+                      artificialVars := [],
+                      objectiveVar := 3 },
+  objectiveResults := [{ objectiveFunction := Linear.Simplex.ObjectiveFunction.max (Std.TreeMap.ofList [(1, 1)]),
+                         outcome := Linear.Simplex.OptimisationOutcome.optimal (Std.TreeMap.ofList [(1, 15)]) }] }
+✔ [68/76] Built Test.Util (460ms)
+✔ [70/76] Built Test.Total (467ms)
+✔ [72/76] Built Test.TwoPhase (2.5s)
+✔ [74/76] Built Test (175ms)
+Build completed successfully (76 jobs).

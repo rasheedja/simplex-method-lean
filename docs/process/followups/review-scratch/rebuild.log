@@ -1,0 +1,20 @@
+base: built, 0 lines with warning or error
+wrote /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/review-scratch/build/c1/Test/TwoPhase.lean: 301 blocks, 327 guards, 30 functions
+c1: built, 0 lines with warning or error
+wrote /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/review-scratch/build/c2/Test/TwoPhase.lean: 301 blocks, 327 guards, 30 functions
+c2: built, 0 lines with warning or error
+wrote /Users/junaid/Documents/personal/git/simplex-worktrees/lean-followups/docs/process/followups/review-scratch/build/c3/Test/TwoPhase.lean: 311 blocks, 337 guards, 30 functions
+c3: built, 0 lines with warning or error
+axioms: as recorded in docs/process/proof-total/axioms.out
+banned words: none
+unchanged in c3: Linear/Simplex/Spec.lean
+unchanged in c3: Linear/Simplex/SpecSanity.lean
+unchanged in c3: Linear/Simplex/SpecTermination.lean
+unchanged in c3: Linear/Simplex/SpecTerminationSanity.lean
+unchanged in c3: Linear/Simplex/Types.lean
+unchanged in c3: Linear/Simplex/Util.lean
+unchanged in c3: Linear/Simplex/Proofs/Termination.lean
+unchanged in c3: Linear/Simplex/Solver/Total.lean
+unchanged in c3: Test/Total.lean
+unchanged in c3: Test/Util.lean
+exit 0

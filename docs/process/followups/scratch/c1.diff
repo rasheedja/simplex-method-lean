@@ -1,0 +1,59 @@
+diff -ru base/Linear/Simplex/Proofs/PhaseOneDefs.lean c1/Linear/Simplex/Proofs/PhaseOneDefs.lean
+--- base/Linear/Simplex/Proofs/PhaseOneDefs.lean
++++ c1/Linear/Simplex/Proofs/PhaseOneDefs.lean
+@@ -210,7 +210,12 @@
+           throw
+             (.impossible
+               "findFeasibleSolution: Objective RHS is positive after pivoting. This should be impossible. System without artificial vars (in Dict form)")
+-    | none => pure none
++    | none =>
++      -- The phase-one objective is minus a sum of non-negative artificial
++      -- variables, so it is at most zero and cannot be unbounded.
++      throw
++        (.impossible
++          "findFeasibleSolution: Objective is unbounded in phase one. This should be impossible. System that could not be pivoted (in Dict form)")
+ 
+ /-- `runPhaseOne` is its two halves. The proof unfolds both sides and closes
+ each case by `rfl`: the kernel has checked that `phaseOneStart` followed by
+diff -ru base/Linear/Simplex/Proofs/PhaseOneFinish.lean c1/Linear/Simplex/Proofs/PhaseOneFinish.lean
+--- base/Linear/Simplex/Proofs/PhaseOneFinish.lean
++++ c1/Linear/Simplex/Proofs/PhaseOneFinish.lean
+@@ -654,14 +654,17 @@
+   dsimp only
+   rw [hrun, error_bind]
+ 
+-/-- `phaseOneFinish` when `simplexPivot` answered "unbounded": "infeasible".
+-`IsPhaseOneStart.not_unbounded` shows this does not happen. -/
++/-- `phaseOneFinish` when `simplexPivot` answered "unbounded": an "impossible"
++error. `IsPhaseOneStart.not_unbounded` shows this does not happen. -/
+ theorem phaseOneFinish_of_none (hne : start.artificialVars.isEmpty = false)
+     (hrun : simplexPivot fuel start.objectiveVar (phase1System start) = .ok none) :
+-    phaseOneFinish fuel start = .ok none := by
++    phaseOneFinish fuel start
++      = .error (.impossible
++          "findFeasibleSolution: Objective is unbounded in phase one. This should be impossible. System that could not be pivoted (in Dict form)") := by
+   rw [phaseOneFinish, ite_eq_right (Bool.ne_true_of_eq_false hne)]
+   dsimp only
+-  rw [hrun, ok_bind, pure_eq]
++  rw [hrun, ok_bind]
++  rfl
+ 
+ /-- `phaseOneFinish` when `simplexPivot` answered with a dictionary whose
+ objective row is known: the three branches on the constant of that row. -/
+diff -ru base/Linear/Simplex/Solver/TwoPhase.lean c1/Linear/Simplex/Solver/TwoPhase.lean
+--- base/Linear/Simplex/Solver/TwoPhase.lean
++++ c1/Linear/Simplex/Solver/TwoPhase.lean
+@@ -356,7 +356,12 @@
+           throw
+             (.impossible
+               "findFeasibleSolution: Objective RHS is positive after pivoting. This should be impossible. System without artificial vars (in Dict form)")
+-    | none => pure none
++    | none =>
++      -- The phase-one objective is minus a sum of non-negative artificial
++      -- variables, so it is at most zero and cannot be unbounded.
++      throw
++        (.impossible
++          "findFeasibleSolution: Objective is unbounded in phase one. This should be impossible. System that could not be pivoted (in Dict form)")
+ 
+ /-- Finds a feasible solution for the given system of `PolyConstraint`s by
+ performing the first phase of the two-phase simplex method. All variables in

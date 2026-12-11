@@ -1,0 +1,6 @@
+removed: 0 (0 generated auxiliaries not shown)
+added: 0 (0 generated auxiliaries not shown)
+changed: 4 (1 generated auxiliaries not shown)
+  def      Linear.Simplex.phaseOneFinish   [Linear.Simplex.Proofs.PhaseOneDefs]  value
+  theorem  Linear.Simplex.phaseOneFinish_of_none   [Linear.Simplex.Proofs.PhaseOneFinish]  statement
+  def      Linear.Simplex.runPhaseOne   [Linear.Simplex.Solver.TwoPhase]  value

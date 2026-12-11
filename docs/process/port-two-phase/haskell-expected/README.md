@@ -62,8 +62,8 @@ is nothing to compare.
 
 ## Rerun and compare
 
-From the Haskell checkout (`hs-fix`, `src` at commit `7e29aee`), with `$D` this
-directory:
+From a checkout of the Haskell library at the commit the root `README.md`
+names, with `$D` this directory:
 
 ```
 for s in solver functions fuel gaps errors; do
@@ -94,7 +94,7 @@ are not part of `Test/TwoPhase.lean`: the output is about 470 kB. To run the
 check, with `$S` any scratch directory:
 
 ```
-# from hs-fix
+# from the Haskell checkout
 nix develop -c cabal repl -v0 lib:simplex-method < $D/random.ghci > $S/random.out
 # from the Lean worktree
 python3 docs/process/port-two-phase/haskell-expected/gen_tests.py --from $S/random.out $S/Random.lean

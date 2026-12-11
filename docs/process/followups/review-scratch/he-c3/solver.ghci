@@ -1,0 +1,588 @@
+-- Expected values for Test/TwoPhase.lean: whole results of the solver.
+-- Run from the Haskell checkout (hs-fix):
+--   nix develop -c cabal repl -v0 lib:simplex-method < solver.ghci > solver.out
+-- Every block of the output ("== label | description", the function, its
+-- arguments as the Haskell shows them, and the result) becomes one #guard.
+-- "spec N" in a description is the line of TwoPhaseSpec.hs the case is from.
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Control.Monad.Logger (NoLoggingT, runNoLoggingT)
+import Linear.Simplex.Types
+import Linear.Simplex.Util
+:{
+block :: String -> String -> String -> [String] -> String -> IO ()
+block label description fn args result = do
+  putStrLn ("== " ++ label ++ " | " ++ description)
+  putStrLn ("fn: " ++ fn)
+  mapM_ (\a -> putStrLn ("arg: " ++ a)) args
+  putStrLn ("result: " ++ result)
+
+callM1 :: (Show a, Show r) => String -> String -> String -> (a -> NoLoggingT IO r) -> a -> IO ()
+callM1 label description fn f a = do
+  r <- runNoLoggingT (f a)
+  block label description fn [show a] (show r)
+
+callM2 :: (Show a, Show b, Show r) => String -> String -> String -> (a -> b -> NoLoggingT IO r) -> a -> b -> IO ()
+callM2 label description fn f a b = do
+  r <- runNoLoggingT (f a b)
+  block label description fn [show a, show b] (show r)
+
+callM3 :: (Show a, Show b, Show c, Show r) => String -> String -> String -> (a -> b -> c -> NoLoggingT IO r) -> a -> b -> c -> IO ()
+callM3 label description fn f a b c = do
+  r <- runNoLoggingT (f a b c)
+  block label description fn [show a, show b, show c] (show r)
+
+callM4 :: (Show a, Show b, Show c, Show d, Show r) => String -> String -> String -> (a -> b -> c -> d -> NoLoggingT IO r) -> a -> b -> c -> d -> IO ()
+callM4 label description fn f a b c d = do
+  r <- runNoLoggingT (f a b c d)
+  block label description fn [show a, show b, show c, show d] (show r)
+
+-- twoPhaseSimplex with an explicit domain map (solveWith in SpecSupport.hs)
+tps :: String -> String -> VarDomainMap -> [ObjectiveFunction] -> [PolyConstraint] -> IO ()
+tps label description = callM3 label description "twoPhaseSimplex" twoPhaseSimplex
+
+-- twoPhaseSimplex with every variable non-negative (solveNonNeg in SpecSupport.hs)
+tpn :: String -> String -> [ObjectiveFunction] -> [PolyConstraint] -> IO ()
+tpn label description objectives constraints =
+  tps label description (VarDomainMap (M.fromSet (const nonNegative) (collectAllVars objectives constraints))) objectives constraints
+
+domains :: [(Var, VarDomain)] -> VarDomainMap
+domains = VarDomainMap . M.fromList
+
+-- phase one, then phase two for each objective on the feasible system it found
+optimiseEach :: String -> String -> Maybe FeasibleSystem -> [ObjectiveFunction] -> IO ()
+optimiseEach label description mFeasible objectives =
+  case mFeasible of
+    Nothing -> pure ()
+    Just feasible ->
+      mapM_
+        (\(suffix, obj) -> callM2 (label ++ [suffix]) (description ++ ": phase two") "optimizeFeasibleSystem" optimizeFeasibleSystem obj feasible)
+        (zip ("bcdefgh" :: String) objectives)
+
+phases :: String -> String -> [PolyConstraint] -> [ObjectiveFunction] -> IO ()
+phases label description constraints objectives = do
+  mFeasible <- runNoLoggingT (findFeasibleSolution constraints)
+  block (label ++ "a") (description ++ ": phase one") "findFeasibleSolution" [show constraints] (show mFeasible)
+  optimiseEach label description mFeasible objectives
+
+phasesReserving :: String -> String -> Set.Set Var -> [PolyConstraint] -> [ObjectiveFunction] -> IO ()
+phasesReserving label description reserved constraints objectives = do
+  mFeasible <- runNoLoggingT (findFeasibleSolutionReserving reserved constraints)
+  block (label ++ "a") (description ++ ": phase one") "findFeasibleSolutionReserving" [show reserved, show constraints] (show mFeasible)
+  optimiseEach label description mFeasible objectives
+:}
+
+putStrLn "## Bland's anti-cycling rule"
+:{
+cycling :: [PolyConstraint]
+cycling =
+  [ LEQ (M.singleton 2 1) 1
+  , LEQ (M.fromList [(1, -3 / 2), (2, 1 / 2), (3, 1), (4, -1 / 2)]) 0
+  , LEQ (M.fromList [(1, -11 / 2), (2, 1 / 2), (3, 9), (4, -5 / 2)]) 0
+  , LEQ (M.fromList [(1, 57), (2, -10), (3, 24), (4, 9), (5, 1)]) 0
+  ]
+:}
+:{
+tps "bland-1" "the bounded cycling LP, three objectives (spec 104)"
+  (domains [(v, boundedRange 0 10) | v <- [1 .. 5]])
+  [Max (M.singleton 5 1), Min (M.singleton 5 (-1)), Min (M.singleton 5 1)]
+  cycling
+:}
+:{
+phases "bland-2" "the cycling LP through the separate phases (spec 124)"
+  (cycling ++ [LEQ (M.singleton v 1) 10 | v <- [1 .. 5]])
+  [Max (M.singleton 5 1)]
+:}
+:{
+phases "bland-3" "least entering index and least tied leaving index in phase one (spec 137)"
+  [EQ (M.fromList [(1, 1), (2, 2)]) 0, EQ (M.fromList [(1, 2), (2, 4)]) 0]
+  []
+:}
+:{
+callM2 "bland-4" "a retained objective row is excluded from the ratio test (spec 169)" "optimizeFeasibleSystem" optimizeFeasibleSystem
+  (Max (M.singleton 1 1))
+  FeasibleSystem
+    { dict = M.fromList [(2, DictValue (M.singleton 1 (-1)) 1), (3, DictValue (M.singleton 1 (-1)) 0)]
+    , slackVars = [2]
+    , artificialVars = []
+    , objectiveVar = 3
+    }
+:}
+
+putStrLn "## removeArtificialBasics"
+:{
+tps "artificial-1" "zero artificial basics stay fixed (spec 186)"
+  (domains [(v, boundedRange 1 2) | v <- [1, 2]])
+  (concat [[Min (M.singleton v 1), Max (M.singleton v 1)] | v <- [1, 2]])
+  [LEQ (M.fromList [(1, 1), (2, 1)]) 2, LEQ (M.fromList [(1, 2), (2, 2)]) 5]
+:}
+:{
+tps "artificial-2" "only redundant zero rows are dropped (spec 212)"
+  (domains [(v, nonNegative) | v <- [1, 2]])
+  (concat [[Min (M.singleton v 1), Max (M.singleton v 1)] | v <- [1, 2]])
+  [EQ (M.fromList [(1, 1), (2, 1)]) 1, EQ (M.fromList [(1, 2), (2, 2)]) 2, EQ (M.fromList [(1, 3), (2, 3)]) 3]
+:}
+:{
+phases "artificial-3" "an artificial basic leaves by a pivot on a negative coefficient (spec 238)"
+  [EQ (M.fromList [(1, 1), (2, 2)]) 0, EQ (M.fromList [(1, 1), (2, 3)]) 0, EQ (M.singleton 1 1) 0]
+  [Max (M.singleton 2 1)]
+:}
+
+putStrLn "## Linear and Integer Programming Made Easy"
+:{
+p50 :: (VarLitMapSum -> SimplexNum -> PolyConstraint) -> [PolyConstraint]
+p50 rel =
+  [ rel (M.fromList [(1, 3), (2, 1)]) 15
+  , rel (M.fromList [(1, 1), (2, 1)]) 7
+  , rel (M.fromList [(2, 1)]) 4
+  , rel (M.fromList [(1, -1), (2, 2)]) 6
+  ]
+
+p50Objective :: VarLitMapSum
+p50Objective = M.fromList [(1, 3), (2, 5)]
+:}
+tpn "made-easy-p50-1" "page 50, Max 3x1 + 5x2 with LEQ rows (spec 298)" [Max p50Objective] (p50 LEQ)
+tpn "made-easy-p50-2" "page 50, Min 3x1 + 5x2 with LEQ rows (spec 309)" [Min p50Objective] (p50 LEQ)
+tpn "made-easy-p50-3" "page 50, Max 3x1 + 5x2 with GEQ rows: unbounded (spec 320)" [Max p50Objective] (p50 GEQ)
+tpn "made-easy-p50-4" "page 50, Min 3x1 + 5x2 with GEQ rows (spec 331)" [Min p50Objective] (p50 GEQ)
+:{
+p49 :: [PolyConstraint]
+p49 = [EQ (M.fromList [(1, 1), (3, 2), (4, -2)]) 2, EQ (M.fromList [(2, 1), (3, 1), (4, 4)]) 6]
+
+p49Objective :: VarLitMapSum
+p49Objective = M.fromList [(1, 1), (2, 1), (3, 2), (4, 1)]
+:}
+tpn "made-easy-p49-1" "page 49, Min x1 + x2 + 2x3 + x4 with EQ rows (spec 386)" [Min p49Objective] p49
+tpn "made-easy-p49-2" "page 49, Max x1 + x2 + 2x3 + x4 with EQ rows (spec 395)" [Max p49Objective] p49
+:{
+p52 :: [PolyConstraint]
+p52 = [EQ (M.fromList [(3, -2), (4, 1), (5, 1)]) 4, EQ (M.fromList [(3, 3), (4, -1), (5, 2)]) 2]
+
+p52Objective :: VarLitMapSum
+p52Objective = M.fromList [(3, -2), (4, 2), (5, 1)]
+:}
+tpn "made-easy-p52-1" "page 52, Max -2x3 + 2x4 + x5 with EQ rows (spec 406)" [Max p52Objective] p52
+tpn "made-easy-p52-2" "page 52, Min -2x3 + 2x4 + x5 with EQ rows (spec 415)" [Min p52Objective] p52
+:{
+p59a :: (VarLitMapSum -> SimplexNum -> PolyConstraint) -> [PolyConstraint]
+p59a rel = [rel (M.fromList [(1, 4), (2, 1)]) 150, rel (M.fromList [(1, 2), (2, -3)]) (-40)]
+
+p59aObjective :: VarLitMapSum
+p59aObjective = M.fromList [(1, 2), (2, 1)]
+:}
+tpn "made-easy-p59a-1" "page 59, Max 2x1 + x2 with LEQ rows, two phases (spec 426)" [Max p59aObjective] (p59a LEQ)
+tpn "made-easy-p59a-2" "page 59, Min 2x1 + x2 with LEQ rows, two phases (spec 435)" [Min p59aObjective] (p59a LEQ)
+tpn "made-easy-p59a-3" "page 59, Max 2x1 + x2 with GEQ rows: unbounded (spec 444)" [Max p59aObjective] (p59a GEQ)
+tpn "made-easy-p59a-4" "page 59, Min 2x1 + x2 with GEQ rows (spec 453)" [Min p59aObjective] (p59a GEQ)
+:{
+p59b :: (VarLitMapSum -> SimplexNum -> PolyConstraint) -> [PolyConstraint]
+p59b rel =
+  [ rel (M.fromList [(1, 1), (2, 1), (3, 4)]) 20
+  , rel (M.fromList [(2, -5), (3, 5)]) 100
+  , rel (M.fromList [(1, 1), (3, 1), (1, 1)]) 400
+  ]
+
+p59bObjective :: VarLitMapSum
+p59bObjective = M.fromList [(1, -6), (2, -4), (3, 2)]
+:}
+tpn "made-easy-p59b-1" "page 59, Min -6x1 - 4x2 + 2x3 with LEQ rows (spec 464)" [Min p59bObjective] (p59b LEQ)
+tpn "made-easy-p59b-2" "page 59, Max -6x1 - 4x2 + 2x3 with LEQ rows (spec 474)" [Max p59bObjective] (p59b LEQ)
+tpn "made-easy-p59b-3" "page 59, Min -6x1 - 4x2 + 2x3 with GEQ rows: unbounded (spec 484)" [Min p59bObjective] (p59b GEQ)
+tpn "made-easy-p59b-4" "page 59, Max -6x1 - 4x2 + 2x3 with GEQ rows: unbounded (spec 494)" [Max p59bObjective] (p59b GEQ)
+:{
+p59c :: (VarLitMapSum -> SimplexNum -> PolyConstraint) -> [PolyConstraint]
+p59c rel =
+  [ rel (M.fromList [(1, 5), (2, 1), (3, 4)]) 50
+  , rel (M.fromList [(1, 1), (2, -1), (3, 1)]) 150
+  , rel (M.fromList [(1, 2), (2, 1), (3, 2)]) 100
+  ]
+
+p59cObjective :: VarLitMapSum
+p59cObjective = M.fromList [(1, 3), (2, 5), (3, 2)]
+:}
+tpn "made-easy-p59c-1" "page 59, Max 3x1 + 5x2 + 2x3 with LEQ rows (spec 506)" [Max p59cObjective] (p59c LEQ)
+tpn "made-easy-p59c-2" "page 59, Min 3x1 + 5x2 + 2x3 with LEQ rows (spec 516)" [Min p59cObjective] (p59c LEQ)
+tpn "made-easy-p59c-3" "page 59, Max 3x1 + 5x2 + 2x3 with GEQ rows: unbounded (spec 526)" [Max p59cObjective] (p59c GEQ)
+tpn "made-easy-p59c-4" "page 59, Min 3x1 + 5x2 + 2x3 with GEQ rows (spec 536)" [Min p59cObjective] (p59c GEQ)
+
+putStrLn "## Systems that need two phases (eng.uwaterloo.ca phase1.pdf)"
+:{
+waterloo :: (VarLitMapSum -> SimplexNum -> PolyConstraint) -> [PolyConstraint]
+waterloo rel =
+  [ rel (M.fromList [(1, 2), (2, -1), (3, 2)]) 4
+  , rel (M.fromList [(1, 2), (2, -3), (3, 1)]) (-5)
+  , rel (M.fromList [(1, -1), (2, 1), (3, -2)]) (-1)
+  ]
+
+waterlooObjective :: VarLitMapSum
+waterlooObjective = M.fromList [(1, 1), (2, -1), (3, 1)]
+:}
+tpn "two-phase-1" "Max x1 - x2 + x3 with LEQ rows (spec 344)" [Max waterlooObjective] (waterloo LEQ)
+tpn "two-phase-2" "Min x1 - x2 + x3 with LEQ rows: unbounded (spec 354)" [Min waterlooObjective] (waterloo LEQ)
+tpn "two-phase-3" "Max x1 - x2 + x3 with GEQ rows (spec 364)" [Max waterlooObjective] (waterloo GEQ)
+tpn "two-phase-4" "Min x1 - x2 + x3 with GEQ rows (spec 374)" [Min waterlooObjective] (waterloo GEQ)
+
+putStrLn "## Simple systems, infeasible systems and the LEQ/GEQ reduction"
+tpn "simple-1" "Max x1 with x1 <= 15 (spec 547)" [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 15]
+tpn "simple-2" "Max 2x1 with mixed rows (spec 555)" [Max (M.fromList [(1, 2)])] [LEQ (M.fromList [(1, 2)]) 20, GEQ (M.fromList [(2, 1)]) 10]
+tpn "simple-3" "Min 2x1 with mixed rows (spec 572)" [Min (M.fromList [(1, 2)])] [LEQ (M.fromList [(1, 2)]) 20, GEQ (M.fromList [(2, 1)]) 10]
+tpn "infeasible-1" "x1 <= 15 and x1 >= 15.01 (spec 582)" [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 15, GEQ (M.fromList [(1, 1)]) 15.01]
+tpn "infeasible-2" "conflicting bounds with a further row (spec 591)" [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 15, GEQ (M.fromList [(1, 1)]) 15.01, GEQ (M.fromList [(2, 1)]) 10]
+tpn "infeasible-3" "duplicate GEQ rows are feasible (spec 601)" [Min (M.fromList [(1, 1)])] [GEQ (M.fromList [(1, 1), (2, 1)]) 1, GEQ (M.fromList [(1, 1), (2, 1)]) 1]
+tpn "infeasible-4" "x1 + x2 >= 2 and x1 + x2 <= 1 (spec 610)" [Min (M.fromList [(1, 1)])] [GEQ (M.fromList [(1, 1), (2, 1)]) 2, LEQ (M.fromList [(1, 1), (2, 1)]) 1]
+:{
+leqGeq :: [PolyConstraint]
+leqGeq = [GEQ (M.fromList [(1, 1)]) 3, LEQ (M.fromList [(1, 1)]) 3, GEQ (M.fromList [(2, 1)]) 3, LEQ (M.fromList [(2, 1)]) 3]
+:}
+tpn "leq-geq-1" "GEQ and LEQ pairs reduce to equations, Min x1 (spec 620)" [Min (M.fromList [(1, 1)])] leqGeq
+tpn "leq-geq-2" "GEQ and LEQ pairs reduce to equations, Max x1 + 2x2" [Max (M.fromList [(1, 1), (2, 2)])] leqGeq
+:{
+tpn "leq-geq-3" "the corner simplifySystem does not fully reduce: LEQ, GEQ, LEQ on one key"
+  [Max (M.fromList [(1, 1), (2, 1)])]
+  [LEQ (M.fromList [(1, 1), (2, 1)]) 5, GEQ (M.fromList [(1, 1), (2, 1)]) 5, LEQ (M.fromList [(1, 1), (2, 1)]) 5, LEQ (M.fromList [(1, 1)]) 3]
+:}
+
+putStrLn "## Fractional data (PolyPaver)"
+:{
+polyPaver :: SimplexNum -> SimplexNum -> [PolyConstraint]
+polyPaver x1r x2r =
+  [ LEQ (M.fromList [(1, dx1l), (2, dx2l), (3, (-1))]) (-yl + dx1l * x1l + dx2l * x2l)
+  , GEQ (M.fromList [(1, dx1r), (2, dx2r), (3, (-1))]) (-yr + dx1r * x1l + dx2r * x2l)
+  , GEQ (M.fromList [(1, 1)]) x1l
+  , LEQ (M.fromList [(1, 1)]) x1r
+  , GEQ (M.fromList [(2, 1)]) x2l
+  , LEQ (M.fromList [(2, 1)]) x2r
+  , LEQ (M.fromList [(3, 1)]) 0
+  ]
+  where
+    x1l = 0.0
+    x2l = 0.0
+    dx1l = -1
+    dx1r = -0.9
+    dx2l = -0.9
+    dx2r = -0.8
+    yl = 4
+    yr = 5
+
+polyPaver2 :: SimplexNum -> SimplexNum -> SimplexNum -> SimplexNum -> SimplexNum -> SimplexNum -> [PolyConstraint]
+polyPaver2 f2dx1l f2dx1r f2dx2l f2dx2r f2yl f2yr =
+  [ LEQ (M.fromList [(1, f1dx1l), (2, f1dx2l), (3, (-1))]) (-f1yl + f1dx1l * x1l + f1dx2l * x2l)
+  , GEQ (M.fromList [(1, f1dx1r), (2, f1dx2r), (3, (-1))]) (-f1yr + f1dx1r * x1l + f1dx2r * x2l)
+  , LEQ (M.fromList [(1, f2dx1l), (2, f2dx2l), (4, (-1))]) (-f2yl + f2dx1l * x1l + f2dx2l * x2l)
+  , GEQ (M.fromList [(1, f2dx1r), (2, f2dx2r), (4, (-1))]) (-f2yr + f2dx1r * x1l + f2dx2r * x2l)
+  , GEQ (M.fromList [(1, 1)]) x1l
+  , LEQ (M.fromList [(1, 1)]) x1r
+  , GEQ (M.fromList [(2, 1)]) x2l
+  , LEQ (M.fromList [(2, 1)]) x2r
+  , LEQ (M.fromList [(3, 1)]) 0
+  , LEQ (M.fromList [(4, 1)]) 0
+  ]
+  where
+    x1l = 0.0
+    x1r = 2.5
+    x2l = 0.0
+    x2r = 2.5
+    f1dx1l = -1
+    f1dx1r = -0.9
+    f1dx2l = -0.9
+    f1dx2r = -0.8
+    f1yl = 4
+    f1yr = 5
+:}
+tpn "polypaver-1" "region [0, 2.5]^2, Min x1 (spec 689)" [Min (M.fromList [(1, 1)])] (polyPaver 2.5 2.5)
+tpn "polypaver-2" "region [0, 2.5]^2, Max x1 (spec 694)" [Max (M.fromList [(1, 1)])] (polyPaver 2.5 2.5)
+tpn "polypaver-3" "region [0, 2.5]^2, Min x2 (spec 702)" [Min (M.fromList [(2, 1)])] (polyPaver 2.5 2.5)
+tpn "polypaver-4" "region [0, 1.5]^2, Max x1: infeasible (spec 738)" [Max (M.fromList [(1, 1)])] (polyPaver 1.5 1.5)
+tpn "polypaver-5" "region [0, 3.5]^2, Min x1 (spec 789)" [Min (M.fromList [(1, 1)])] (polyPaver 3.5 3.5)
+tpn "polypaver-6" "region [0, 3.5]^2, Max x2 (spec 794)" [Max (M.fromList [(2, 1)])] (polyPaver 3.5 3.5)
+tpn "polypaver-7" "two functions, Min x2: infeasible (spec 852)" [Min (M.fromList [(2, 1)])] (polyPaver2 (-1) (-0.9) (-0.9) (-0.8) 1 2)
+tpn "polypaver-8" "two functions, Max x1 (spec 890)" [Max (M.fromList [(1, 1)])] (polyPaver2 (-0.66) (-0.66) (-0.66) (-0.66) 3 4)
+tpn "polypaver-9" "two functions, Min x1 (spec 895)" [Min (M.fromList [(1, 1)])] (polyPaver2 (-0.66) (-0.66) (-0.66) (-0.66) 3 4)
+
+putStrLn "## QuickCheck regressions and explicit zero coefficients"
+:{
+tpn "quickcheck-1" "an explicit zero coefficient in a non-constant row (spec 911)"
+  [Max (M.fromList [(1, 12), (2, -15)])]
+  [ EQ (M.fromList [(1, 24), (2, -2)]) (-12)
+  , GEQ (M.fromList [(1, -20), (2, 11)]) (-7)
+  , GEQ (M.fromList [(1, -28), (2, 5)]) (-8)
+  , GEQ (M.fromList [(1, 3), (2, 0)]) 5
+  , LEQ (M.fromList [(1, -48)]) (-1)
+  ]
+:}
+:{
+tpn "quickcheck-2" "testQuickCheck2 (spec 923)"
+  [Max (M.fromList [(1, -3), (2, 5)])]
+  [ LEQ (M.fromList [(1, -6), (2, 6)]) 4
+  , LEQ (M.fromList [(1, 1), (2, -4), (3, 3)]) (-2)
+  , LEQ (M.fromList [(2, 7), (1, -4)]) 0
+  ]
+:}
+:{
+tpn "quickcheck-3" "testQuickCheck3 (spec 933)"
+  [Min (M.fromList [(2, 0), (2, -4)])]
+  [ GEQ (M.fromList [(1, 5), (2, 4)]) (-4)
+  , LEQ (M.fromList [(1, -1), (2, -1)]) 2
+  , LEQ (M.fromList [(2, 1)]) 2
+  , GEQ (M.fromList [(1, -5), (2, -1), (2, 1)]) (-5)
+  ]
+:}
+:{
+tpn "zero-coefficient-1" "an explicit zero coefficient in an objective and in a non-constant row"
+  [Max (M.fromList [(1, 1), (2, 0)]), Min (M.fromList [(1, 0), (2, 1)])]
+  [LEQ (M.fromList [(1, 1), (2, 1)]) 4, GEQ (M.fromList [(1, 1), (2, 0)]) 1]
+:}
+:{
+tps "zero-coefficient-2" "explicit zero coefficients on a shifted and on a split variable"
+  (domains [(1, lowerBoundOnly (-2)), (3, nonNegative)])
+  [Max (M.fromList [(1, 0), (2, 1), (3, 0)])]
+  [LEQ (M.fromList [(1, 1), (2, 1), (3, 0)]) 4, GEQ (M.fromList [(1, 0), (2, 1)]) (-3), EQ (M.fromList [(2, 0), (3, 1)]) 2]
+:}
+
+putStrLn "## Zero objectives, and an objective over a variable that is basic after phase one"
+tps "zero-objective-1" "Max of the empty objective after artificial variables (spec 944)" (domains [(1, nonNegative)]) [Max M.empty] [GEQ (M.singleton 1 1) 1]
+tps "zero-objective-2" "Min of the empty objective after artificial variables (spec 944)" (domains [(1, nonNegative)]) [Min M.empty] [GEQ (M.singleton 1 1) 1]
+:{
+phases "basic-objective-1" "the objective mentions a variable that is basic after phase one (spec 959)"
+  [EQ (M.fromList [(1, 1), (2, 1)]) 4, GEQ (M.singleton 2 1) 1]
+  [Max (M.fromList [(1, 2), (2, 1)]), Min (M.fromList [(1, 2), (2, 1)])]
+:}
+:{
+tpn "basic-objective-2" "the same system through twoPhaseSimplex"
+  [Max (M.fromList [(1, 2), (2, 1)]), Min (M.fromList [(1, 2), (2, 1)])]
+  [EQ (M.fromList [(1, 1), (2, 1)]) 4, GEQ (M.singleton 2 1) 1]
+:}
+
+putStrLn "## Constant constraints"
+:{
+tps "constant-1" "id collision regression: a variable that only occurs in a constant row (spec 989)"
+  (domains [(1, nonNegative), (7, nonNegative)])
+  [Max (M.singleton 1 (-1))]
+  [LEQ (M.singleton 7 0) 1, GEQ (M.singleton 1 1) 1, LEQ (M.singleton 1 1) 10, LEQ (M.singleton 1 1) 11, LEQ (M.singleton 1 1) 12]
+:}
+:{
+tps "constant-2" "id collision regression through the shift path (spec 1001)"
+  (domains [(1, nonNegative), (7, lowerBoundOnly 3)])
+  [Max (M.singleton 1 (-1))]
+  [LEQ (M.singleton 7 0) 1, GEQ (M.singleton 1 1) 1, LEQ (M.singleton 1 1) 10, LEQ (M.singleton 1 1) 11, LEQ (M.singleton 1 1) 12, LEQ (M.singleton 1 1) 13]
+:}
+:{
+phases "constant-3" "ids are allocated above a variable that only occurs in a constant row (spec 1014)"
+  [LEQ (M.singleton 7 0) 1, GEQ (M.singleton 1 1) 1, LEQ (M.singleton 1 1) 10, LEQ (M.singleton 1 1) 11, LEQ (M.singleton 1 1) 12]
+  []
+:}
+tps "constant-4" "the tautology 0 <= 1 (spec 1027)" (VarDomainMap M.empty) [] [LEQ M.empty 1]
+tps "constant-5" "the tautology 0 >= -1 (spec 1027)" (VarDomainMap M.empty) [] [GEQ M.empty (-1)]
+tps "constant-6" "the tautology 0 = 0 (spec 1027)" (VarDomainMap M.empty) [] [EQ M.empty 0]
+tps "constant-7" "the contradiction 0 <= -1 (spec 1036)" (VarDomainMap M.empty) [] [LEQ M.empty (-1)]
+tps "constant-8" "the contradiction 0 >= 1 (spec 1036)" (VarDomainMap M.empty) [] [GEQ M.empty 1]
+tps "constant-9" "the contradiction 0 = 1 (spec 1036)" (VarDomainMap M.empty) [] [EQ M.empty 1]
+tps "constant-10" "the contradiction 0 = -1 (spec 1036)" (VarDomainMap M.empty) [] [EQ M.empty (-1)]
+:{
+tps "constant-11" "variable rows alongside constant tautologies (spec 1045)"
+  (domains [(1, boundedRange 0 3)])
+  [Max (M.singleton 1 1)]
+  (LEQ (M.singleton 1 1) 2 : [LEQ M.empty 1, LEQ M.empty 0, GEQ M.empty (-1), GEQ M.empty 0, EQ M.empty 0])
+:}
+tps "constant-12" "an explicit zero coefficient makes a constant contradiction (spec 1059)" (domains [(1, nonNegative)]) [] [LEQ (M.singleton 1 0) (-1)]
+phases "constant-13" "a single constant tautology (spec 1064)" [LEQ M.empty 1] []
+:{
+tps "constant-14" "a contradiction after a feasible variable row, with an objective"
+  (domains [(1, nonNegative)])
+  [Max (M.singleton 1 1)]
+  [LEQ (M.singleton 1 1) 2, GEQ (M.singleton 2 0) 1]
+:}
+
+putStrLn "## Empty constraint systems"
+tps "empty-1" "Max x1 with 0 <= x1 <= 10 (spec 1076)" (domains [(1, boundedRange 0 10)]) [Max (M.fromList [(1, 1)])] []
+tps "empty-2" "Min x1 with 5 <= x1 <= 15 (spec 1103)" (domains [(1, boundedRange 5 15)]) [Min (M.fromList [(1, 1)])] []
+tps "empty-3" "Max x1 with -5 <= x1 <= 10 (spec 1112)" (domains [(1, boundedRange (-5) 10)]) [Max (M.fromList [(1, 1)])] []
+tps "empty-4" "Max 2x1 - x2 over two bounded ranges (spec 1149)" (domains [(1, boundedRange 0 10), (2, boundedRange 0 5)]) [Max (M.fromList [(1, 2), (2, -1)])] []
+tps "empty-5" "Max x1 with x1 >= 0 only: unbounded (spec 1160)" (domains [(1, nonNegative)]) [Max (M.fromList [(1, 1)])] []
+tps "empty-6" "Min x1 with x1 >= 0 only (spec 1167)" (domains [(1, nonNegative)]) [Min (M.fromList [(1, 1)])] []
+tps "empty-7" "no objectives, no constraints, no domains" (VarDomainMap M.empty) [] []
+tps "empty-8" "an objective over a variable without a domain, no constraints: unbounded" (VarDomainMap M.empty) [Max (M.fromList [(3, 1)]), Min (M.fromList [(3, 1)])] []
+
+putStrLn "## Shift"
+tps "shift-1" "a negative lower bound, Max (spec 1176)" (domains [(1, lowerBoundOnly (-5))]) [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 10]
+tps "shift-2" "a negative lower bound, Min (spec 1183)" (domains [(1, lowerBoundOnly (-5))]) [Min (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 0]
+tps "shift-3" "the fresh variable is distinct from the existing ones (spec 1190)" (domains [(1, lowerBoundOnly (-1)), (2, nonNegative)]) [Max (M.fromList [(2, 1)])] [LEQ (M.fromList [(1, 1), (2, 1)]) 5]
+tps "shift-4" "a positive lower bound, Min (spec 1224)" (domains [(1, lowerBoundOnly 5)]) [Min (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 10]
+tps "shift-5" "a lower bound above the constraint: infeasible (spec 1267)" (domains [(1, lowerBoundOnly 10)]) [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 5]
+tps "shift-6" "a GEQ row tightens the bound, Min (spec 1514)" (domains [(1, lowerBoundOnly (-5))]) [Min (M.fromList [(1, 1)])] [GEQ (M.fromList [(1, 1)]) 2, LEQ (M.fromList [(1, 1)]) 10]
+tps "shift-7" "an equation and negative bounds, Max (spec 1526)" (domains [(1, lowerBoundOnly (-5)), (2, lowerBoundOnly (-5))]) [Max (M.fromList [(1, 1), (2, 1)])] [EQ (M.fromList [(1, 1), (2, -1)]) 0, LEQ (M.fromList [(1, 1)]) 10]
+tps "shift-8" "an equation and negative bounds, Min (spec 1543)" (domains [(1, lowerBoundOnly (-5)), (2, lowerBoundOnly (-5))]) [Min (M.fromList [(1, 1), (2, 1)])] [EQ (M.fromList [(1, 1), (2, -1)]) 0, LEQ (M.fromList [(1, 1)]) 10]
+tps "shift-9" "fractional bounds, Max (spec 1561)" (domains [(1, lowerBoundOnly ((-7) / 2))]) [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) (5 / 2)]
+tps "shift-10" "fractional bounds, Min (spec 1568)" (domains [(1, lowerBoundOnly ((-7) / 2))]) [Min (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) (5 / 2)]
+tps "shift-11" "Min 2x1 - x2 with two negative bounds (spec 1482)" (domains [(1, lowerBoundOnly (-5)), (2, lowerBoundOnly (-4))]) [Min (M.fromList [(1, 2), (2, -1)])] [LEQ (M.fromList [(1, 1)]) 3, LEQ (M.fromList [(2, 1)]) 6]
+tps "shift-12" "a variable at exactly zero with a negative lower bound (spec 1796)" (domains [(1, lowerBoundOnly (-5))]) [Max (M.fromList [(1, 1)])] [EQ (M.fromList [(1, 1)]) 0]
+tps "shift-13" "a negative bound against conflicting rows: infeasible (spec 1775)" (domains [(1, lowerBoundOnly (-5))]) [Max (M.fromList [(1, 1)])] [GEQ (M.fromList [(1, 1)]) 10, LEQ (M.fromList [(1, 1)]) 5]
+
+putStrLn "## Split"
+tps "split-1" "an unbounded variable in a box, Max (spec 1197)" (domains [(1, unbounded)]) [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 10, GEQ (M.fromList [(1, 1)]) (-10)]
+tps "split-2" "an unbounded variable in a box, Min (spec 1207)" (domains [(1, unbounded)]) [Min (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 10, GEQ (M.fromList [(1, 1)]) (-10)]
+tps "split-3" "an unbounded variable with only an upper row, Min: unbounded (spec 1598)" (domains [(1, unbounded)]) [Min (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 5]
+:{
+tps "split-4" "Max x1 - x2 over two unbounded variables (spec 1641)"
+  (domains [(1, unbounded), (2, unbounded)])
+  [Max (M.fromList [(1, 1), (2, -1)])]
+  [LEQ (M.fromList [(1, 1)]) 5, GEQ (M.fromList [(1, 1)]) (-5), LEQ (M.fromList [(2, 1)]) 7, GEQ (M.fromList [(2, 1)]) (-3)]
+:}
+tps "split-5" "an equation over unbounded variables, Max (spec 1659)" (domains [(1, unbounded), (2, unbounded)]) [Max (M.fromList [(1, 1)])] [EQ (M.fromList [(1, 1), (2, 1)]) 10, GEQ (M.fromList [(2, 1)]) (-5)]
+tps "split-6" "an equation over unbounded variables, Min (spec 1673)" (domains [(1, unbounded), (2, unbounded)]) [Min (M.fromList [(1, 1)])] [EQ (M.fromList [(1, 1), (2, 1)]) 10, LEQ (M.fromList [(2, 1)]) 20]
+tps "split-7" "an unbounded variable against conflicting rows: infeasible (spec 1786)" (domains [(1, unbounded)]) [Max (M.fromList [(1, 1)])] [GEQ (M.fromList [(1, 1)]) 10, LEQ (M.fromList [(1, 1)]) 5]
+tps "split-8" "an unbounded variable constrained to zero (spec 1804)" (domains [(1, unbounded)]) [Max (M.fromList [(1, 1)])] [EQ (M.fromList [(1, 1)]) 0]
+tps "split-9" "variables without a domain are unbounded: three splits" (VarDomainMap M.empty) [Min (M.fromList [(1, 1), (2, 1), (3, 1)])] [GEQ (M.fromList [(1, 1)]) (-1), GEQ (M.fromList [(2, 1)]) (-2), GEQ (M.fromList [(3, 1)]) (-3), LEQ (M.fromList [(1, 1), (2, 1), (3, 1)]) 6]
+
+putStrLn "## Fix"
+tps "fix-1" "a fixed variable is substituted out (spec 1354)" (domains [(1, boundedRange 0 10), (2, boundedRange 1 1)]) [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1), (2, 1)]) 5]
+tps "fix-2" "a fixed value contradicts a row: infeasible (spec 1368)" (domains [(2, boundedRange 7 7)]) [Max (M.singleton 2 1)] [LEQ (M.singleton 2 1) 5]
+tps "fix-3" "an objective that only mentions a fixed variable (spec 1376)" (domains [(2, boundedRange 2 2)]) [Max (M.singleton 2 1)] []
+tps "fix-4" "an objective that mixes a fixed and a free variable (spec 1382)" (domains [(1, boundedRange 0 1), (2, boundedRange 2 2)]) [Max (M.fromList [(1, 2), (2, 3)])] [LEQ (M.singleton 1 1) 1]
+tps "fix-5" "a variable fixed at zero and one fixed at a negative fraction" (domains [(1, boundedRange 0 0), (2, boundedRange ((-3) / 2) ((-3) / 2)), (3, nonNegative)]) [Min (M.fromList [(1, 1), (2, 1), (3, 1)])] [GEQ (M.fromList [(1, 1), (2, 2), (3, 1)]) 1]
+
+putStrLn "## AddUpperBound, and combinations of transforms"
+tps "upper-1" "a lower bound above the upper bound: infeasible (spec 1306)" (domains [(1, boundedRange 10 5)]) [Max (M.fromList [(1, 1)])] []
+tps "upper-2" "Max 2x1 - x2 over two ranges with negative lower bounds (spec 1324)" (domains [(1, boundedRange (-2) 5), (2, boundedRange (-3) 4)]) [Max (M.fromList [(1, 2), (2, -1)])] []
+tps "upper-3" "a non-negative variable and one with only an upper bound (spec 1336)" (domains [(1, nonNegative), (2, upperBoundOnly 10)]) [Max (M.fromList [(1, 1), (2, 1)])] [LEQ (M.fromList [(1, 1), (2, 1)]) 20]
+tps "upper-4" "only an upper bound, Min: unbounded (spec 2675)" (domains [(1, upperBoundOnly 10)]) [Min (M.fromList [(1, 1)])] []
+tps "upper-5" "two variables with only upper bounds (spec 2682)" (domains [(1, upperBoundOnly 5), (2, upperBoundOnly 3)]) [Max (M.fromList [(1, 1), (2, 1)])] [LEQ (M.fromList [(1, 1), (2, 1)]) 8]
+tps "upper-6" "only an upper bound and a GEQ row, Min (spec 2694)" (domains [(1, upperBoundOnly 5)]) [Min (M.fromList [(1, 1)])] [GEQ (M.fromList [(1, 1)]) (-3)]
+tps "upper-7" "two fully negative ranges, Min (spec 2729)" (domains [(1, boundedRange (-8) (-1)), (2, boundedRange (-6) (-2))]) [Min (M.fromList [(1, 1), (2, 1)])] []
+tps "upper-8" "two fully negative ranges and a row (spec 2739)" (domains [(1, boundedRange (-5) (-1)), (2, boundedRange (-5) (-1))]) [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1), (2, 1)]) 0]
+tps "mixed-1" "a shift and a split (spec 1231)" (domains [(1, lowerBoundOnly (-2)), (2, unbounded)]) [Max (M.fromList [(1, 1), (2, 1)])] [LEQ (M.fromList [(1, 1), (2, 1)]) 5, GEQ (M.fromList [(2, 1)]) (-3)]
+:{
+tps "mixed-2" "non-negative, shifted and split variables, Max (spec 1689)"
+  (domains [(1, nonNegative), (2, lowerBoundOnly (-5)), (3, unbounded)])
+  [Max (M.fromList [(1, 1), (2, 1), (3, 1)])]
+  [ LEQ (M.fromList [(1, 1), (2, 1), (3, 1)]) 20
+  , LEQ (M.fromList [(1, 1)]) 10
+  , LEQ (M.fromList [(2, 1)]) 8
+  , LEQ (M.fromList [(3, 1)]) 15
+  , GEQ (M.fromList [(3, 1)]) (-10)
+  ]
+:}
+:{
+tps "mixed-3" "non-negative, shifted and split variables, Min (spec 1710)"
+  (domains [(1, nonNegative), (2, lowerBoundOnly (-5)), (3, unbounded)])
+  [Min (M.fromList [(1, 1), (2, 1), (3, 1)])]
+  [ GEQ (M.fromList [(1, 1), (2, 1), (3, 1)]) (-10)
+  , LEQ (M.fromList [(1, 1)]) 10
+  , LEQ (M.fromList [(2, 1)]) 8
+  , LEQ (M.fromList [(3, 1)]) 15
+  , GEQ (M.fromList [(3, 1)]) (-20)
+  ]
+:}
+tps "mixed-4" "a positive and a negative lower bound, Min (spec 1756)" (domains [(1, lowerBoundOnly 2), (2, lowerBoundOnly (-3))]) [Min (M.fromList [(1, 2), (2, 3)])] [GEQ (M.fromList [(1, 1), (2, 1)]) 0, LEQ (M.fromList [(1, 1)]) 10, LEQ (M.fromList [(2, 1)]) 10]
+:{
+tps "mixed-5" "positive lower bounds are shifted, two objectives (spec 2366)"
+  (domains [(1, boundedRange (3 / 10) (1 / 2)), (2, boundedRange 1 2), (3, boundedRange 1 2)])
+  [Min (M.fromList [(1, 1)]), Max (M.fromList [(1, 1)])]
+  [LEQ (M.fromList [(1, 1), (2, 1), (3, -1)]) 1]
+:}
+:{
+tps "mixed-6" "every transform at once: fix, shift, split, upper bound, non-negative"
+  (domains [(1, boundedRange 2 2), (2, boundedRange (-1) 4), (3, upperBoundOnly 6), (4, nonNegative), (5, lowerBoundOnly (1 / 2))])
+  [Max (M.fromList [(1, 1), (2, 1), (3, 1), (4, 1), (5, -1), (6, 1)]), Min (M.fromList [(2, 1), (3, -2), (6, 3)])]
+  [ LEQ (M.fromList [(1, 1), (2, 1), (3, 1), (4, 1)]) 12
+  , GEQ (M.fromList [(3, 1), (5, 1)]) (-2)
+  , EQ (M.fromList [(4, 1), (6, 1)]) 3
+  , GEQ (M.fromList [(6, 1)]) (-1)
+  , LEQ (M.fromList [(5, 2), (6, -1)]) 9
+  ]
+:}
+
+putStrLn "## Multiple objectives"
+tpn "objectives-1" "two objectives over one feasible region (spec 2831)" [Max (M.fromList [(1, 1)]), Max (M.fromList [(2, 1)])] [LEQ (M.fromList [(1, 1), (2, 1)]) 10, LEQ (M.fromList [(1, 1)]) 6, LEQ (M.fromList [(2, 1)]) 8]
+tpn "objectives-2" "an empty objective list (spec 2853)" [] [LEQ (M.fromList [(1, 1)]) 10]
+tpn "objectives-3" "an infeasible system with two objectives (spec 2858)" [Max (M.fromList [(1, 1)]), Min (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 5, GEQ (M.fromList [(1, 1)]) 10]
+tps "objectives-4" "Max and Min of one function (spec 2870)" (domains [(1, nonNegative)]) [Max (M.fromList [(1, 1)]), Min (M.fromList [(1, 1)])] [LEQ (M.fromList [(1, 1)]) 10]
+tps "objectives-5" "an unbounded objective among others (spec 2891)" (domains [(1, nonNegative)]) [Max (M.fromList [(1, 1)]), Min (M.fromList [(1, 1)])] []
+
+putStrLn "## Reserved ids and objective-only variables"
+:{
+phasesReserving "reserved-1" "the objective's variables are reserved, so phase two is unbounded (spec 2920)"
+  (collectAllVars [Max (M.fromList [(1, 1), (2, 1)])] [LEQ (M.singleton 1 1) 1])
+  [LEQ (M.singleton 1 1) 1]
+  [Max (M.fromList [(1, 1), (2, 1)])]
+:}
+:{
+phases "reserved-2" "without the reservation the slack variable takes the objective's id (phase two then rejects the objective: error-optimize-1 of errors.ghci)"
+  [LEQ (M.singleton 1 1) 1]
+  []
+:}
+:{
+phases "reserved-7" "an objective variable that is in no constraint and is none of the allocated ids is a free non-negative column"
+  [LEQ (M.singleton 1 1) 5]
+  [Max (M.singleton 7 1), Min (M.singleton 7 1), Max (M.fromList [(1, 1), (7, -1)])]
+:}
+:{
+phases "reserved-8" "the same with artificial variables"
+  [GEQ (M.singleton 1 1) 1, LEQ (M.singleton 1 1) 5]
+  [Max (M.fromList [(1, 1), (7, -1)]), Min (M.fromList [(1, 1), (7, 1)])]
+:}
+tps "reserved-3" "an unbounded objective over an objective-only variable (spec 2931)" (domains [(1, nonNegative), (2, nonNegative)]) [Max (M.fromList [(1, 1), (2, 1)])] [LEQ (M.singleton 1 1) 1]
+tps "reserved-4" "a variable that only appears in a later objective (spec 2944)" (domains [(1, nonNegative), (2, nonNegative)]) [Max (M.singleton 1 1), Max (M.fromList [(1, 1), (2, 1)])] [LEQ (M.singleton 1 1) 1]
+phasesReserving "reserved-5" "slack ids are allocated above the reserved ids (spec 2955)" (Set.singleton 5) [LEQ (M.singleton 1 1) 1] []
+:{
+phasesReserving "reserved-6" "slack and artificial ids above a reserved set with a gap"
+  (Set.fromList [2, 9])
+  [GEQ (M.fromList [(1, 1), (4, 1)]) 2, LEQ (M.fromList [(1, 1)]) 5, EQ (M.fromList [(4, 1), (6, 1)]) 3]
+  [Max (M.fromList [(1, 1), (9, -1)])]
+:}
+
+putStrLn "## Artificial variable construction"
+phases "construction-1" "one artificial variable for a GEQ row (spec 2381)" [GEQ (M.singleton 1 1) 2] []
+phases "construction-2" "no artificial variable for a LEQ row (spec 2387)" [LEQ (M.singleton 1 1) 2] []
+phases "construction-3" "one artificial variable for an EQ row (spec 2393)" [EQ (M.singleton 1 1) 2] []
+phases "construction-4" "a LEQ row with a negative right-hand side needs an artificial variable" [LEQ (M.singleton 1 (-1)) (-2), GEQ (M.singleton 1 1) 0, EQ (M.singleton 1 1) (-1)] []
+phases "construction-5" "an infeasible system: phase one ends below zero" [GEQ (M.singleton 1 1) 3, LEQ (M.singleton 1 1) 2] []
+
+putStrLn "## Functions the Haskell module does not export"
+:{
+callM3 "internal-1" "simplexPivot: an optimal dictionary is returned as it is" "simplexPivot" simplexPivot
+  1
+  3
+  (M.fromList [(2, DictValue (M.singleton 1 (-1)) 1), (3, DictValue (M.singleton 1 (-1)) 0)])
+:}
+:{
+callM3 "internal-2" "simplexPivot: one pivot" "simplexPivot" simplexPivot
+  1
+  3
+  (M.fromList [(2, DictValue (M.singleton 1 (-1)) 1), (3, DictValue (M.singleton 1 1) 0)])
+:}
+:{
+callM3 "internal-3" "simplexPivot: no row limits the entering variable, so unbounded" "simplexPivot" simplexPivot
+  1
+  3
+  (M.fromList [(2, DictValue (M.singleton 1 1) 1), (3, DictValue (M.singleton 1 1) 0)])
+:}
+:{
+callM3 "internal-4" "simplexPivot: ties in the ratio test go to the least basic variable" "simplexPivot" simplexPivot
+  1
+  9
+  (M.fromList
+    [ (6, DictValue (M.fromList [(1, -2), (2, 1)]) 4)
+    , (4, DictValue (M.fromList [(1, -1), (2, -1)]) 2)
+    , (5, DictValue (M.fromList [(1, -3)]) 6)
+    , (9, DictValue (M.fromList [(1, 1), (2, 1)]) 0)
+    ])
+:}
+:{
+callM2 "internal-5" "runPhaseOne with a reserved set" "runPhaseOne" runPhaseOne
+  (Set.fromList [3])
+  [GEQ (M.fromList [(1, 1), (2, 1)]) 2, LEQ (M.fromList [(1, 1)]) 5]
+:}
+:{
+callM4 "internal-6" "optimizeAllObjectives unapplies the transforms for each objective" "optimizeAllObjectives" optimizeAllObjectives
+  (Set.fromList [1])
+  [Shift 1 2 (-5)]
+  FeasibleSystem
+    { dict = M.fromList [(3, DictValue (M.singleton 2 (-1)) 15)]
+    , slackVars = [3]
+    , artificialVars = []
+    , objectiveVar = 4
+    }
+  [(Max (M.singleton 1 1), Max (M.singleton 2 1)), (Min (M.singleton 1 1), Min (M.singleton 2 1))]
+:}

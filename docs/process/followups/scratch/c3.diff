@@ -1,0 +1,518 @@
+diff -ru c2/Linear/Simplex/Proofs/Fuel.lean c3/Linear/Simplex/Proofs/Fuel.lean
+--- c2/Linear/Simplex/Proofs/Fuel.lean
++++ c3/Linear/Simplex/Proofs/Fuel.lean
+@@ -301,14 +301,17 @@
+     Refines (findFeasibleSolution fuel system) (findFeasibleSolution fuel' system) :=
+   findFeasibleSolutionReserving_refines hle ∅ system
+ 
+-/-- `optimizeFeasibleSystem` with more fuel refines it with less. Its only use
+-of the fuel is the one call of `simplexPivot` on the phase-two dictionary. -/
++/-- `optimizeFeasibleSystem` with more fuel refines it with less. The check of
++the objective takes no fuel; its only use of the fuel is the one call of
++`simplexPivot` on the phase-two dictionary. -/
+ theorem optimizeFeasibleSystem_refines (hle : fuel ≤ fuel') (objFunction : ObjectiveFunction)
+     (feasibleSystem : FeasibleSystem) :
+     Refines (optimizeFeasibleSystem fuel objFunction feasibleSystem)
+       (optimizeFeasibleSystem fuel' objFunction feasibleSystem) := by
+   unfold optimizeFeasibleSystem
+-  exact Refines.bind (simplexPivot_refines hle _ _) (fun _ => Refines.refl _)
++  split
++  · exact Refines.refl _
++  · exact Refines.bind (simplexPivot_refines hle _ _) (fun _ => Refines.refl _)
+ 
+ /-- `optimizeAllObjectives.optimizeOne` with more fuel refines it with less.
+ This is the form a termination proof needs for phase two: each objective
+diff -ru c2/Linear/Simplex/Proofs/PhaseTwo.lean c3/Linear/Simplex/Proofs/PhaseTwo.lean
+--- c2/Linear/Simplex/Proofs/PhaseTwo.lean
++++ c3/Linear/Simplex/Proofs/PhaseTwo.lean
+@@ -260,33 +260,38 @@
+ variable {fs : FeasibleSystem} {reserved : TreeSet Var} {cs : List PolyConstraint}
+   {obj : ObjectiveFunction}
+ 
+-/-- An objective whose keys are reserved or are keys of a constraint does not
+-have the objective variable as a key. -/
+-theorem FeasibleSystem.Represents.objectiveVar_not_mem (h : fs.Represents reserved cs)
++/-- An objective whose keys are reserved or are keys of a constraint mentions
++no id that phase one allocated. This is where `hkeys` meets `Represents.fresh`;
++the lemmas below ask for the conclusion, which is also what the check of
++`optimizeFeasibleSystem` decides (`isEmpty_clashingTerms_iff`). -/
++theorem FeasibleSystem.Represents.fresh_of_keys (h : fs.Represents reserved cs)
+     (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) :
+-    fs.objectiveVar ∉ obj.objective :=
+-  fun hm => (h.fresh _ (hkeys _ hm)).2.2 rfl
++    ∀ v, v ∈ obj.objective → v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar :=
++  fun v hv => h.fresh v (hkeys v hv)
+ 
+ /-- **The dictionary phase two starts on is feasible.** It also has its
+ objective row, by `TreeMap.mem_insert_self`; the two together are what
+ `simplexPivot_error` asks for. -/
+ theorem FeasibleSystem.Represents.feasible_insert_phase2ObjectiveRow
+     (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) :
++    (hfresh : ∀ v, v ∈ obj.objective →
++      v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar) :
+     Dict.Feasible fs.objectiveVar
+       (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) :=
+   h.feasible.insert_objective
+     (fun b hb => coeff_phase2ObjectiveRow_eq_zero obj
+       (fun v row hv => h.feasible.wellFormed v row hv b hb) (Or.inl hb))
+     (coeff_phase2ObjectiveRow_eq_zero obj h.coeff_objective_eq_zero
+-      (Or.inr (h.objectiveVar_not_mem hkeys)))
++      (Or.inr fun hm => (hfresh _ hm).2.2 rfl))
+     h.coeff_objective_eq_zero
+ 
+ /-- **From the dictionary to the problem.** A feasible point of the dictionary
+ phase two starts on satisfies the constraints, and its objective variable
+ holds the value of the sign-normalised objective. -/
+ theorem FeasibleSystem.Represents.holds_of_feasiblePoint_phase2 (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {x : Assignment}
++    (hfresh : ∀ v, v ∈ obj.objective →
++      v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar)
++    {x : Assignment}
+     (hx : Dict.FeasiblePoint fs.objectiveVar
+       (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) x) :
+     (∀ c ∈ cs, c.Holds x) ∧
+@@ -294,29 +299,30 @@
+         = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x := by
+   obtain ⟨hz, hs⟩ := (Dict.sat_insert_iff _ _ _ _).mp hx.sat
+   exact ⟨h.restrict x ⟨hs, fun v hv => hx.nonneg hv⟩,
+-    hz.trans (value_phase2ObjectiveRow_of_sat (h.objectiveVar_not_mem hkeys) hs)⟩
++    hz.trans (value_phase2ObjectiveRow_of_sat (fun hm => (hfresh _ hm).2.2 rfl) hs)⟩
+ 
+ /-- **From the problem to the dictionary.** Every solution of the problem is,
+ off the fresh ids, a feasible point of the dictionary phase two starts on,
+ whose objective variable holds the value of the sign-normalised objective at
+ the solution. -/
+ theorem FeasibleSystem.Represents.exists_feasiblePoint_phase2 (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {y : Assignment}
+-    (hy : NonnegSolution cs y) :
++    (hfresh : ∀ v, v ∈ obj.objective →
++      v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar)
++    {y : Assignment} (hy : NonnegSolution cs y) :
+     ∃ x, Dict.FeasiblePoint fs.objectiveVar
+         (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) x ∧
+       x fs.objectiveVar
+         = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) y := by
+   -- `x₀` solves the rows other than the objective's and agrees with `y` off the fresh ids
+   obtain ⟨x₀, hx₀, hagree⟩ := h.extend y hy
+-  have hz := h.objectiveVar_not_mem hkeys
++  have hz : fs.objectiveVar ∉ obj.objective := fun hm => (hfresh _ hm).2.2 rfl
+   have hself : coeff (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict).varMapSum
+       fs.objectiveVar = 0 :=
+     coeff_phase2ObjectiveRow_eq_zero obj h.coeff_objective_eq_zero (Or.inr hz)
+   have hobj : evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) x₀
+       = evalLinear (optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective obj) y :=
+     evalLinear_congr_of_mem _ x₀ y fun v hv => by
+-      obtain ⟨h1, h2, h3⟩ := h.fresh v (hkeys v ((mem_signedObjective obj v).mp hv))
++      obtain ⟨h1, h2, h3⟩ := hfresh v ((mem_signedObjective obj v).mp hv)
+       exact hagree v h1 h2 h3
+   -- the point: `x₀`, with the value of the objective row at the objective variable
+   refine ⟨fun v => if v = fs.objectiveVar
+@@ -361,78 +367,160 @@
+ 
+ end Display
+ 
++/-! ## The check of the objective -/
++
++section Check
++
++/-- **What the check of `optimizeFeasibleSystem` decides**: the objective has
++no term on a slack variable, an artificial variable or the objective variable
++exactly when none of its keys is one of them. This is the only place where
++`clashingTerms` is unfolded. -/
++theorem isEmpty_clashingTerms_iff (obj : ObjectiveFunction) (slack art : List Var) (z : Var) :
++    (optimizeFeasibleSystem.clashingTerms obj slack art z).isEmpty = true ↔
++      ∀ v, v ∈ obj.objective → v ∉ slack ∧ v ∉ art ∧ v ≠ z := by
++  rw [TreeMap.isEmpty_iff_forall_not_mem]
++  refine forall_congr' fun v => ?_
++  rw [optimizeFeasibleSystem.clashingTerms, mem_restrictKeys, mem_ofList_iff, List.cons_append,
++    List.mem_cons, List.mem_append]
++  constructor
++  · exact fun hn hv => ⟨fun hs => hn ⟨hv, Or.inr (Or.inl hs)⟩,
++      fun ha => hn ⟨hv, Or.inr (Or.inr ha)⟩, fun e => hn ⟨hv, Or.inl e⟩⟩
++  · rintro hf ⟨hv, e | hs | ha⟩
++    · exact (hf hv).2.2 e
++    · exact (hf hv).1 hs
++    · exact (hf hv).2.1 ha
++
++end Check
++
+ /-! ## `optimizeFeasibleSystem`, taken apart
+ 
+-It is one run of `simplexPivot` on the start dictionary and a `pure`. These
+-four statements are the only place outside `Proofs/Fuel.lean` where it is
+-unfolded. -/
++It is the check of the objective, then one run of `simplexPivot` on the start
++dictionary and a `pure`. The first two statements say what it is on each side
++of the check, and they are the only place outside `Proofs/Fuel.lean` where it
++is unfolded. The four after them say which answer of the run gives which
++answer of phase two. -/
+ 
+ section Inversion
+ 
+ variable {fuel : Nat} {obj : ObjectiveFunction} {fs : FeasibleSystem}
+ 
+-/-- "Unbounded" is the answer `none` of the one run of `simplexPivot`. -/
++/-- When the objective mentions an id that phase one allocated, phase two
++reports the "impossible" error, whatever the fuel. -/
++theorem optimizeFeasibleSystem_of_not_fresh
++    (hn : ¬ ∀ v, v ∈ obj.objective →
++      v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar) :
++    optimizeFeasibleSystem fuel obj fs
++      = .error (.impossible
++          "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.") := by
++  have hc : (optimizeFeasibleSystem.clashingTerms obj fs.slackVars fs.artificialVars
++      fs.objectiveVar).isEmpty = false :=
++    Bool.eq_false_iff.mpr fun he => hn ((isEmpty_clashingTerms_iff _ _ _ _).mp he)
++  unfold optimizeFeasibleSystem
++  rw [hc]
++  rfl
++
++/-- When the objective mentions no id that phase one allocated, phase two is
++its one run of `simplexPivot`, displayed. -/
++theorem optimizeFeasibleSystem_of_fresh
++    (hfresh : ∀ v, v ∈ obj.objective →
++      v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar) :
++    optimizeFeasibleSystem fuel obj fs
++      = simplexPivot fuel fs.objectiveVar
++            (fs.dict.insert fs.objectiveVar
++              (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict)) >>=
++        fun mResult =>
++          match mResult with
++          | none => pure .unbounded
++          | some resultDict =>
++            pure (optimizeFeasibleSystem.displayResults fs.slackVars fs.artificialVars
++              fs.objectiveVar resultDict) := by
++  have hc := (isEmpty_clashingTerms_iff _ _ _ _).mpr hfresh
++  unfold optimizeFeasibleSystem
++  rw [hc]
++  rfl
++
++/-- A run of phase two that answers passed the check: the objective mentions
++no id that phase one allocated. -/
++theorem fresh_of_optimizeFeasibleSystem_eq_ok {o : OptimisationOutcome}
++    (h : optimizeFeasibleSystem fuel obj fs = .ok o) :
++    ∀ v, v ∈ obj.objective → v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar := by
++  refine Classical.byContradiction fun hn => ?_
++  rw [optimizeFeasibleSystem_of_not_fresh hn] at h
++  cases h
++
++/-- "Unbounded" is the answer `none` of the one run of `simplexPivot`, after
++the check. -/
+ theorem optimizeFeasibleSystem_eq_ok_unbounded :
+     optimizeFeasibleSystem fuel obj fs = .ok .unbounded ↔
++      (∀ v, v ∈ obj.objective → v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar) ∧
+       simplexPivot fuel fs.objectiveVar
+         (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
+         = .ok none := by
+-  unfold optimizeFeasibleSystem
+   constructor
+   · intro h
++    have hfresh := fresh_of_optimizeFeasibleSystem_eq_ok h
++    rw [optimizeFeasibleSystem_of_fresh hfresh] at h
+     obtain ⟨r, hr, hrest⟩ := bind_eq_ok.mp h
+     cases r with
+-    | none => exact hr
++    | none => exact ⟨hfresh, hr⟩
+     | some d' =>
+       -- a displayed dictionary is "optimal", never "unbounded"
+       obtain ⟨m, hm, -⟩ := exists_displayResults_eq_optimal fs.slackVars fs.artificialVars
+         fs.objectiveVar d'
+       cases hm.symm.trans (pure_eq_ok.mp hrest)
+-  · intro h
+-    rw [h]
++  · rintro ⟨hfresh, h⟩
++    rw [optimizeFeasibleSystem_of_fresh hfresh, h]
+     rfl
+ 
+ /-- "Optimal" is the answer `some d'` of the one run of `simplexPivot`,
+-displayed. -/
++displayed, after the check. -/
+ theorem optimizeFeasibleSystem_eq_ok_optimal {m : VarLitMap} :
+     optimizeFeasibleSystem fuel obj fs = .ok (.optimal m) ↔
++      (∀ v, v ∈ obj.objective → v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar) ∧
+       ∃ d', simplexPivot fuel fs.objectiveVar
+           (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
+           = .ok (some d') ∧
+         optimizeFeasibleSystem.displayResults fs.slackVars fs.artificialVars fs.objectiveVar d'
+           = .optimal m := by
+-  unfold optimizeFeasibleSystem
+   constructor
+   · intro h
++    have hfresh := fresh_of_optimizeFeasibleSystem_eq_ok h
++    rw [optimizeFeasibleSystem_of_fresh hfresh] at h
+     obtain ⟨r, hr, hrest⟩ := bind_eq_ok.mp h
+     cases r with
+     | none => cases pure_eq_ok.mp hrest
+-    | some d' => exact ⟨d', hr, pure_eq_ok.mp hrest⟩
+-  · rintro ⟨d', hr, hd⟩
+-    rw [hr, ← hd]
++    | some d' => exact ⟨hfresh, d', hr, pure_eq_ok.mp hrest⟩
++  · rintro ⟨hfresh, d', hr, hd⟩
++    rw [optimizeFeasibleSystem_of_fresh hfresh, hr, ← hd]
+     rfl
+ 
+-/-- Phase two answers whenever its one run of `simplexPivot` answers: it adds
+-no failure of its own. -/
+-theorem optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok {r : Option Dict}
++/-- After the check, phase two answers whenever its one run of `simplexPivot`
++answers: it adds no other failure of its own. -/
++theorem optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok
++    (hfresh : ∀ v, v ∈ obj.objective →
++      v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar)
++    {r : Option Dict}
+     (h : simplexPivot fuel fs.objectiveVar
+       (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
+       = .ok r) :
+     ∃ o, optimizeFeasibleSystem fuel obj fs = .ok o := by
+-  unfold optimizeFeasibleSystem
+-  rw [h]
++  rw [optimizeFeasibleSystem_of_fresh hfresh, h]
+   cases r with
+   | none => exact ⟨_, rfl⟩
+   | some d' => exact ⟨_, rfl⟩
+ 
+-/-- An error of phase two is the error of its one run of `simplexPivot`. Phase
+-two has no "impossible" error of its own. -/
+-theorem optimizeFeasibleSystem_eq_error {err : SolverError} :
++/-- After the check, an error of phase two is the error of its one run of
++`simplexPivot`. The check is the only "impossible" error of phase two's
++own. -/
++theorem optimizeFeasibleSystem_eq_error
++    (hfresh : ∀ v, v ∈ obj.objective →
++      v ∉ fs.slackVars ∧ v ∉ fs.artificialVars ∧ v ≠ fs.objectiveVar)
++    {err : SolverError} :
+     optimizeFeasibleSystem fuel obj fs = .error err ↔
+       simplexPivot fuel fs.objectiveVar
+         (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
+         = .error err := by
+-  unfold optimizeFeasibleSystem
++  rw [optimizeFeasibleSystem_of_fresh hfresh]
+   constructor
+   · intro h
+     rcases bind_eq_error.mp h with h | ⟨r, -, hr⟩
+@@ -458,20 +546,19 @@
+ /-- **"Optimal" is true.** The reported map, read as an assignment, is a
+ solution of the problem, non-negative at every variable, and is no worse for
+ the objective than every solution of the problem. -/
+-theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {m : VarLitMap}
++theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs) {m : VarLitMap}
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
+     NonnegSolution cs (assignmentOf m) ∧
+       ∀ y, NonnegSolution cs y → obj.NoWorse (assignmentOf m) y := by
+-  obtain ⟨d', hsp, hdisp⟩ := optimizeFeasibleSystem_eq_ok_optimal.mp hrun
++  obtain ⟨hfresh, d', hsp, hdisp⟩ := optimizeFeasibleSystem_eq_ok_optimal.mp hrun
+   obtain ⟨m', hm', hread⟩ := exists_displayResults_eq_optimal fs.slackVars fs.artificialVars
+     fs.objectiveVar d'
+   obtain rfl : m' = m := OptimisationOutcome.optimal.inj (hm'.symm.trans hdisp)
+   -- the basic solution of the last dictionary is a feasible point of the start dictionary,
+   -- and no feasible point has a larger objective variable
+   obtain ⟨rowz', -, -, -, hpoint, hval, hbound⟩ :=
+-    simplexPivot_optimal (h.feasible_insert_phase2ObjectiveRow hkeys) hsp
+-  obtain ⟨hcs, hz⟩ := h.holds_of_feasiblePoint_phase2 hkeys hpoint
++    simplexPivot_optimal (h.feasible_insert_phase2ObjectiveRow hfresh) hsp
++  obtain ⟨hcs, hz⟩ := h.holds_of_feasiblePoint_phase2 hfresh hpoint
+   -- the reported map is that basic solution off the fresh ids
+   have hagree : ∀ v, v ∉ fs.slackVars → v ∉ fs.artificialVars → v ≠ fs.objectiveVar →
+       assignmentOf m' v = d'.extend (fun _ => 0) v := fun v h1 h2 h3 => by
+@@ -486,9 +573,9 @@
+     exact hagree v h1 h2 h3
+   · have hvalm : obj.value (assignmentOf m') = obj.value (d'.extend (fun _ => 0)) :=
+       evalLinear_congr_of_mem _ _ _ fun v hv => by
+-        obtain ⟨h1, h2, h3⟩ := h.fresh v (hkeys v hv)
++        obtain ⟨h1, h2, h3⟩ := hfresh v hv
+         exact hagree v h1 h2 h3
+-    obtain ⟨x, hx, hxz⟩ := h.exists_feasiblePoint_phase2 hkeys hy
++    obtain ⟨x, hx, hxz⟩ := h.exists_feasiblePoint_phase2 hfresh hy
+     have hb := hbound x hx
+     rw [hxz, ← hval, hz, evalLinear_signedObjective, evalLinear_signedObjective, ← hvalm] at hb
+     rw [noWorse_iff]
+@@ -502,13 +589,12 @@
+ 
+ /-- **"Unbounded" is true.** Solutions of the problem beat every bound. -/
+ theorem optimizeFeasibleSystem_unbounded (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs)
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok .unbounded) (bound : SimplexNum) :
+     ∃ y, NonnegSolution cs y ∧ obj.Beats y bound := by
+-  have hsp := optimizeFeasibleSystem_eq_ok_unbounded.mp hrun
+-  obtain ⟨y, hy, hlt⟩ := simplexPivot_unbounded (h.feasible_insert_phase2ObjectiveRow hkeys) hsp
++  obtain ⟨hfresh, hsp⟩ := optimizeFeasibleSystem_eq_ok_unbounded.mp hrun
++  obtain ⟨y, hy, hlt⟩ := simplexPivot_unbounded (h.feasible_insert_phase2ObjectiveRow hfresh) hsp
+     (if isMax obj then bound else -bound)
+-  obtain ⟨hcs, hz⟩ := h.holds_of_feasiblePoint_phase2 hkeys hy
++  obtain ⟨hcs, hz⟩ := h.holds_of_feasiblePoint_phase2 hfresh hy
+   -- `y` has no sign condition at the objective variable; set it to 0 there, which neither
+   -- the constraints nor the objective see
+   refine ⟨fun v => if v = fs.objectiveVar then 0 else y v, ⟨fun v => ?_, fun c hc => ?_⟩, ?_⟩
+@@ -520,7 +606,7 @@
+   · refine (holds_congr c _ _ fun v hv => ?_).mpr (hcs c hc)
+     exact ite_eq_right (h.fresh v (Or.inr ⟨c, hc, hv⟩)).2.2
+   · have hval : obj.value (fun v => if v = fs.objectiveVar then 0 else y v) = obj.value y :=
+-      evalLinear_congr_of_mem _ _ _ fun v hv => ite_eq_right (h.fresh v (hkeys v hv)).2.2
++      evalLinear_congr_of_mem _ _ _ fun v hv => ite_eq_right (hfresh v hv).2.2
+     rw [hz, evalLinear_signedObjective] at hlt
+     rw [beats_iff, hval]
+     by_cases hmax : isMax obj = true
+@@ -537,8 +623,8 @@
+ theorem optimizeFeasibleSystem_error (h : fs.Represents reserved cs)
+     (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {err : SolverError}
+     (hrun : optimizeFeasibleSystem fuel obj fs = .error err) : err = .outOfFuel :=
+-  simplexPivot_error (h.feasible_insert_phase2ObjectiveRow hkeys) TreeMap.mem_insert_self
+-    (optimizeFeasibleSystem_eq_error.mp hrun)
++  simplexPivot_error (h.feasible_insert_phase2ObjectiveRow (h.fresh_of_keys hkeys))
++    TreeMap.mem_insert_self ((optimizeFeasibleSystem_eq_error (h.fresh_of_keys hkeys)).mp hrun)
+ 
+ /-- **Phase two answers with every fuel with which its one run of
+ `simplexPivot` answers.** The dictionary of that run is feasible, has its
+@@ -550,8 +636,9 @@
+     ∃ (z : Var) (d : Dict), d.Feasible z ∧ z ∈ d ∧
+       ∀ fuel, (∃ r, simplexPivot fuel z d = .ok r) →
+         ∃ o, optimizeFeasibleSystem fuel obj fs = .ok o :=
+-  ⟨fs.objectiveVar, _, h.feasible_insert_phase2ObjectiveRow hkeys, TreeMap.mem_insert_self,
+-    fun _ ⟨_, hr⟩ => optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok hr⟩
++  ⟨fs.objectiveVar, _, h.feasible_insert_phase2ObjectiveRow (h.fresh_of_keys hkeys),
++    TreeMap.mem_insert_self,
++    fun _ ⟨_, hr⟩ => optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok (h.fresh_of_keys hkeys) hr⟩
+ 
+ end Main
+ 
+diff -ru c2/Linear/Simplex/Proofs/Sound.lean c3/Linear/Simplex/Proofs/Sound.lean
+--- c2/Linear/Simplex/Proofs/Sound.lean
++++ c3/Linear/Simplex/Proofs/Sound.lean
+@@ -237,23 +237,20 @@
+ /-- Phase two's "optimal": the reported point is optimal for the transformed
+ problem, whatever the other objectives. -/
+ theorem isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved) (hobj : obj ∈ objs) {m : VarLitMap}
++    (hobj : obj ∈ objs) {m : VarLitMap}
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
+     IsOptimalNonneg objs cs obj (assignmentOf m) := by
+-  obtain ⟨⟨h0, hcs⟩, hbest⟩ :=
+-    optimizeFeasibleSystem_optimal h (fun v hv => Or.inl (hkeys v hv)) hrun
++  obtain ⟨⟨h0, hcs⟩, hbest⟩ := optimizeFeasibleSystem_optimal h hrun
+   exact isOptimalNonneg_of_forall_nonneg hobj (feasibleNonneg_of_nonneg hcs h0)
+     fun y' h0' hcs' => hbest y' ⟨h0', hcs'⟩
+ 
+ /-- Phase two's "unbounded": the transformed problem is unbounded for the
+ objective, whatever the other objectives. -/
+ theorem isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok (h : fs.Represents reserved cs)
+-    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved)
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok .unbounded) (objs : List ObjectiveFunction) :
+     IsUnboundedNonneg objs cs obj :=
+   isUnboundedNonneg_of_forall_exists_nonneg fun bound =>
+-    let ⟨y, ⟨h0, hcs⟩, hbeat⟩ :=
+-      optimizeFeasibleSystem_unbounded h (fun v hv => Or.inl (hkeys v hv)) hrun bound
++    let ⟨y, ⟨h0, hcs⟩, hbeat⟩ := optimizeFeasibleSystem_unbounded h hrun bound
+     ⟨y, h0, hcs, hbeat⟩
+ 
+ end Phases
+@@ -348,15 +345,14 @@
+     (hm : r.outcome = .optimal m) :
+     IsOptimal dm objs cs r.objectiveFunction (assignmentOf m) ∧
+       ∀ var ∈ m, Mentions objs cs var := by
+-  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, hres, hrep, hpair, hout, hpost⟩ :=
++  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, -, hrep, hpair, hout, hpost⟩ :=
+     exists_of_mem_objectiveResults h hr
+   rw [hm] at hpost
+   cases outcome with
+   | unbounded => cases hpost
+   | optimal m₀ =>
+     exact postprocess_eq_optimal hpre hpair
+-      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep (hres tObj (List.of_mem_zip hpair).2)
+-        (List.of_mem_zip hpair).2 hout)
++      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep (List.of_mem_zip hpair).2 hout)
+       hpost.symm
+ 
+ /-- **`Sound.optimal`**: when the solver says "optimal", the reported point is
+@@ -379,15 +375,14 @@
+ theorem twoPhaseSimplex_unbounded (h : twoPhaseSimplex fuel dm objs cs = .ok result)
+     {r : ObjectiveResult} (hr : r ∈ result.objectiveResults) (hu : r.outcome = .unbounded) :
+     IsUnbounded dm objs cs r.objectiveFunction := by
+-  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, hres, hrep, hpair, hout, hpost⟩ :=
++  obtain ⟨tObjs, tCs, ts, reserved, fs, tObj, outcome, hpre, -, hrep, hpair, hout, hpost⟩ :=
+     exists_of_mem_objectiveResults h hr
+   rw [hu] at hpost
+   cases outcome with
+   | optimal m₀ => cases hpost
+   | unbounded =>
+     exact isUnbounded_of_preprocess hpre hpair
+-      (isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok hrep
+-        (hres tObj (List.of_mem_zip hpair).2) hout tObjs)
++      (isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok hrep hout tObjs)
+ 
+ end Fields
+ 
+diff -ru c2/Linear/Simplex/Solver/TwoPhase.lean c3/Linear/Simplex/Solver/TwoPhase.lean
+--- c2/Linear/Simplex/Solver/TwoPhase.lean
++++ c3/Linear/Simplex/Solver/TwoPhase.lean
+@@ -379,7 +379,9 @@
+   | [] => runPhaseOne fuel reservedVars unsimplifiedSystem
+ 
+ /-- Finds a feasible solution for the given system of `PolyConstraint`s. No
+-variable ids are reserved beyond those appearing in the constraints. -/
++variable ids are reserved beyond those appearing in the constraints. To
++optimise an objective that may mention a variable outside the constraints, use
++`findFeasibleSolutionReserving` instead. -/
+ def findFeasibleSolution (fuel : Nat) :
+     List PolyConstraint → Except SolverError (Option FeasibleSystem) :=
+   findFeasibleSolutionReserving fuel ∅
+@@ -423,22 +425,46 @@
+     (optimizeFeasibleSystem.phase2ObjectiveRow.substitute phase1Dict)
+     { varMapSum := ∅, constant := 0 }
+ 
++/-- The terms of the objective on ids that phase one allocated for its own
++slack, artificial and objective variables. Such an id does not name a variable
++of the caller's in the feasible system, so an objective that uses one cannot
++be optimised over it. `findFeasibleSolutionReserving` keeps the allocated ids
++off the objective's variables. -/
++def optimizeFeasibleSystem.clashingTerms (objFunction : ObjectiveFunction)
++    (slackVars artificialVars : List Var) (objectiveVar : Var) : VarLitMapSum :=
++  restrictKeys objFunction.objective
++    (Std.TreeSet.ofList (objectiveVar :: slackVars ++ artificialVars))
++
+ /-- Optimises a feasible system by performing the second phase of the two-phase
+ simplex method. Gives `optimal` with the variable values, or `unbounded`. The
+ variable values do not include the objective value: use `computeObjective` for
+-that. -/
++that.
++
++Gives an `impossible` error if the objective mentions a slack, artificial or
++objective variable id of the feasible system. That happens when a variable of
++the objective is in no constraint and phase one did not reserve its id: build
++the feasible system with `findFeasibleSolutionReserving`, passing the
++objective's variables. -/
+ def optimizeFeasibleSystem (fuel : Nat) (objFunction : ObjectiveFunction)
+-    (feasibleSystem : FeasibleSystem) : Except SolverError OptimisationOutcome := do
+-  let mResult ←
+-    simplexPivot fuel feasibleSystem.objectiveVar
+-      (feasibleSystem.dict.insert feasibleSystem.objectiveVar
+-        (optimizeFeasibleSystem.phase2ObjectiveRow objFunction feasibleSystem.dict))
+-  match mResult with
+-  | none => pure .unbounded
+-  | some resultDict =>
+-    pure
+-      (optimizeFeasibleSystem.displayResults feasibleSystem.slackVars
+-        feasibleSystem.artificialVars feasibleSystem.objectiveVar resultDict)
++    (feasibleSystem : FeasibleSystem) : Except SolverError OptimisationOutcome :=
++  if
++    !(optimizeFeasibleSystem.clashingTerms objFunction feasibleSystem.slackVars
++        feasibleSystem.artificialVars feasibleSystem.objectiveVar).isEmpty
++  then
++    throw
++      (.impossible
++        "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.")
++  else do
++    let mResult ←
++      simplexPivot fuel feasibleSystem.objectiveVar
++        (feasibleSystem.dict.insert feasibleSystem.objectiveVar
++          (optimizeFeasibleSystem.phase2ObjectiveRow objFunction feasibleSystem.dict))
++    match mResult with
++    | none => pure .unbounded
++    | some resultDict =>
++      pure
++        (optimizeFeasibleSystem.displayResults feasibleSystem.slackVars
++          feasibleSystem.artificialVars feasibleSystem.objectiveVar resultDict)
+ 
+ /-! ## Variable transforms -/
+ 

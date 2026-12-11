@@ -1,0 +1,230 @@
+diff -ru c1/Linear/Simplex/Proofs/Nonneg.lean c2/Linear/Simplex/Proofs/Nonneg.lean
+--- c1/Linear/Simplex/Proofs/Nonneg.lean
++++ c2/Linear/Simplex/Proofs/Nonneg.lean
+@@ -226,13 +226,6 @@
+     FeasibleNonneg objs cs y :=
+   ⟨hcs, fun var _ => h0 var⟩
+ 
+-/-- From "everywhere but `z`" to "on the mentioned variables": the map a phase
+-reports also holds the objective variable `z`, whose value may be negative and
+-which the problem does not mention. -/
+-theorem feasibleNonneg_of_nonneg_of_ne {z : Var} (hz : ¬ Mentions objs cs z)
+-    (hcs : ∀ c ∈ cs, c.Holds y) (h0 : ∀ var, var ≠ z → 0 ≤ y var) : FeasibleNonneg objs cs y :=
+-  ⟨hcs, fun var hvar => h0 var (fun e => hz (e ▸ hvar))⟩
+-
+ /-- Fewer objectives, fewer variables that have to be non-negative: a feasible
+ point stays feasible when the objectives are dropped. Phase one knows no
+ objectives; this reads a point of the full problem as a point of the problem
+diff -ru c1/Linear/Simplex/Proofs/PhaseTwo.lean c2/Linear/Simplex/Proofs/PhaseTwo.lean
+--- c1/Linear/Simplex/Proofs/PhaseTwo.lean
++++ c2/Linear/Simplex/Proofs/PhaseTwo.lean
+@@ -340,31 +340,24 @@
+ 
+ section Display
+ 
+-/-- **What `displayResults` reports**, read as an assignment off the objective
+-variable: 0 at a slack or artificial variable, the basic solution of the
+-dictionary elsewhere. At the objective variable the map holds the objective
+-value with its sign restored; no statement needs it. This is the only place
+-where `displayResults` is unfolded. -/
+-theorem exists_displayResults_eq_optimal (obj : ObjectiveFunction) (slack art : List Var)
+-    (z : Var) (d : Dict) :
+-    ∃ m, optimizeFeasibleSystem.displayResults obj slack art z d = .optimal m ∧
+-      ∀ v, v ≠ z →
+-        assignmentOf m v = if v ∈ slack ∨ v ∈ art then 0 else d.extend (fun _ => 0) v := by
+-  refine ⟨_, rfl, fun v hvz => ?_⟩
++/-- **What `displayResults` reports**, read as an assignment: 0 at the
++objective variable and at a slack or artificial variable, the basic solution
++of the dictionary elsewhere. This is the only place where `displayResults` is
++unfolded. -/
++theorem exists_displayResults_eq_optimal (slack art : List Var) (z : Var) (d : Dict) :
++    ∃ m, optimizeFeasibleSystem.displayResults slack art z d = .optimal m ∧
++      ∀ v, assignmentOf m v
++        = if v = z ∨ v ∈ slack ∨ v ∈ art then 0 else d.extend (fun _ => 0) v := by
++  refine ⟨_, rfl, fun v => ?_⟩
+   rw [assignmentOf_eq_coeff, coeff_eq_getElem?_getD, TreeMap.getElem?_map, getElem?_withoutKeys]
+-  by_cases hS : v ∈ slack ∨ v ∈ art
+-  · have hmem : v ∈ (TreeSet.ofList (slack ++ art) : TreeSet Var) :=
+-      mem_ofList_iff.mpr (List.mem_append.mpr hS)
+-    rw [ite_eq_left hmem, ite_eq_left hS]
++  have hmem : v ∈ (TreeSet.ofList (z :: slack ++ art) : TreeSet Var) ↔
++      v = z ∨ v ∈ slack ∨ v ∈ art := by
++    rw [mem_ofList_iff, List.cons_append, List.mem_cons, List.mem_append]
++  by_cases hS : v = z ∨ v ∈ slack ∨ v ∈ art
++  · rw [ite_eq_left (hmem.mpr hS), ite_eq_left hS]
+     rfl
+-  · have hmem : v ∉ (TreeSet.ofList (slack ++ art) : TreeSet Var) :=
+-      fun hm => hS (List.mem_append.mp (mem_ofList_iff.mp hm))
+-    rw [ite_eq_right hmem, ite_eq_right hS, Dict.extend_zero]
+-    cases d[v]? with
+-    | none => rfl
+-    | some row =>
+-      simp only [Option.map_some, optimizeFeasibleSystem.displayResults.valueOf, hvz, ↓reduceIte,
+-        Option.getD_some]
++  · rw [ite_eq_right (fun hm => hS (hmem.mp hm)), ite_eq_right hS, Dict.extend_zero]
++    cases d[v]? <;> rfl
+ 
+ end Display
+ 
+@@ -392,7 +385,7 @@
+     | none => exact hr
+     | some d' =>
+       -- a displayed dictionary is "optimal", never "unbounded"
+-      obtain ⟨m, hm, -⟩ := exists_displayResults_eq_optimal obj fs.slackVars fs.artificialVars
++      obtain ⟨m, hm, -⟩ := exists_displayResults_eq_optimal fs.slackVars fs.artificialVars
+         fs.objectiveVar d'
+       cases hm.symm.trans (pure_eq_ok.mp hrest)
+   · intro h
+@@ -406,7 +399,7 @@
+       ∃ d', simplexPivot fuel fs.objectiveVar
+           (fs.dict.insert fs.objectiveVar (optimizeFeasibleSystem.phase2ObjectiveRow obj fs.dict))
+           = .ok (some d') ∧
+-        optimizeFeasibleSystem.displayResults obj fs.slackVars fs.artificialVars fs.objectiveVar d'
++        optimizeFeasibleSystem.displayResults fs.slackVars fs.artificialVars fs.objectiveVar d'
+           = .optimal m := by
+   unfold optimizeFeasibleSystem
+   constructor
+@@ -462,18 +455,16 @@
+ variable {fuel : Nat} {fs : FeasibleSystem} {reserved : TreeSet Var} {cs : List PolyConstraint}
+   {obj : ObjectiveFunction}
+ 
+-/-- **"Optimal" is true.** The reported map, read as an assignment, satisfies
+-the constraints, is non-negative at every variable but the objective variable,
+-and is no worse for the objective than every solution of the problem. At the
+-objective variable the map holds the objective value, which may be negative;
+-the constraints and the objective do not mention that variable. -/
++/-- **"Optimal" is true.** The reported map, read as an assignment, is a
++solution of the problem, non-negative at every variable, and is no worse for
++the objective than every solution of the problem. -/
+ theorem optimizeFeasibleSystem_optimal (h : fs.Represents reserved cs)
+     (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved ∨ ∃ c ∈ cs, v ∈ c.lhs) {m : VarLitMap}
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
+-    (∀ c ∈ cs, c.Holds (assignmentOf m)) ∧ (∀ v, v ≠ fs.objectiveVar → 0 ≤ assignmentOf m v) ∧
++    NonnegSolution cs (assignmentOf m) ∧
+       ∀ y, NonnegSolution cs y → obj.NoWorse (assignmentOf m) y := by
+   obtain ⟨d', hsp, hdisp⟩ := optimizeFeasibleSystem_eq_ok_optimal.mp hrun
+-  obtain ⟨m', hm', hread⟩ := exists_displayResults_eq_optimal obj fs.slackVars fs.artificialVars
++  obtain ⟨m', hm', hread⟩ := exists_displayResults_eq_optimal fs.slackVars fs.artificialVars
+     fs.objectiveVar d'
+   obtain rfl : m' = m := OptimisationOutcome.optimal.inj (hm'.symm.trans hdisp)
+   -- the basic solution of the last dictionary is a feasible point of the start dictionary,
+@@ -484,15 +475,15 @@
+   -- the reported map is that basic solution off the fresh ids
+   have hagree : ∀ v, v ∉ fs.slackVars → v ∉ fs.artificialVars → v ≠ fs.objectiveVar →
+       assignmentOf m' v = d'.extend (fun _ => 0) v := fun v h1 h2 h3 => by
+-    rw [hread v h3, ite_eq_right (not_or.mpr ⟨h1, h2⟩)]
+-  refine ⟨fun c hc => ?_, fun v hv => ?_, fun y hy => ?_⟩
++    rw [hread v, ite_eq_right (not_or.mpr ⟨h3, not_or.mpr ⟨h1, h2⟩⟩)]
++  refine ⟨⟨fun v => ?_, fun c hc => ?_⟩, fun y hy => ?_⟩
++  · rw [hread v]
++    split
++    · exact Rat.le_refl
++    · next hv => exact hpoint.nonneg fun e => hv (Or.inl e)
+   · refine (holds_congr c _ _ fun v hv => ?_).mpr (hcs c hc)
+     obtain ⟨h1, h2, h3⟩ := h.fresh v (Or.inr ⟨c, hc, hv⟩)
+     exact hagree v h1 h2 h3
+-  · rw [hread v hv]
+-    split
+-    · exact Rat.le_refl
+-    · exact hpoint.nonneg hv
+   · have hvalm : obj.value (assignmentOf m') = obj.value (d'.extend (fun _ => 0)) :=
+       evalLinear_congr_of_mem _ _ _ fun v hv => by
+         obtain ⟨h1, h2, h3⟩ := h.fresh v (hkeys v hv)
+diff -ru c1/Linear/Simplex/Proofs/Sound.lean c2/Linear/Simplex/Proofs/Sound.lean
+--- c1/Linear/Simplex/Proofs/Sound.lean
++++ c2/Linear/Simplex/Proofs/Sound.lean
+@@ -235,21 +235,14 @@
+   ⟨y, feasibleNonneg_of_nonneg hcs h0⟩
+ 
+ /-- Phase two's "optimal": the reported point is optimal for the transformed
+-problem. Every objective of the list has to have reserved keys, so that none
+-mentions the objective variable, at which the reported point may be
+-negative. -/
++problem, whatever the other objectives. -/
+ theorem isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok (h : fs.Represents reserved cs)
+-    (hres : ∀ o ∈ objs, ∀ v, v ∈ o.objective → v ∈ reserved) (hobj : obj ∈ objs) {m : VarLitMap}
++    (hkeys : ∀ v, v ∈ obj.objective → v ∈ reserved) (hobj : obj ∈ objs) {m : VarLitMap}
+     (hrun : optimizeFeasibleSystem fuel obj fs = .ok (.optimal m)) :
+     IsOptimalNonneg objs cs obj (assignmentOf m) := by
+-  obtain ⟨hcs, h0, hbest⟩ :=
+-    optimizeFeasibleSystem_optimal h (fun v hv => Or.inl (hres obj hobj v hv)) hrun
+-  -- the problem does not mention the objective variable
+-  have hz : ¬ Mentions objs cs fs.objectiveVar := by
+-    rintro (⟨o, ho, hv⟩ | hc)
+-    · exact (h.fresh _ (Or.inl (hres o ho _ hv))).2.2 rfl
+-    · exact (h.fresh _ (Or.inr hc)).2.2 rfl
+-  exact isOptimalNonneg_of_forall_nonneg hobj (feasibleNonneg_of_nonneg_of_ne hz hcs h0)
++  obtain ⟨⟨h0, hcs⟩, hbest⟩ :=
++    optimizeFeasibleSystem_optimal h (fun v hv => Or.inl (hkeys v hv)) hrun
++  exact isOptimalNonneg_of_forall_nonneg hobj (feasibleNonneg_of_nonneg hcs h0)
+     fun y' h0' hcs' => hbest y' ⟨h0', hcs'⟩
+ 
+ /-- Phase two's "unbounded": the transformed problem is unbounded for the
+@@ -362,7 +355,8 @@
+   | unbounded => cases hpost
+   | optimal m₀ =>
+     exact postprocess_eq_optimal hpre hpair
+-      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep hres (List.of_mem_zip hpair).2 hout)
++      (isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok hrep (hres tObj (List.of_mem_zip hpair).2)
++        (List.of_mem_zip hpair).2 hout)
+       hpost.symm
+ 
+ /-- **`Sound.optimal`**: when the solver says "optimal", the reported point is
+diff -ru c1/Linear/Simplex/Solver/TwoPhase.lean c2/Linear/Simplex/Solver/TwoPhase.lean
+--- c1/Linear/Simplex/Solver/TwoPhase.lean
++++ c2/Linear/Simplex/Solver/TwoPhase.lean
+@@ -386,28 +386,14 @@
+ 
+ /-! ## Phase two -/
+ 
+-/-- The objective is optimised negated for a minimisation, so undo that. -/
+-def optimizeFeasibleSystem.displayResults.restoreSign (objFunction : ObjectiveFunction)
+-    (value : SimplexNum) : SimplexNum :=
+-  if isMax objFunction then value else -value
+-
+-/-- The value of a basic variable. The sign is restored for the objective row
+-only. -/
+-def optimizeFeasibleSystem.displayResults.valueOf (objFunction : ObjectiveFunction)
+-    (objectiveVar : Var) (var : Var) (row : DictValue) : SimplexNum :=
+-  if var = objectiveVar then
+-    optimizeFeasibleSystem.displayResults.restoreSign objFunction row.constant
+-  else row.constant
+-
+ /-- Reads the basic-variable values off the final dictionary, without the slack
+-and artificial variables. -/
+-def optimizeFeasibleSystem.displayResults (objFunction : ObjectiveFunction)
+-    (slackVars artificialVars : List Var) (objectiveVar : Var) (resultDict : Dict) :
+-    OptimisationOutcome :=
+-  let excludedVars := Std.TreeSet.ofList (slackVars ++ artificialVars)
++and artificial variables and without the objective row: the map holds variable
++values only, and `computeObjective` gives the objective value. -/
++def optimizeFeasibleSystem.displayResults (slackVars artificialVars : List Var)
++    (objectiveVar : Var) (resultDict : Dict) : OptimisationOutcome :=
++  let excludedVars := Std.TreeSet.ofList (objectiveVar :: slackVars ++ artificialVars)
+   let originalRows := withoutKeys resultDict excludedVars
+-  .optimal
+-    (originalRows.map (optimizeFeasibleSystem.displayResults.valueOf objFunction objectiveVar))
++  .optimal (originalRows.map (fun _ row => row.constant))
+ 
+ /-- The objective, sign-normalised for the direction of optimisation. -/
+ def optimizeFeasibleSystem.phase2ObjectiveRow.signedObjective (objFunction : ObjectiveFunction) :
+@@ -438,7 +424,9 @@
+     { varMapSum := ∅, constant := 0 }
+ 
+ /-- Optimises a feasible system by performing the second phase of the two-phase
+-simplex method. Gives `optimal` with the variable values, or `unbounded`. -/
++simplex method. Gives `optimal` with the variable values, or `unbounded`. The
++variable values do not include the objective value: use `computeObjective` for
++that. -/
+ def optimizeFeasibleSystem (fuel : Nat) (objFunction : ObjectiveFunction)
+     (feasibleSystem : FeasibleSystem) : Except SolverError OptimisationOutcome := do
+   let mResult ←
+@@ -449,7 +437,7 @@
+   | none => pure .unbounded
+   | some resultDict =>
+     pure
+-      (optimizeFeasibleSystem.displayResults objFunction feasibleSystem.slackVars
++      (optimizeFeasibleSystem.displayResults feasibleSystem.slackVars
+         feasibleSystem.artificialVars feasibleSystem.objectiveVar resultDict)
+ 
+ /-! ## Variable transforms -/

@@ -210,7 +210,12 @@ def phaseOneFinish (fuel : Nat) (start : FeasibleSystem) :
           throw
             (.impossible
               "findFeasibleSolution: Objective RHS is positive after pivoting. This should be impossible. System without artificial vars (in Dict form)")
-    | none => pure none
+    | none =>
+      -- The phase-one objective is minus a sum of non-negative artificial
+      -- variables, so it is at most zero and cannot be unbounded.
+      throw
+        (.impossible
+          "findFeasibleSolution: Objective is unbounded in phase one. This should be impossible. System that could not be pivoted (in Dict form)")
 
 /-- `runPhaseOne` is its two halves. The proof unfolds both sides and closes
 each case by `rfl`: the kernel has checked that `phaseOneStart` followed by

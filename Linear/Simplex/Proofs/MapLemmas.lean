@@ -203,6 +203,15 @@ end Keys
 
 /-! ## `keysSet` and `unions` -/
 
+/-- A set built from a list of variables holds exactly the variables of the
+list. `Std` states this with `List.contains`; the solver builds the set of
+artificial variables this way, and the statements about it speak of
+membership in the list. -/
+theorem mem_ofList_iff {l : List Var} {a : Var} :
+    a ∈ (TreeSet.ofList l : TreeSet Var) ↔ a ∈ l := by
+  rw [TreeSet.mem_ofList]
+  exact List.contains_iff_mem
+
 /-- `keysSet m` holds exactly the keys of `m`. -/
 @[simp] theorem mem_keysSet {β : Type v} (m : TreeMap Var β) (k : Var) : k ∈ keysSet m ↔ k ∈ m := by
   simp only [keysSet, TreeSet.mem_ofList, TreeMap.contains_keys, TreeMap.mem_iff_contains]

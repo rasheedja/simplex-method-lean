@@ -43,6 +43,9 @@ can be put over one common range.
 * `assignmentOf`.
 * Folds and tests over the entries of an expression (`foldr`, `toList.all`,
   `minKey?` of a `filter`).
+* Constraints and objectives: `Holds`, `NoWorse` and `Beats` read through
+  `constraintKind`, `lhs`, `rhs` and `isMax`, and `Holds` under a change of
+  assignment.
 
 ## Conventions
 
@@ -886,5 +889,50 @@ theorem coeff_eq_zero_of_minKey?_filter_eq_none (expr : VarLitMapSum)
     rw [coeff_of_getElem?_eq_some hc] at hp
     rw [minKey?_filter_eq_none expr p h v c hc] at hp
     cases hp
+
+/-! ## Constraints and objectives
+
+`PolyConstraint.Holds`, `ObjectiveFunction.NoWorse` and `ObjectiveFunction.Beats`
+are defined by cases on the constructor. The solver rewrites a constraint or
+an objective with `withLhs`, `withRhs` and `withObjective`, which keep the
+constructor and replace one part. These lemmas read the three predicates
+through what those rewrites keep or replace (`constraintKind`, `lhs`, `rhs`,
+`isMax`), so that a proof about a rewritten constraint or objective has no
+case split on the constructor. -/
+
+/-- Two constraints with the same relation, read at two assignments: if
+`lhs - rhs` has the same value, one holds exactly when the other does. This is
+the lemma for a rewrite that moves a constant between the two sides of a
+constraint, as the variable transforms do; it covers `leq`, `geq` and `eq` at
+once. -/
+theorem holds_iff_of_sub_eq {c c' : PolyConstraint} {x y : Assignment}
+    (hkind : constraintKind c' = constraintKind c)
+    (h : evalLinear c'.lhs y - c'.rhs = evalLinear c.lhs x - c.rhs) : c'.Holds y ↔ c.Holds x := by
+  cases c <;> cases c' <;>
+    first
+      | (cases hkind; done)
+      | (simp only [PolyConstraint.Holds, PolyConstraint.lhs, PolyConstraint.rhs] at h ⊢
+         grind)
+
+/-- A constraint holds at two assignments that agree on its keys.
+(`SpecSanity.holds_congr` is one direction of this.) -/
+theorem holds_congr (c : PolyConstraint) (x y : Assignment)
+    (h : ∀ var, var ∈ c.lhs → x var = y var) : c.Holds x ↔ c.Holds y :=
+  ⟨SpecSanity.holds_congr c x y h, SpecSanity.holds_congr c y x (fun var hvar => (h var hvar).symm)⟩
+
+/-- `NoWorse` read through `isMax`: a comparison of two values, in the
+direction of the objective. After this rewrite a proof that only moves both
+values by the same constant needs no case split on the objective. -/
+theorem noWorse_iff (obj : ObjectiveFunction) (x y : Assignment) :
+    obj.NoWorse x y
+      ↔ if isMax obj then obj.value y ≤ obj.value x else obj.value x ≤ obj.value y := by
+  cases obj <;> simp only [ObjectiveFunction.NoWorse, isMax, Bool.false_eq_true, ↓reduceIte]
+
+/-- `Beats` read through `isMax`: a strict comparison of a value with a bound,
+in the direction of the objective. The companion of `noWorse_iff` for
+unboundedness. -/
+theorem beats_iff (obj : ObjectiveFunction) (y : Assignment) (bound : SimplexNum) :
+    obj.Beats y bound ↔ if isMax obj then bound < obj.value y else obj.value y < bound := by
+  cases obj <;> simp only [ObjectiveFunction.Beats, isMax, Bool.false_eq_true, ↓reduceIte]
 
 end Linear.Simplex

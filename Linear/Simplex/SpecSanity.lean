@@ -119,16 +119,17 @@ theorem feasible_trivial (objs : List ObjectiveFunction) (x : Assignment)
   · simp at hc
 
 /-- A solver that always answers "infeasible" is not sound. -/
-theorem not_sound_alwaysInfeasible : ¬ Sound (fun _ _ _ => some ⟨none, []⟩) := by
+theorem not_sound_alwaysInfeasible : ¬ Sound (fun _ _ _ => some ⟨none, [], [], ∅⟩) := by
   intro h
-  exact h.infeasible emptyDomains [] [] ⟨none, []⟩ rfl rfl (fun _ => 0)
+  exact h.infeasible emptyDomains [] [] ⟨none, [], [], ∅⟩ rfl rfl (fun _ => 0)
     (feasible_trivial [] _ (by simp))
 
 def anySystem : FeasibleSystem := ⟨∅, [], [], 0⟩
 
 /-- A solver that always answers "unbounded" is not sound. -/
 theorem not_sound_alwaysUnbounded :
-    ¬ Sound (fun _ objs _ => some ⟨some anySystem, objs.map (⟨·, .unbounded⟩)⟩) := by
+    ¬ Sound
+      (fun _ objs _ => some ⟨some anySystem, objs.map (⟨·, .unbounded⟩), [], ∅⟩) := by
   intro h
   have hu := h.unbounded emptyDomains [.max ∅] [] _ rfl ⟨.max ∅, .unbounded⟩ (by simp) rfl
   obtain ⟨y, _, hb⟩ := hu 0
@@ -138,7 +139,7 @@ theorem not_sound_alwaysUnbounded :
   exact Rat.lt_irrefl hb
 
 /-- A solver that answers "feasible" but skips the objectives is not sound. -/
-theorem not_sound_noResults : ¬ Sound (fun _ _ _ => some ⟨some anySystem, []⟩) := by
+theorem not_sound_noResults : ¬ Sound (fun _ _ _ => some ⟨some anySystem, [], [], ∅⟩) := by
   intro h
   have := h.objectives emptyDomains [.max ∅] [] _ rfl rfl
   simp at this
@@ -168,18 +169,21 @@ def junkMap : VarLitMap := ((∅ : VarLitMap).insert 7 42).insert 99 (-1)
 def junkSolver : Solver := fun _ objs constraints =>
   match objs, constraints with
   | [.max o], [] =>
-    if o.isEmpty then some ⟨some junkSystem, [⟨.max o, .optimal junkMap⟩]⟩ else none
+    if o.isEmpty then
+      some ⟨some junkSystem, [⟨.max o, .optimal junkMap⟩], [], ∅⟩
+    else none
   | _, _ => none
 
 /-- What the junk solver says for "maximise nothing, subject to nothing". -/
 example :
-    junkSolver ⟨∅⟩ [.max ∅] [] = some ⟨some junkSystem, [⟨.max ∅, .optimal junkMap⟩]⟩ := rfl
+    junkSolver ⟨∅⟩ [.max ∅] []
+      = some ⟨some junkSystem, [⟨.max ∅, .optimal junkMap⟩], [], ∅⟩ := rfl
 
 theorem junkSolver_eq_some {domainMap : VarDomainMap} {objs : List ObjectiveFunction}
     {constraints : List PolyConstraint} {result : SimplexResult}
     (h : junkSolver domainMap objs constraints = some result) :
     ∃ o : VarLitMapSum, o.isEmpty ∧ objs = [.max o] ∧ constraints = [] ∧
-      result = ⟨some junkSystem, [⟨.max o, .optimal junkMap⟩]⟩ := by
+      result = ⟨some junkSystem, [⟨.max o, .optimal junkMap⟩], [], ∅⟩ := by
   unfold junkSolver at h
   split at h
   · split at h

@@ -86,11 +86,13 @@ theorem sound_and_monotone_never :
 /-- A solver that always answers "infeasible" at once terminates and is
 monotone. Only `sound` rejects it. -/
 theorem terminates_and_monotone_alwaysInfeasible :
-    Terminates (fun _ _ _ _ => some ⟨none, []⟩) ∧ FuelMonotone (fun _ _ _ _ => some ⟨none, []⟩) :=
+    Terminates (fun _ _ _ _ => some ⟨none, [], [], ∅⟩) ∧
+      FuelMonotone (fun _ _ _ _ => some ⟨none, [], [], ∅⟩) :=
   ⟨fun _ _ _ => ⟨0, _, rfl⟩, fun _ _ _ _ _ _ h _ => h⟩
 
 /-- So the solver that always answers "infeasible" is not `Correct`. -/
-theorem not_correct_alwaysInfeasible : ¬ Correct (fun _ _ _ _ => some ⟨none, []⟩) :=
+theorem not_correct_alwaysInfeasible :
+    ¬ Correct (fun _ _ _ _ => some ⟨none, [], [], ∅⟩) :=
   fun h => SpecSanity.not_sound_alwaysInfeasible (h.sound 0)
 
 /-! ## What a correct solver can be turned into without losing correctness
@@ -358,9 +360,10 @@ A toy fueled solver that needs fuel 3 and then answers "infeasible" (it is not
 sound; the point is only that the searches compute). -/
 
 /-- Needs fuel 3, then answers "infeasible". -/
-def toy : FueledSolver := fun fuel _ _ _ => if fuel < 3 then none else some ⟨none, []⟩
+def toy : FueledSolver :=
+  fun fuel _ _ _ => if fuel < 3 then none else some ⟨none, [], [], ∅⟩
 
-theorem toy_terminates : Terminates toy := fun _ _ _ => ⟨3, ⟨none, []⟩, rfl⟩
+theorem toy_terminates : Terminates toy := fun _ _ _ => ⟨3, ⟨none, [], [], ∅⟩, rfl⟩
 
 theorem toy_monotone : FuelMonotone toy := by
   intro d o c fuel fuel' result hr hle

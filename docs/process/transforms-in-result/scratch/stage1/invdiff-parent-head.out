@@ -1,0 +1,18 @@
+removed: 0 (0 generated auxiliaries not shown)
+added: 2 (0 generated auxiliaries not shown)
+  def      Linear.Simplex.SimplexResult.originalVars   [Linear.Simplex.Types]
+  def      Linear.Simplex.SimplexResult.transforms   [Linear.Simplex.Types]
+changed: 24 (11 generated auxiliaries not shown)
+  constructor Linear.Simplex.SimplexResult.mk   [Linear.Simplex.Types]  statement
+  def      Linear.Simplex.SpecSanity.junkSolver   [Linear.Simplex.SpecSanity]  value
+  theorem  Linear.Simplex.SpecSanity.junkSolver_eq_some   [Linear.Simplex.SpecSanity]  statement
+  theorem  Linear.Simplex.SpecSanity.not_sound_alwaysInfeasible   [Linear.Simplex.SpecSanity]  statement
+  theorem  Linear.Simplex.SpecSanity.not_sound_alwaysUnbounded   [Linear.Simplex.SpecSanity]  statement
+  theorem  Linear.Simplex.SpecSanity.not_sound_noResults   [Linear.Simplex.SpecSanity]  statement
+  theorem  Linear.Simplex.SpecTerminationSanity.not_correct_alwaysInfeasible   [Linear.Simplex.SpecTerminationSanity]  statement
+  theorem  Linear.Simplex.SpecTerminationSanity.terminates_and_monotone_alwaysInfeasible   [Linear.Simplex.SpecTerminationSanity]  statement
+  def      Linear.Simplex.SpecTerminationSanity.toy   [Linear.Simplex.SpecTerminationSanity]  value
+  theorem  Linear.Simplex.exists_reserved_twoPhaseSimplex_iff   [Linear.Simplex.Proofs.Sound]  statement
+  def      Linear.Simplex.instReprSimplexResult.repr   [Linear.Simplex.Types]  value
+  def      Linear.Simplex.twoPhaseSimplex   [Linear.Simplex.Solver.TwoPhase]  value
+  theorem  Linear.Simplex.twoPhaseSimplex_eq_ok_cases   [Linear.Simplex.Proofs.Sound]  statement

@@ -1,4 +1,5 @@
 import Std.Data.TreeMap
+import Std.Data.TreeSet
 
 /-!
 # Types
@@ -82,14 +83,6 @@ structure ObjectiveResult where
   outcome : OptimisationOutcome
   deriving Repr
 
-/-- Complete result of the two-phase simplex method. -/
-structure SimplexResult where
-  /-- The feasible system (`none` if infeasible). -/
-  feasibleSystem : Option FeasibleSystem
-  /-- Results for each objective (empty if infeasible). -/
-  objectiveResults : List ObjectiveResult
-  deriving Repr
-
 /-- A variable's bounds. `none` means no bound on that side. -/
 structure VarDomain where
   lowerBound : Option SimplexNum
@@ -117,6 +110,24 @@ inductive VarTransform where
   | split (originalVar posVar negVar : Var)
   /-- `var = value`. -/
   | fix (var : Var) (value : SimplexNum)
+  deriving Repr
+
+/-- Complete result of the two-phase simplex method: feasibility, the results
+for all requested objectives, and the two values that relate the feasible
+system to the problem as given. It is declared after `VarTransform`, which it
+mentions; the Haskell declares it after `ObjectiveResult`. -/
+structure SimplexResult where
+  /-- The feasible system (`none` if infeasible). It is in the transformed
+  variables, see `transforms`. -/
+  feasibleSystem : Option FeasibleSystem
+  /-- Results for each objective (empty if infeasible). -/
+  objectiveResults : List ObjectiveResult
+  /-- The variable transforms applied before solving, as `preprocess` returns
+  them. Present whether or not the problem is feasible. -/
+  transforms : List VarTransform
+  /-- The variables of the problem as given: `collectAllVars` of the objectives
+  and the constraints. Present whether or not the problem is feasible. -/
+  originalVars : Std.TreeSet Var
   deriving Repr
 
 /-- Why the solver gave no answer. The Haskell has no such type: `outOfFuel`

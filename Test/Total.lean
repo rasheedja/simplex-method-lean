@@ -58,7 +58,13 @@ namespace Linear.Simplex.Test
                                , { objectiveFunction := .min (varLitMap [(5, -1)])
                                    outcome := .optimal (varLitMap [(2, 1), (4, 1), (5, 1)]) }
                                , { objectiveFunction := .min (varLitMap [(5, 1)])
-                                   outcome := .optimal (varLitMap []) } ] }
+                                   outcome := .optimal (varLitMap []) } ]
+           transforms := [ .addUpperBound 1 10
+                         , .addUpperBound 2 10
+                         , .addUpperBound 3 10
+                         , .addUpperBound 4 10
+                         , .addUpperBound 5 10 ]
+           originalVars := varSet [1, 2, 3, 4, 5] }
 
 /-! ## Optimal -/
 
@@ -75,7 +81,9 @@ namespace Linear.Simplex.Test
                artificialVars := []
                objectiveVar := 3 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
-                                   outcome := .optimal (varLitMap [(1, 15)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 15)]) } ]
+           transforms := []
+           originalVars := varSet [1] }
 
 -- made-easy-p50-1 (`solver.ghci`): page 50, Max 3x1 + 5x2 with LEQ rows (spec 298)
 #guard
@@ -97,7 +105,9 @@ namespace Linear.Simplex.Test
                artificialVars := []
                objectiveVar := 7 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 3), (2, 5)])
-                                   outcome := .optimal (varLitMap [(1, 3), (2, 4)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 3), (2, 4)]) } ]
+           transforms := []
+           originalVars := varSet [1, 2] }
 
 -- polypaver-1 (`solver.ghci`): region [0, 2.5]^2, Min x1 (spec 689)
 #guard
@@ -127,7 +137,9 @@ namespace Linear.Simplex.Test
                objectiveVar := 12 }
            objectiveResults := [ { objectiveFunction := .min (varLitMap [(1, 1)])
                                    outcome := .optimal
-                                     (varLitMap [(1, 7 / 4), (2, 5 / 2), (3, 0)]) } ] }
+                                     (varLitMap [(1, 7 / 4), (2, 5 / 2), (3, 0)]) } ]
+           transforms := []
+           originalVars := varSet [1, 2, 3] }
 
 /-! ## Infeasible -/
 
@@ -137,7 +149,11 @@ namespace Linear.Simplex.Test
       (varDomainMap [(1, ⟨some 0, none⟩)])
       [.max (varLitMap [(1, 1)])]
       [.leq (varLitMap [(1, 1)]) 15, .geq (varLitMap [(1, 1)]) (1501 / 100)]
-    == { feasibleSystem := none, objectiveResults := [] }
+    ==
+         { feasibleSystem := none
+           objectiveResults := []
+           transforms := []
+           originalVars := varSet [1] }
 
 -- infeasible-4 (`solver.ghci`): x1 + x2 >= 2 and x1 + x2 <= 1 (spec 610)
 #guard
@@ -145,7 +161,11 @@ namespace Linear.Simplex.Test
       (varDomainMap [(1, ⟨some 0, none⟩), (2, ⟨some 0, none⟩)])
       [.min (varLitMap [(1, 1)])]
       [.geq (varLitMap [(1, 1), (2, 1)]) 2, .leq (varLitMap [(1, 1), (2, 1)]) 1]
-    == { feasibleSystem := none, objectiveResults := [] }
+    ==
+         { feasibleSystem := none
+           objectiveResults := []
+           transforms := []
+           originalVars := varSet [1, 2] }
 
 /-! ## Unbounded -/
 
@@ -170,7 +190,9 @@ namespace Linear.Simplex.Test
                artificialVars := [7, 8, 9, 10]
                objectiveVar := 11 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 3), (2, 5)])
-                                   outcome := .unbounded } ] }
+                                   outcome := .unbounded } ]
+           transforms := []
+           originalVars := varSet [1, 2] }
 
 /-! ## Artificial variables -/
 
@@ -192,7 +214,9 @@ namespace Linear.Simplex.Test
                objectiveVar := 7 }
            objectiveResults := [ { objectiveFunction := .min
                                      (varLitMap [(1, 1), (2, 1), (3, 2), (4, 1)])
-                                   outcome := .optimal (varLitMap [(3, 2), (4, 1)]) } ] }
+                                   outcome := .optimal (varLitMap [(3, 2), (4, 1)]) } ]
+           transforms := []
+           originalVars := varSet [1, 2, 3, 4] }
 
 -- two-phase-3 (`solver.ghci`): Max x1 - x2 + x3 with GEQ rows (spec 364)
 #guard
@@ -213,7 +237,9 @@ namespace Linear.Simplex.Test
                artificialVars := [7]
                objectiveVar := 8 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1), (2, -1), (3, 1)])
-                                   outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+           transforms := []
+           originalVars := varSet [1, 2, 3] }
 
 -- zero-objective-1 (`solver.ghci`): Max of the empty objective after artificial variables (spec 944)
 #guard
@@ -228,7 +254,9 @@ namespace Linear.Simplex.Test
                artificialVars := [3]
                objectiveVar := 4 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [])
-                                   outcome := .optimal (varLitMap [(1, 1)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 1)]) } ]
+           transforms := []
+           originalVars := varSet [1] }
 
 /-! ## Several objectives, and none -/
 
@@ -258,7 +286,9 @@ namespace Linear.Simplex.Test
                                , { objectiveFunction := .min (varLitMap [(2, 1)])
                                    outcome := .optimal (varLitMap [(1, 1), (2, 1)]) }
                                , { objectiveFunction := .max (varLitMap [(2, 1)])
-                                   outcome := .optimal (varLitMap [(1, 1), (2, 1)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 1), (2, 1)]) } ]
+           transforms := [.shift 1 4 1, .addUpperBound 1 2, .shift 2 3 1, .addUpperBound 2 2]
+           originalVars := varSet [1, 2] }
 
 -- objectives-1 (`solver.ghci`): two objectives over one feasible region (spec 2831)
 #guard
@@ -280,7 +310,9 @@ namespace Linear.Simplex.Test
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
                                    outcome := .optimal (varLitMap [(1, 6)]) }
                                , { objectiveFunction := .max (varLitMap [(2, 1)])
-                                   outcome := .optimal (varLitMap [(2, 8)]) } ] }
+                                   outcome := .optimal (varLitMap [(2, 8)]) } ]
+           transforms := []
+           originalVars := varSet [1, 2] }
 
 -- objectives-5 (`solver.ghci`): an unbounded objective among others (spec 2891)
 #guard
@@ -294,7 +326,9 @@ namespace Linear.Simplex.Test
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
                                    outcome := .unbounded }
                                , { objectiveFunction := .min (varLitMap [(1, 1)])
-                                   outcome := .optimal (varLitMap []) } ] }
+                                   outcome := .optimal (varLitMap []) } ]
+           transforms := []
+           originalVars := varSet [1] }
 
 -- objectives-2 (`solver.ghci`): an empty objective list (spec 2853)
 #guard
@@ -305,7 +339,9 @@ namespace Linear.Simplex.Test
                slackVars := [2]
                artificialVars := []
                objectiveVar := 3 }
-           objectiveResults := [] }
+           objectiveResults := []
+           transforms := []
+           originalVars := varSet [1] }
 
 -- empty-7 (`solver.ghci`): no objectives, no constraints, no domains
 #guard
@@ -313,7 +349,9 @@ namespace Linear.Simplex.Test
     ==
          { feasibleSystem := some
              { dict := dict [], slackVars := [], artificialVars := [], objectiveVar := 1 }
-           objectiveResults := [] }
+           objectiveResults := []
+           transforms := []
+           originalVars := varSet [] }
 
 /-! ## The transforms: shift, split, fix, upper bound, and all at once -/
 
@@ -330,7 +368,9 @@ namespace Linear.Simplex.Test
                artificialVars := []
                objectiveVar := 4 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
-                                   outcome := .optimal (varLitMap [(1, 10)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 10)]) } ]
+           transforms := [.shift 1 2 (-5)]
+           originalVars := varSet [1] }
 
 -- split-1 (`solver.ghci`): an unbounded variable in a box, Max (spec 1197)
 #guard
@@ -346,7 +386,9 @@ namespace Linear.Simplex.Test
                artificialVars := []
                objectiveVar := 6 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
-                                   outcome := .optimal (varLitMap [(1, 10)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 10)]) } ]
+           transforms := [.split 1 2 3]
+           originalVars := varSet [1] }
 
 -- fix-1 (`solver.ghci`): a fixed variable is substituted out (spec 1354)
 #guard
@@ -361,7 +403,9 @@ namespace Linear.Simplex.Test
                artificialVars := []
                objectiveVar := 5 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
-                                   outcome := .optimal (varLitMap [(1, 4), (2, 1)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 4), (2, 1)]) } ]
+           transforms := [.addUpperBound 1 10, .fix 2 1]
+           originalVars := varSet [1, 2] }
 
 -- upper-3 (`solver.ghci`): a non-negative variable and one with only an upper bound (spec 1336)
 #guard
@@ -378,7 +422,9 @@ namespace Linear.Simplex.Test
                artificialVars := []
                objectiveVar := 7 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1), (2, 1)])
-                                   outcome := .optimal (varLitMap [(1, 20), (2, 0)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 20), (2, 0)]) } ]
+           transforms := [.split 2 3 4, .addUpperBound 2 10]
+           originalVars := varSet [1, 2] }
 
 -- mixed-6 (`solver.ghci`): every transform at once: fix, shift, split, upper bound, non-negative
 #guard
@@ -417,11 +463,14 @@ namespace Linear.Simplex.Test
                                , { objectiveFunction := .min (varLitMap [(2, 1), (3, -2), (6, 3)])
                                    outcome := .optimal
                                      (varLitMap
-                                        [ (1, 2)
-                                        , (2, -1)
-                                        , (3, 6)
-                                        , (4, 4)
-                                        , (5, 1 / 2)
-                                        , (6, -1) ]) } ] }
+                                        [(1, 2), (2, -1), (3, 6), (4, 4), (5, 1 / 2), (6, -1)]) } ]
+           transforms := [ .fix 1 2
+                         , .shift 2 12 (-1)
+                         , .addUpperBound 2 4
+                         , .split 3 10 11
+                         , .addUpperBound 3 6
+                         , .shift 5 9 (1 / 2)
+                         , .split 6 7 8 ]
+           originalVars := varSet [1, 2, 3, 4, 5, 6] }
 
 end Linear.Simplex.Test

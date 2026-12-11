@@ -144,7 +144,8 @@ variable {dm : VarDomainMap} {objs : List ObjectiveFunction} {cs : List PolyCons
 /-- **`twoPhaseSimplex`, taken apart.** With the three results of `preprocess`
 named, a run answers in exactly two ways: phase one says "infeasible", or
 phase one gives a feasible system and every objective pair is optimised over
-it. A run fails exactly when phase one fails or the optimisation of the
+it. Either way the result holds the transforms and the variables of the
+problem. A run fails exactly when phase one fails or the optimisation of the
 objective pairs does. The set of reserved ids is fixed by the problem before
 the fuel is chosen, and it holds every key of every transformed objective.
 This is the only place outside `Proofs/Fuel.lean` where `twoPhaseSimplex` is
@@ -155,10 +156,18 @@ theorem exists_reserved_twoPhaseSimplex_iff
       (∀ (fuel : Nat) (result : SimplexResult),
         twoPhaseSimplex fuel dm objs cs = .ok result ↔
           (findFeasibleSolutionReserving fuel reserved tCs = .ok none ∧
-            result = { feasibleSystem := none, objectiveResults := [] }) ∨
+            result =
+              { feasibleSystem := none
+                objectiveResults := []
+                transforms := ts
+                originalVars := collectAllVars objs cs }) ∨
           ∃ fs rs, findFeasibleSolutionReserving fuel reserved tCs = .ok (some fs) ∧
             optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = .ok rs ∧
-            result = { feasibleSystem := some fs, objectiveResults := rs }) ∧
+            result =
+              { feasibleSystem := some fs
+                objectiveResults := rs
+                transforms := ts
+                originalVars := collectAllVars objs cs }) ∧
       ∀ (fuel : Nat) (err : SolverError),
         twoPhaseSimplex fuel dm objs cs = .error err ↔
           findFeasibleSolutionReserving fuel reserved tCs = .error err ∨
@@ -269,16 +278,25 @@ variable {fuel : Nat} {dm : VarDomainMap} {objs : List ObjectiveFunction}
 
 /-- **A run that answers**, with what phase one says about its answer: either
 "infeasible", or a feasible system that represents the transformed
-constraints, and the results of optimising every objective pair over it. -/
+constraints, and the results of optimising every objective pair over it. In
+both cases the result holds the transforms and the variables of the problem. -/
 theorem twoPhaseSimplex_eq_ok_cases (h : twoPhaseSimplex fuel dm objs cs = .ok result) :
     ∃ tObjs tCs ts reserved,
       preprocess (collectAllVars objs cs) objs dm cs = (tObjs, tCs, ts) ∧
       (∀ o ∈ tObjs, ∀ v, v ∈ o.objective → v ∈ reserved) ∧
       ((findFeasibleSolutionReserving fuel reserved tCs = .ok none ∧
-          result = { feasibleSystem := none, objectiveResults := [] }) ∨
+          result =
+            { feasibleSystem := none
+              objectiveResults := []
+              transforms := ts
+              originalVars := collectAllVars objs cs }) ∨
         ∃ fs rs, fs.Represents reserved tCs ∧
           optimizeAllObjectives fuel (collectAllVars objs cs) ts fs (objs.zip tObjs) = .ok rs ∧
-          result = { feasibleSystem := some fs, objectiveResults := rs }) := by
+          result =
+            { feasibleSystem := some fs
+              objectiveResults := rs
+              transforms := ts
+              originalVars := collectAllVars objs cs }) := by
   obtain ⟨⟨tObjs, tCs, ts⟩, hpre⟩ :
       ∃ p, preprocess (collectAllVars objs cs) objs dm cs = p := ⟨_, rfl⟩
   obtain ⟨reserved, hres, hiff, -⟩ := exists_reserved_twoPhaseSimplex_iff hpre

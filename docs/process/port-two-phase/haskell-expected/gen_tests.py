@@ -471,6 +471,8 @@ def render(node, type_, atom=False):
             [
                 ("feasibleSystem", render(fields["feasibleSystem"], M(FEASIBLE))),
                 ("objectiveResults", render(fields["objectiveResults"], L(OBJECTIVE_RESULT))),
+                ("transforms", render(fields["transforms"], L(TRANSFORM))),
+                ("originalVars", render(fields["originalVars"], VAR_SET)),
             ]
         )
     if type_ == TRANSFORM:

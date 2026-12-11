@@ -1,0 +1,16 @@
+grep -c '<H4>' README.md: 0
+grep -rl '<H4>' over Linear Test README.md Linear.lean Test.lean docs/process/port-two-phase/haskell-expected: 0 files
+hash in README.md: `59b3d1a` of https://github.com/rasheedja/simplex-method (branch
+head of feat/transforms-in-result in hs-followups: 59b3d1a
+remote branches that contain 59b3d1a: 0
+commits from 2da3c6f to 59b3d1a: 9
+docs/process/transforms-in-result/ tracked files: 8
+first lean block of README.md: 15 lines; occurs in Test/Total.lean 1 time(s), followed by a blank line: True
+the comment above it in Test/Total.lean: -- simple-1 (`solver.ghci`): Max x1 with x1 <= 15 (spec 547)
+second lean block equals Test/Readme.lean: True
+guards: 343 + 77 = 420 (README: 420 = 343 + 77); Test/Total.lean 20 (README: 20)
+recorded runs: 317 blocks in port-two-phase + 77 in port-algorithm = 394 (README: 394); fuel.out blocks: 8 (README: 8); 343 - 317 = 26 (README: 26)
+def varSet in Test/Support.lean: True
+def varDomainMap in Test/Support.lean: True
+def varLitMap in Test/Support.lean: True
+def dict in Test/Support.lean: True

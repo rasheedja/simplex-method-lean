@@ -1,0 +1,4 @@
+MutVarsTwoPhase.lean: 343 guards, errors from Lean: 137
+MutTransformsTwoPhase.lean: 343 guards, errors from Lean: 137
+MutVarsTotal.lean: 20 guards, errors from Lean: 20
+MutTransformsTotal.lean: 20 guards, errors from Lean: 20

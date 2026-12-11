@@ -1,0 +1,11 @@
+Linear/Simplex/SpecSanity.lean: SimplexResult constructions in the file of HEAD at lines [122, 124, 131, 141, 171, 176, 182]; the plan lists [122, 124, 131, 141, 171, 176, 182]: same
+  occurrences of ', [], ∅⟩' in the edited file: 7; in the file of HEAD: 0
+  edited file without ', [], ∅' equals the file of HEAD up to white space: True
+  7 lines removed, 11 added; each is a line of the plan's diff: True
+  added lines over 100 columns: 0
+Linear/Simplex/SpecTerminationSanity.lean: SimplexResult constructions in the file of HEAD at lines [89, 89, 93, 361, 363]; the plan lists [89, 89, 93, 361, 363]: same
+  occurrences of ', [], ∅⟩' in the edited file: 5; in the file of HEAD: 0
+  edited file without ', [], ∅' equals the file of HEAD up to white space: True
+  4 lines removed, 7 added; each is a line of the plan's diff: True
+  added lines over 100 columns: 0
+constructions in all: 12

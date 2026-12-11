@@ -5,14 +5,15 @@ machine-checked proof that every answer it gives is true and that it always
 gives one.
 
 The solver mirrors the Haskell library `simplex-method` as it is at commit
-`dc67b06` of https://github.com/rasheedja/simplex-method (branch
-`fix/reject-clashing-objective`, not yet merged when this was written). It
+`59b3d1a` of https://github.com/rasheedja/simplex-method (branch
+`feat/transforms-in-result`, not yet merged when this was written). It
 was ported from commit `2da3c6f` (pull request #46); changes made to the
 Haskell solver since then are made here too, and `docs/process/followups/`
-records them. It ports the modules `Linear.Simplex.Types`,
-`Linear.Simplex.Util` and `Linear.Simplex.Solver.TwoPhase`, function for
-function, without the logging. The fourth module, the pretty-printer
-`Linear.Simplex.Prettify`, is not ported.
+and `docs/process/transforms-in-result/` record them. It ports the modules
+`Linear.Simplex.Types`, `Linear.Simplex.Util` and
+`Linear.Simplex.Solver.TwoPhase`, function for function, without the logging.
+The fourth module, the pretty-printer `Linear.Simplex.Prettify`, is not
+ported.
 
 The proofs are about the Lean code. That the Lean code behaves like the
 Haskell is tested, not proved; see "Agreement with the Haskell library".
@@ -39,7 +40,9 @@ This is one of the tests of `Test/Total.lean`: maximise `x1` subject to
                artificialVars := []
                objectiveVar := 3 }
            objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
-                                   outcome := .optimal (varLitMap [(1, 15)]) } ] }
+                                   outcome := .optimal (varLitMap [(1, 15)]) } ]
+           transforms := []
+           originalVars := varSet [1] }
 ```
 
 How to read it:
@@ -54,11 +57,14 @@ How to read it:
   absent from the point is 0.
 - `feasibleSystem` is `none` when the problem is infeasible. When it is
   `some`, its contents describe the solver's internal problem, not yours.
-- `varDomainMap`, `varLitMap` and `dict` are helpers of `Test/Support.lean`
-  that build the maps from lists. That file also derives the `BEq` instances
-  that `==` uses. They are not part of the library: to run this guard in a
-  file of your own, add `import Test.Support` and
-  `open Linear.Simplex Linear.Simplex.Test`.
+- `transforms` and `originalVars` relate that internal problem to yours: the
+  changes of variables the solver made (none here), and the variables your
+  problem mentions. Both are there for an infeasible problem too.
+- `varDomainMap`, `varLitMap`, `dict` and `varSet` are helpers of
+  `Test/Support.lean` that build the maps and the set from lists. That file
+  also derives the `BEq` instances that `==` uses. They are not part of the
+  library: to run this guard in a file of your own, add `import Test.Support`
+  and `open Linear.Simplex Linear.Simplex.Test`.
 
 With `import Linear` alone, write the maps with `Std.TreeMap.ofList` and give
 the type of the entries (a bare `[(1, 1)]` is read as pairs of `Nat`), and
@@ -147,8 +153,9 @@ table, and `docs/process/proof-total/axioms.out` is its output.
   termination and says nothing about running time.
 - **Which optimal point.** When several points are optimal, nothing says
   which one is reported.
-- **The contents of `feasibleSystem`.** Nothing is claimed about it beyond
-  whether it is `none` or `some`.
+- **The contents of `feasibleSystem`.** `Sound` claims nothing about it beyond
+  whether it is `none` or `some`, and nothing about `transforms` and
+  `originalVars`.
 - **Agreement with the Haskell library.** It is tested; see the next section.
 
 ## Agreement with the Haskell library
@@ -198,7 +205,8 @@ To believe the end result you have to read and agree with:
 - `Linear/Simplex/Spec.lean` and `Linear/Simplex/SpecTermination.lean`, which
   say what the theorems mean;
 - `Linear/Simplex/Types.lean`, the types the specification is written with.
-  They are built on `Rat` and `Std.TreeMap` of Lean's standard library.
+  They are built on `Rat`, `Std.TreeMap` and `Std.TreeSet` of Lean's standard
+  library.
 
 And you have to trust:
 

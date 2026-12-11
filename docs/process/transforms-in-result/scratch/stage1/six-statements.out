@@ -1,0 +1,6 @@
+same line in parent and head | Linear.Simplex.Proofs.Sound Linear.Simplex.solve_sound theorem 16437214763332157937 -
+same line in parent and head | Linear.Simplex.Proofs.Termination Linear.Simplex.solve_correct theorem 9165967272116367882 -
+same line in parent and head | Linear.Simplex.Solver.Total Linear.Simplex.twoPhaseSimplexTotal_sound theorem 15533589556630650000 -
+same line in parent and head | Linear.Simplex.Solver.Total Linear.Simplex.twoPhaseSimplexTotal_agrees theorem 2928806155979778020 -
+same line in parent and head | Linear.Simplex.Solver.Total Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok theorem 12975115952404067798 -
+same line in parent and head | Linear.Simplex.Proofs.Termination Linear.Simplex.twoPhaseSimplex_error theorem 16915993064259489969 -

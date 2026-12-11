@@ -705,12 +705,18 @@ def optimizeAllObjectives (fuel : Nat) (originalVars : Std.TreeSet Var)
 Variables not in the `VarDomainMap` are unbounded. The necessary
 transformations are applied before solving and unapplied after.
 
-The result holds the feasible system (`none` if infeasible) and the result for
-each objective function (empty if infeasible). -/
+The result holds the feasible system (`none` if infeasible), the result for
+each objective function (empty if infeasible), and the transforms that were
+applied with the variables of the system as given. With these two, a further
+objective can be optimised over the feasible system: apply the transforms to it
+with `applyTransformToObjective`, call `optimizeFeasibleSystem`, and map the
+outcome back with `postprocess`. The further objective may mention only
+variables of `originalVars`: with any other variable the answer can be wrong. -/
 def twoPhaseSimplex (fuel : Nat) (domainMap : VarDomainMap) (objFunctions : List ObjectiveFunction)
     (constraints : List PolyConstraint) : Except SolverError SimplexResult := do
   -- The original variables are needed both to generate the transforms and to
-  -- filter the results afterwards.
+  -- filter the results afterwards. They are returned in the result with the
+  -- transforms, for a caller who optimises a further objective.
   let originalVars := collectAllVars objFunctions constraints
   let (transformedObjs, transformedConstraints, transforms) :=
     preprocess originalVars objFunctions domainMap constraints
@@ -729,12 +735,21 @@ def twoPhaseSimplex (fuel : Nat) (domainMap : VarDomainMap) (objFunctions : List
   let mFeasibleSystem ←
     findFeasibleSolutionReserving fuel (objectiveVars ∪ fixedVars) transformedConstraints
   match mFeasibleSystem with
-  | none => pure { feasibleSystem := none, objectiveResults := [] }
+  | none =>
+    pure
+      { feasibleSystem := none
+        objectiveResults := []
+        transforms := transforms
+        originalVars := originalVars }
   | some feasibleSystem =>
     let objResults ←
       optimizeAllObjectives fuel originalVars transforms feasibleSystem
         (objFunctions.zip transformedObjs)
-    pure { feasibleSystem := some feasibleSystem, objectiveResults := objResults }
+    pure
+      { feasibleSystem := some feasibleSystem
+        objectiveResults := objResults
+        transforms := transforms
+        originalVars := originalVars }
 
 /-- `twoPhaseSimplex` as a `Solver`: an error, whether out of fuel or an
 "impossible" state, is "no answer". -/

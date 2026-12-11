@@ -96,6 +96,7 @@ write the guards and run them:
 
 ```
 python3 Test/haskell-expected/two-phase/gen_tests.py
+python3 Test/gen_total_tests.py
 nix develop -c lake build Test
 ```
 

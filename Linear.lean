@@ -27,3 +27,4 @@ import Linear.Simplex.Proofs.Sound
 import Linear.Simplex.Proofs.Termination
 import Linear.Simplex.Proofs.Bland
 import Linear.Simplex.Proofs.SimplexPivotTermination
+import Linear.Simplex.Solver.Total

@@ -1,2 +1,3 @@
 Test/haskell-expected/**/*.out linguist-generated
 Test/TwoPhase.lean linguist-generated
+Test/Total.lean linguist-generated

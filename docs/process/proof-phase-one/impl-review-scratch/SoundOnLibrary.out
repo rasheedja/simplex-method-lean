@@ -1,0 +1,9 @@
+'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.terminates_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct_of_simplexPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.optimizeFeasibleSystem_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplex_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+nix develop -c lake env lean SoundOnLibrary.lean  0.91s user 0.32s system 93% cpu 1.309 total

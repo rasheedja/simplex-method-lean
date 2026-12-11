@@ -1,0 +1,84 @@
+======== scratch/All.lean (before Part 6) against the library
+MISSING   PolyConstraint.holds_congr
+MISSING   exists_nonnegSolution_of_nonneg_on
+DIFFERENT mem_ofList_iff (MapLemmas.lean)
+    source : theorem mem_ofList_iff {a : Var} : a ∈ (TreeSet.ofList arts : TreeSet Var) ↔ a ∈ arts
+    library: theorem mem_ofList_iff {l : List Var} {a : Var} : a ∈ (TreeSet.ofList l : TreeSet Var) ↔ a ∈ l
+DIFFERENT foldlM_eq_ok_of_forall_mem (ExceptLemmas.lean)
+    source : theorem foldlM_eq_ok_of_forall_mem {ε α β : Type} {f : β → α → Except ε β} (P : β → Prop) (Q : α → β → Prop) {xs : List α} {b : β} (h0 : P b) (hstep : ∀ b x, x ∈ xs → P b → ∃ b', f b x = .ok b' ∧ P b' ∧ Q x b' ∧ ∀ y ∈ xs, Q y b → Q y b') : ∃ r, xs.foldlM f b = .ok r ∧ P r ∧ ∀ x ∈ xs, Q x r
+    library: theorem foldlM_eq_ok_of_forall_mem {f : β → α → Except ε β} (P : β → Prop) (Q : α → β → Prop) {xs : List α} {b : β} (h0 : P b) (hstep : ∀ b x, x ∈ xs → P b → ∃ b', f b x = .ok b' ∧ P b' ∧ Q x b' ∧ ∀ y ∈ xs, Q y b → Q y b') : ∃ r, xs.foldlM f b = .ok r ∧ P r ∧ ∀ x ∈ xs, Q x r
+MISSING   foldlM_eq_ok_forall_mem
+DIFFERENT phaseOneFinish_error (PhaseOneFinish.lean)
+    source : theorem phaseOneFinish_error (h : IsPhaseOneStart reserved cs start) {err : SolverError} (hrun : phaseOneFinish fuel start = .error err) : err = .outOfFuel
+    library: theorem phaseOneFinish_error (h : IsPhaseOneStart reserved cs start) {err : SolverError} (hrun : phaseOneFinish fuel start = .error err) : err = .outOfFuel ∧ simplexPivot fuel start.objectiveVar (phase1System start) = .error .outOfFuel
+MISSING   SimplifyFacts
+MISSING   StartFacts
+DIFFERENT runPhaseOne_some (PhaseOne.lean)
+    source : theorem runPhaseOne_some (A : StartFacts) (hcs : contradictingConstantConstraints cs = []) {fs : FeasibleSystem} (h : runPhaseOne fuel reserved cs = .ok (some fs)) : fs.Represents reserved cs
+    library: theorem runPhaseOne_some (hcs : contradictingConstantConstraints cs = []) {fs : FeasibleSystem} (h : runPhaseOne fuel reserved cs = .ok (some fs)) : fs.Represents reserved cs
+DIFFERENT runPhaseOne_none (PhaseOne.lean)
+    source : theorem runPhaseOne_none (A : StartFacts) (hcs : contradictingConstantConstraints cs = []) (h : runPhaseOne fuel reserved cs = .ok none) (y : Assignment) : ¬ NonnegSolution cs y
+    library: theorem runPhaseOne_none (hcs : contradictingConstantConstraints cs = []) (h : runPhaseOne fuel reserved cs = .ok none) (y : Assignment) : ¬ NonnegSolution cs y
+DIFFERENT runPhaseOne_error (PhaseOne.lean)
+    source : theorem runPhaseOne_error (A : StartFacts) (hcs : contradictingConstantConstraints cs = []) {err : SolverError} (h : runPhaseOne fuel reserved cs = .error err) : err = .outOfFuel
+    library: theorem runPhaseOne_error (hcs : contradictingConstantConstraints cs = []) {err : SolverError} (h : runPhaseOne fuel reserved cs = .error err) : err = .outOfFuel
+DIFFERENT findFeasibleSolutionReserving_none (PhaseOne.lean)
+    source : theorem findFeasibleSolutionReserving_none (S : SimplifyFacts) (A : StartFacts) (h : findFeasibleSolutionReserving fuel reserved cs = .ok none) (y : Assignment) : ¬ NonnegSolution cs y
+    library: theorem findFeasibleSolutionReserving_none (h : findFeasibleSolutionReserving fuel reserved cs = .ok none) (y : Assignment) : ¬ NonnegSolution cs y
+DIFFERENT findFeasibleSolutionReserving_some (PhaseOne.lean)
+    source : theorem findFeasibleSolutionReserving_some (A : StartFacts) {fs : FeasibleSystem} (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) : fs.Represents reserved cs
+    library: theorem findFeasibleSolutionReserving_some {fs : FeasibleSystem} (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) : fs.Represents reserved cs
+DIFFERENT findFeasibleSolutionReserving_objective_mem_iff (PhaseOne.lean)
+    source : theorem findFeasibleSolutionReserving_objective_mem_iff (A : StartFacts) {fs : FeasibleSystem} (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) : fs.objectiveVar ∈ fs.dict ↔ fs.artificialVars ≠ []
+    library: theorem findFeasibleSolutionReserving_objective_mem_iff {fs : FeasibleSystem} (h : findFeasibleSolutionReserving fuel reserved cs = .ok (some fs)) : fs.objectiveVar ∈ fs.dict ↔ fs.artificialVars ≠ []
+DIFFERENT findFeasibleSolutionReserving_error (PhaseOne.lean)
+    source : theorem findFeasibleSolutionReserving_error (A : StartFacts) {err : SolverError} (h : findFeasibleSolutionReserving fuel reserved cs = .error err) : err = .outOfFuel
+    library: theorem findFeasibleSolutionReserving_error {err : SolverError} (h : findFeasibleSolutionReserving fuel reserved cs = .error err) : err = .outOfFuel
+DIFFERENT pairwise_forall_mem (PhaseOneStart.lean)
+    source : theorem pairwise_forall_mem {α : Type} {R : α → α → Prop} (hsymm : ∀ a b, R a b → R b a) {l : List α} (h : l.Pairwise R) {a b : α} (ha : a ∈ l) (hb : b ∈ l) : a = b ∨ R a b
+    library: theorem pairwise_forall_mem {α : Type u} {R : α → α → Prop} (hsymm : ∀ a b, R a b → R b a) {l : List α} (h : l.Pairwise R) {a b : α} (ha : a ∈ l) (hb : b ∈ l) : a = b ∨ R a b
+DIFFERENT phaseOneStart_ok (PhaseOneStart.lean)
+    source : theorem phaseOneStart_ok (S : SimplifyFacts) (reserved : TreeSet Var) (cs : List PolyConstraint) : ∃ start, phaseOneStart reserved cs = .ok start
+    library: theorem phaseOneStart_ok (reserved : TreeSet Var) (cs : List PolyConstraint) : ∃ start, phaseOneStart reserved cs = .ok start
+DIFFERENT phaseOneStart_spec (PhaseOneStart.lean)
+    source : theorem phaseOneStart_spec (S : SimplifyFacts) {start : FeasibleSystem} (hcs : contradictingConstantConstraints cs = []) (h : phaseOneStart reserved cs = .ok start) : IsPhaseOneStart reserved cs start
+    library: theorem phaseOneStart_spec {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem} (hcs : contradictingConstantConstraints cs = []) (h : phaseOneStart reserved cs = .ok start) : IsPhaseOneStart reserved cs start
+MISSING   startFacts
+MISSING   main_none
+MISSING   main_some
+MISSING   main_error
+-- 85 same, 13 different, 9 missing, of 107
+======== plan.md Lean blocks against the library
+DIFFERENT not_holds_of_contradictingConstantConstraints_ne_nil (SimplifySystem.lean)
+    source : theorem not_holds_of_contradictingConstantConstraints_ne_nil {constraints : List PolyConstraint} (h : contradictingConstantConstraints constraints ≠ []) (x : Assignment) : ¬ ∀ c ∈ constraints, c.Holds x
+    library: theorem not_holds_of_contradictingConstantConstraints_ne_nil {constraints : List PolyConstraint} (h : contradictingConstantConstraints constraints ≠ []) (x : Assignment) : ¬∀ c ∈ constraints, c.Holds x
+DIFFERENT mem_lhs_of_mem_variableConstraints (SimplifySystem.lean)
+    source : theorem mem_lhs_of_mem_variableConstraints {constraints : List PolyConstraint} {c : PolyConstraint} {v : Var} (h : c ∈ (simplifySystem constraints).filter (fun c => !isConstantConstraint c)) (hv : v ∈ c.lhs) : ∃ c' ∈ constraints, v ∈ c'.lhs def NonnegSolution (cs : List PolyConstraint) (y : Assignment) : Prop
+    library: theorem mem_lhs_of_mem_variableConstraints {constraints : List PolyConstraint} {c : PolyConstraint} {v : Var} (h : c ∈ (simplifySystem constraints).filter (fun c => !isConstantConstraint c)) (hv : v ∈ c.lhs) : ∃ c' ∈ constraints, v ∈ c'.lhs
+MISSING   holds_congr
+DIFFERENT foldlM_eq_ok_of_forall_mem (ExceptLemmas.lean)
+    source : theorem foldlM_eq_ok_of_forall_mem {ε α β : Type} {f : β → α → Except ε β} (P : β → Prop) (Q : α → β → Prop) {xs : List α} {b : β} (h0 : P b) (hstep : ∀ b x, x ∈ xs → P b → ∃ b', f b x = .ok b' ∧ P b' ∧ Q x b' ∧ ∀ y ∈ xs, Q y b → Q y b') : ∃ r, xs.foldlM f b = .ok r ∧ P r ∧ ∀ x ∈ xs, Q x r
+    library: theorem foldlM_eq_ok_of_forall_mem {f : β → α → Except ε β} (P : β → Prop) (Q : α → β → Prop) {xs : List α} {b : β} (h0 : P b) (hstep : ∀ b x, x ∈ xs → P b → ∃ b', f b x = .ok b' ∧ P b' ∧ Q x b' ∧ ∀ y ∈ xs, Q y b → Q y b') : ∃ r, xs.foldlM f b = .ok r ∧ P r ∧ ∀ x ∈ xs, Q x r
+DIFFERENT pairwise_forall_mem (PhaseOneStart.lean)
+    source : theorem pairwise_forall_mem {α : Type} {R : α → α → Prop} (hsymm : ∀ a b, R a b → R b a) {l : List α} (h : l.Pairwise R) {a b : α} (ha : a ∈ l) (hb : b ∈ l) : a = b ∨ R a b
+    library: theorem pairwise_forall_mem {α : Type u} {R : α → α → Prop} (hsymm : ∀ a b, R a b → R b a) {l : List α} (h : l.Pairwise R) {a b : α} (ha : a ∈ l) (hb : b ∈ l) : a = b ∨ R a b
+DIFFERENT mem_ofList_iff (MapLemmas.lean)
+    source : theorem mem_ofList_iff {a : Var} : a ∈ (TreeSet.ofList arts : TreeSet Var) ↔ a ∈ arts
+    library: theorem mem_ofList_iff {l : List Var} {a : Var} : a ∈ (TreeSet.ofList l : TreeSet Var) ↔ a ∈ l
+DIFFERENT phaseOneStart_eq_ok (PhaseOneStart.lean)
+    source : theorem phaseOneStart_eq_ok {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem} : phaseOneStart reserved cs = .ok start ↔ ∃ m' built, mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow (((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation ((reserved ∪ collectAllVars [] cs).max?.getD 0) ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2.filterMap (fun e => e.1)).reverse.max?.getD ((reserved ∪ collectAllVars [] cs).max?.getD 0)) (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation ((reserved ∪ collectAllVars [] cs).max?.getD 0) ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2 = .ok (m', built) ∧ start = { dict := tableauInDictionaryForm (tableauOf built) slackVars
+    library: theorem phaseOneStart_eq_ok {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem} : phaseOneStart reserved cs = .ok start ↔ ∃ m' built, mapAccumLM runPhaseOne.systemWithArtificialVars.toTableauRow (((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation ((reserved ∪ collectAllVars [] cs).max?.getD 0) ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2.filterMap (fun e => e.1)).reverse.max?.getD ((reserved ∪ collectAllVars [] cs).max?.getD 0)) (mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation ((reserved ∪ collectAllVars [] cs).max?.getD 0) ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2 = .ok (m', built) ∧ start = { dict := tableauInDictionaryForm (tableauOf built) slackVars := ((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation ((reserved ∪ collectAllVars [] cs).max?.getD 0) ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2.filterMap (fun e => e.1)).reverse artificialVars := built.filterMap (fun t => t.2.1) objectiveVar := (built.filterMap (fun t => t.2.1)).max?.getD (((mapAccumL runPhaseOne.systemInStandardForm.toStandardEquation ((reserved ∪ collectAllVars [] cs).max?.getD 0) ((simplifySystem cs).filter (fun c => !isConstantConstraint c))).2.filterMap (fun e => e.1)).reverse.max?.getD ((reserved ∪ collectAllVars [] cs).max?.getD 0)) + 1 }
+DIFFERENT phaseOneStart_spec (PhaseOneStart.lean)
+    source : theorem phaseOneStart_spec {start : FeasibleSystem} (hcs : contradictingConstantConstraints cs = []) (h : phaseOneStart reserved cs = .ok start) : IsPhaseOneStart reserved cs start
+    library: theorem phaseOneStart_spec {reserved : TreeSet Var} {cs : List PolyConstraint} {start : FeasibleSystem} (hcs : contradictingConstantConstraints cs = []) (h : phaseOneStart reserved cs = .ok start) : IsPhaseOneStart reserved cs start
+DIFFERENT phaseOneFinish_error (PhaseOneFinish.lean)
+    source : theorem phaseOneFinish_error (h : IsPhaseOneStart reserved cs start) {err : SolverError} (hrun : phaseOneFinish fuel start = .error err) : err = .outOfFuel
+    library: theorem phaseOneFinish_error (h : IsPhaseOneStart reserved cs start) {err : SolverError} (hrun : phaseOneFinish fuel start = .error err) : err = .outOfFuel ∧ simplexPivot fuel start.objectiveVar (phase1System start) = .error .outOfFuel
+-- 91 same, 8 different, 1 missing, of 100
+======== plan-review-round1.md Lean blocks against the library
+MISSING   simplifyFacts
+MISSING   phaseShape
+MISSING   value_phase2ObjectiveRow
+MISSING   phaseTwo_optimal
+MISSING   phaseTwo_unbounded
+-- 3 same, 0 different, 5 missing, of 8

@@ -36,8 +36,8 @@ theorem exists_dict_findFeasibleSolutionReserving_ok (reserved : TreeSet Var)
 `Proofs/PhaseOneDefs.lean`, with what each field of `Represents` is for. A
 represented system has a solution
 (`FeasibleSystem.Represents.exists_nonnegSolution`), so "feasible" is true as
-well as useful. The same four theorems hold for `findFeasibleSolution`, which
-reserves no id.
+well as useful. The first three, and `_objective_mem_iff`, hold for
+`findFeasibleSolution`, which reserves no id.
 
 ## The errors
 

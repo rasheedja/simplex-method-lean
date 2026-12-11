@@ -1,0 +1,1 @@
+nix develop -c lake env lean   0.74s user 0.29s system 81% cpu 1.269 total

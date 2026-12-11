@@ -1,0 +1,20 @@
+docs/process/proof-phase-one/impl-review-scratch/Negative.lean:20:2: error: Type mismatch
+  findFeasibleSolutionReserving_none h y
+has type
+  ¬NonnegSolution cs y
+but is expected to have type
+  ¬∀ (c : PolyConstraint), c ∈ cs → PolyConstraint.Holds y c
+docs/process/proof-phase-one/impl-review-scratch/Negative.lean:25:38: error: Application type mismatch: The argument
+  h
+has type
+  findFeasibleSolutionReserving fuel reserved cs = Except.ok none
+but is expected to have type
+  findFeasibleSolutionReserving ?m.14 ?m.15 ?m.16 = Except.error err
+in the application
+  findFeasibleSolutionReserving_error h
+docs/process/proof-phase-one/impl-review-scratch/Negative.lean:28:64: error: Type mismatch
+  rfl
+has type
+  ?m.12 = ?m.12
+but is expected to have type
+  phaseOneFinish = fun x start => pure (some start)

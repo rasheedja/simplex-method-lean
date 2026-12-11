@@ -1,0 +1,5 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-phase-one'
+'Linear.Simplex.findFeasibleSolutionReserving_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolutionReserving_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolutionReserving_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_dict_findFeasibleSolutionReserving_ok' depends on axioms: [propext, Classical.choice, Quot.sound]

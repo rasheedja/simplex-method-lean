@@ -1,0 +1,55 @@
+'Linear.Simplex.findFeasibleSolutionReserving_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolutionReserving_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.findFeasibleSolutionReserving_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_dict_findFeasibleSolutionReserving_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.runPhaseOne_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.FeasibleSystem.Represents.exists_nonnegSolution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Linear.Simplex.phaseOneStart_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseOneStart_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.phaseOneFinish_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.removeBasic_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.IsPhaseOneStart.represents_of_removeInv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.IsRow.facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.tableauRows_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.Dict.sat_insert_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.Dict.Feasible.insert_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.foldlM_eq_ok_of_forall_mem' depends on axioms: [propext]
+'Linear.Simplex.mem_ofList_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Linear.Simplex.Proofs.PhaseOneDefs: 36 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.PhaseOneFinish: 63 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.PhaseOneRows: 37 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.PhaseOneStart: 28 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.PhaseOne: 19 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.Dict: 50 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.Feasible: 25 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.ExceptLemmas: 31 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+Linear.Simplex.Proofs.MapLemmas: 126 declarations, standard axioms only, none axiom/opaque/unsafe/partial
+== Linear.Simplex.findFeasibleSolutionReserving_none
+  Linear.Simplex.Proofs.PhaseOneDefs: #[Linear.Simplex.NonnegSolution]
+  Linear.Simplex.Solver.TwoPhase: 24 declarations
+  Linear.Simplex.Spec: 3 declarations
+  Linear.Simplex.Types: 33 declarations
+  Linear.Simplex.Util: 39 declarations
+== Linear.Simplex.findFeasibleSolutionReserving_some
+  Linear.Simplex.Proofs.Dict: #[Linear.Simplex.Dict.Sat, Linear.Simplex.Dict.WellFormed, Linear.Simplex.DictValue.value]
+  Linear.Simplex.Proofs.Feasible: #[Linear.Simplex.Dict.Feasible, Linear.Simplex.Dict.Feasible.mk, Linear.Simplex.Dict.FeasiblePoint]
+  Linear.Simplex.Proofs.LinearExpr: #[Linear.Simplex.coeff]
+  Linear.Simplex.Proofs.PhaseOneDefs: #[Linear.Simplex.FeasibleSystem.Represents, Linear.Simplex.FeasibleSystem.Represents.mk, Linear.Simplex.NonnegSolution]
+  Linear.Simplex.Solver.TwoPhase: 24 declarations
+  Linear.Simplex.Spec: 3 declarations
+  Linear.Simplex.Types: 37 declarations
+  Linear.Simplex.Util: 39 declarations
+== Linear.Simplex.findFeasibleSolutionReserving_error
+  Linear.Simplex.Solver.TwoPhase: 24 declarations
+  Linear.Simplex.Types: 33 declarations
+  Linear.Simplex.Util: 39 declarations
+== Linear.Simplex.exists_dict_findFeasibleSolutionReserving_ok
+  Linear.Simplex.Proofs.Dict: #[Linear.Simplex.Dict.WellFormed]
+  Linear.Simplex.Proofs.Feasible: #[Linear.Simplex.Dict.Feasible, Linear.Simplex.Dict.Feasible.mk]
+  Linear.Simplex.Proofs.LinearExpr: #[Linear.Simplex.coeff]
+  Linear.Simplex.Solver.TwoPhase: 24 declarations
+  Linear.Simplex.Types: 33 declarations
+  Linear.Simplex.Util: 39 declarations
+nix develop -c lake env lean   1.74s user 0.95s system 86% cpu 3.092 total

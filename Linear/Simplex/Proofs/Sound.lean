@@ -51,6 +51,8 @@ Also not claimed, because `Sound` does not claim it: which optimal point is
 reported when there are several, and anything about the contents of
 `result.feasibleSystem` beyond `none`/`some`. `Sound` does not mention
 `result.transforms` and `result.originalVars` either.
+`Proofs/FurtherObjective.lean` says what those two are, and proves what they
+are for.
 
 ## The theorems for `twoPhaseSimplex`
 

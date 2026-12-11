@@ -21,7 +21,9 @@ theorem simplexPivot_terminates_of_varsBelow {z : Var} {d : Dict} {N : Nat} (hf 
 
 The first is stated with the solver and with `Dict.Feasible` of
 `Proofs/Feasible.lean`, and with no definition of this file or of
-`Proofs/Bland.lean`.
+`Proofs/Bland.lean`. It is the hypothesis that `terminates_of_simplexPivot`
+and `solve_correct_of_simplexPivot` of `Proofs/Termination.lean` take. This
+file does not import that file and does not apply them.
 
 The hypothesis `z ∈ d` is needed: `Feasible` does not say that `z` has a row,
 and without one a run with fuel reports the "impossible" error. Nothing is
@@ -90,6 +92,9 @@ rule. This file adds two things.
 
 ## What is not here
 
+* `Terminates solve` and `Correct solve`. They follow by applying the two
+  theorems of `Proofs/Termination.lean` to `simplexPivot_terminates`; that is
+  left to the file that states them.
 * A good bound on the number of pivots. `2 ^ N` counts every set of variables
   below `N` as a possible basis, including the sets of the wrong size and the
   sets of variables that the dictionary does not have. It is enough for

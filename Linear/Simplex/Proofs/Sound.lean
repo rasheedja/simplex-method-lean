@@ -41,7 +41,11 @@ out, and `Sound` allows `none` always: a solver that never answers is sound.
 So this file says nothing about termination. With too little fuel the solver
 gives no answer, and the theorem is still true of it: with fuel 0, for
 example, it answers only the problems it can decide without pivoting, and
-`solve_sound 0` says only that those few answers are true.
+`solve_sound 0` says only that those few answers are true. What is known about
+answers being given is in `Proofs/Termination.lean`: the solver never reaches
+an "impossible" state, and it answers every problem with some fuel
+(`solve_terminates`), because `simplexPivot` stops
+(`Proofs/SimplexPivotTermination.lean`).
 
 Also not claimed, because `Sound` does not claim it: which optimal point is
 reported when there are several, and anything about the contents of
@@ -111,7 +115,8 @@ file puts them together and proves nothing about the mathematics of any step.
 The set of reserved ids that `twoPhaseSimplex` hands to phase one appears as
 "some set that holds every key of every transformed objective". The proofs of
 this file do not use that: the answers of phase two are true for every
-objective.
+objective. `Proofs/Termination.lean` uses it, and it needs the set to be fixed
+by the problem, before the fuel is chosen.
 
 A problem with no objective, and a problem with several, need no case of their
 own: the list of objective results is the `mapM` of phase two over the

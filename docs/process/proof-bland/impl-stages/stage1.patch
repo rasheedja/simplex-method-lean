@@ -1,0 +1,89 @@
+diff --git a/Linear/Simplex/Proofs/LinearExpr.lean b/Linear/Simplex/Proofs/LinearExpr.lean
+index 0f16868..166d026 100644
+--- a/Linear/Simplex/Proofs/LinearExpr.lean
++++ b/Linear/Simplex/Proofs/LinearExpr.lean
+@@ -498,6 +498,21 @@ theorem evalLinear_nonpos (expr : VarLitMapSum) (x : Assignment)
+   rw [sum_map_neg] at hneg
+   grind
+ 
++section PositiveTerm
++
++/-- An expression with a positive value has a positive term. The
++contrapositive of `evalLinear_nonpos`. In the termination proof
++(`Proofs/Bland.lean`) the expression is an objective row and `x` the direction
++of a ray, and the positive term names the variable the argument goes on
++with. -/
++theorem exists_mul_pos_of_evalLinear_pos (expr : VarLitMapSum) (x : Assignment)
++    (h : 0 < evalLinear expr x) : ∃ v, 0 < coeff expr v * x v :=
++  Classical.byContradiction fun hno =>
++    Rat.not_le.mpr h (evalLinear_nonpos expr x fun v =>
++      Rat.not_lt.mp fun hv => hno ⟨v, hv⟩)
++
++end PositiveTerm
++
+ /-! ## The value under each edit -/
+ 
+ /-- The expression with one term. `applyTransformToConstraints` builds
+@@ -889,6 +904,22 @@ theorem minKey?_filter_eq_none (expr : VarLitMapSum) (p : Var → SimplexNum →
+   | true =>
+     exact absurd (by simp only [Option.filter, hp, ↓reduceIte, Option.isSome_some]) hk
+ 
++section LeastKey
++
++/-- The selection picks the least key that passes the test: a key whose entry
++passes is not below the selected one. With the test `c > 0` this is the
++entering half of Bland's rule, which the termination proof
++(`Proofs/Bland.lean`) uses; the truth of an answer does not depend on it. -/
++theorem le_of_minKey?_filter_eq_some (expr : VarLitMapSum) (p : Var → SimplexNum → Bool)
++    (k : Var) (h : (expr.filter p).minKey? = some k) (v : Var) (c : SimplexNum)
++    (hc : expr[v]? = some c) (hp : p v c = true) : k ≤ v := by
++  have hv : v ∈ expr.filter p := by
++    rw [TreeMap.mem_iff_isSome_getElem?, TreeMap.getElem?_filter', hc]
++    simp only [Option.filter, hp, ↓reduceIte, Option.isSome_some]
++  exact Nat.isLE_compare.mp ((TreeMap.minKey?_eq_some_iff_mem_and_forall.mp h).2 v hv)
++
++end LeastKey
++
+ /-- A selected variable is a key whose coefficient passes the test: the form of
+ `minKey?_filter_eq_some` without the lookup. -/
+ theorem minKey?_filter_eq_some_coeff (expr : VarLitMapSum) (p : Var → SimplexNum → Bool) (k : Var)
+diff --git a/Linear/Simplex/Proofs/MapLemmas.lean b/Linear/Simplex/Proofs/MapLemmas.lean
+index 29a5efb..7bdc333 100644
+--- a/Linear/Simplex/Proofs/MapLemmas.lean
++++ b/Linear/Simplex/Proofs/MapLemmas.lean
+@@ -662,6 +662,35 @@ theorem div_nonneg_of_pos {a b : SimplexNum} (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤
+ 
+ end RatOrder
+ 
++/-! ## Signs of a product on `Rat`
++
++Not about a stand-in. The termination proof (`Proofs/Bland.lean`) reads the
++sign of a product `coefficient * coefficient` twice. `grind` does not decide
++the sign of a product on `Rat`; these two lemmas are all that proof needs. -/
++
++section RatMulSign
++
++/-- A product of a positive and a negative number is not positive. -/
++theorem not_mul_pos_of_pos_of_neg {a b : SimplexNum} (ha : 0 < a) (hb : b < 0) :
++    ¬ 0 < a * b :=
++  fun h => Rat.not_lt.mpr (Rat.le_of_lt hb) ((Rat.mul_pos_iff_of_pos_left ha).mp h)
++
++/-- If a product is positive and its first factor is not, both factors are
++negative. -/
++theorem neg_of_mul_pos_of_nonpos {a b : SimplexNum} (h : 0 < a * b) (ha : a ≤ 0) :
++    a < 0 ∧ b < 0 := by
++  have ha0 : a ≠ 0 := by
++    intro h0
++    rw [h0, Rat.zero_mul] at h
++    exact Rat.lt_irrefl h
++  have hneg : a < 0 := by grind
++  refine ⟨hneg, Rat.not_le.mp fun hb => ?_⟩
++  have h' := Rat.mul_nonneg (by grind : (0 : SimplexNum) ≤ -a) hb
++  rw [Rat.neg_mul] at h'
++  grind
++
++end RatMulSign
++
+ /-! ## `signum` -/
+ 
+ /-- `signum q` is 0 exactly when `q` is. -/

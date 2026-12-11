@@ -1,0 +1,7 @@
+fetching git input 'git+file:///Users/junaid/Documents/personal/git/simplex-worktrees/lean-bland'
+warning: Git tree '/Users/junaid/Documents/personal/git/simplex-worktrees/lean-bland' is dirty
+✔ [10/18] Built Test.Support (389ms)
+✔ [12/18] Built Test.Util (702ms)
+✔ [14/18] Built Test.TwoPhase (5.4s)
+✔ [16/18] Built Test (465ms)
+Build completed successfully (18 jobs).

@@ -1,0 +1,13 @@
+small z=0: { runs := 196830,
+  skipped := 0,
+  optimal := 106610,
+  unbounded := 90220,
+  outOfFuel := 0,
+  impossible := 0,
+  repeated := 0,
+  disagree := 0,
+  tooLong := 0,
+  maxPivots := 3,
+  totalPivots := 87500,
+  basicKeys := 0,
+  firstBad := none }

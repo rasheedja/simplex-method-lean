@@ -1,0 +1,42 @@
+# Adversarial.lean, all families (see the file's header for what each is)
+
+## hand
+only the row of z, empty: N=1 feasible=true basicKeys=false pivots=0 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+only the row of z, with itself and id 40 as zero keys: N=41 feasible=true basicKeys=true pivots=0 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+row of z with one positive coefficient and no other row: unbounded: N=6 feasible=true basicKeys=false pivots=0 optimal=0 unbounded=1 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, z smallest: N=8 feasible=true basicKeys=false pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, z largest: N=9 feasible=true basicKeys=false pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, z in the middle, slacks below the structural variables: N=9 feasible=true basicKeys=false pivots=5 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, structural variables in reverse order, z smallest: N=8 feasible=true basicKeys=false pivots=2 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal, every basic variable a zero key of every row, zero key 9 nowhere else: N=10 feasible=true basicKeys=true pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal with ids 10..16 and a zero key at id 20 (N = 21, fuel 2^21 + 1): N=21 feasible=true basicKeys=true pivots=7 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+chvatal with a non-basic id 60 (N = 61, fuel 2^61 + 1): N=61 feasible=true basicKeys=false pivots=5 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+three rows tied at ratio 0, leaving variables 9, 2, 5: N=10 feasible=true basicKeys=false pivots=2 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+tie between rows at a positive ratio: N=8 feasible=true basicKeys=false pivots=1 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+row of z has only non-positive coefficients, other rows degenerate: N=4 feasible=true basicKeys=false pivots=0 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+a row with no entries and constant 0 next to a degenerate row: N=4 feasible=true basicKeys=false pivots=1 optimal=1 unbounded=0 outOfFuel=0 impossible=0 repeated=0 disagree=0 tooLong=0 skipped=0
+
+## small (ids 0..5, z, two other basic, three non-basic, entries -1/absent/1, constants 0): every dictionary
+small z=0: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+small z=1: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+small z=2: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+small z=3: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+small z=4: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+small z=5: { runs := 196830, skipped := 0, optimal := 106610, unbounded := 90220, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 3, totalPivots := 87500, basicKeys := 0, firstBad := none } 
+
+## wide (ids 0..6, z, two other basic, four non-basic): every dictionary of nine layouts
+wide layout=0 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 4, totalPivots := 280951, basicKeys := 0, firstBad := none } 
+wide layout=1 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 5, totalPivots := 280952, basicKeys := 0, firstBad := none } 
+wide layout=2 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 5, totalPivots := 280952, basicKeys := 0, firstBad := none } 
+wide layout=3 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 4, totalPivots := 280951, basicKeys := 0, firstBad := none } 
+wide layout=4 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 5, totalPivots := 280952, basicKeys := 0, firstBad := none } 
+wide layout=5 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 5, totalPivots := 280952, basicKeys := 0, firstBad := none } 
+wide layout=6 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 4, totalPivots := 280951, basicKeys := 0, firstBad := none } 
+wide layout=7 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 5, totalPivots := 280952, basicKeys := 0, firstBad := none } 
+wide layout=8 part=0/1: { runs := 531441, skipped := 0, optimal := 218053, unbounded := 313388, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 5, totalPivots := 280952, basicKeys := 0, firstBad := none } 
+
+## random
+random seed=11 count=250000: { runs := 250000, skipped := 0, optimal := 114378, unbounded := 135622, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 10, totalPivots := 205861, basicKeys := 235983, firstBad := none } 
+random seed=22 count=250000: { runs := 250000, skipped := 0, optimal := 114558, unbounded := 135442, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 11, totalPivots := 204829, basicKeys := 236133, firstBad := none } 
+random seed=33 count=250000: { runs := 250000, skipped := 0, optimal := 114665, unbounded := 135335, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 10, totalPivots := 204984, basicKeys := 236101, firstBad := none } 
+random seed=44 count=250000: { runs := 250000, skipped := 0, optimal := 114827, unbounded := 135173, outOfFuel := 0, impossible := 0, repeated := 0, disagree := 0, tooLong := 0, maxPivots := 13, totalPivots := 205633, basicKeys := 236169, firstBad := none } 

@@ -1,0 +1,364 @@
+'Linear.Simplex.simplexPivot_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_terminates_of_varsBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.IsRun.basis_ne_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.Dict.coeff_eq_evalLinear_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.simplexPivot_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.solve_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.twoPhaseSimplexTotal_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+"feasible: true; optimal [(1, 3), (2, 1)]"
+"feasible: false; "
+"feasible: true; unbounded; optimal [(1, 1)]"
+some "feasible: true; optimal [(1, 3), (2, 1)]"
+Linear.Simplex.simplexPivot_terminates : ∀ (z : Linear.Simplex.Var) (d : Linear.Simplex.Dict),
+  Linear.Simplex.Dict.Feasible z d → z ∈ d → ∃ fuel r, Linear.Simplex.simplexPivot fuel z d = Except.ok r
+constants of the statement:
+  Eq  [Init.Prelude]
+  Except  [Init.Prelude]
+  Except.ok  [Init.Prelude]
+  Exists  [Init.Core]
+  Linear.Simplex.Dict  [Linear.Simplex.Types]
+  Linear.Simplex.Dict.Feasible  [Linear.Simplex.Proofs.Feasible]
+  Linear.Simplex.DictValue  [Linear.Simplex.Types]
+  Linear.Simplex.SolverError  [Linear.Simplex.Types]
+  Linear.Simplex.Var  [Linear.Simplex.Types]
+  Linear.Simplex.simplexPivot  [Linear.Simplex.Solver.TwoPhase]
+  Membership.mem  [Init.Prelude]
+  Nat  [Init.Prelude]
+  Option  [Init.Prelude]
+  Ord.compare  [Init.Data.Ord.Basic]
+  Std.TreeMap.instMembership  [Std.Data.TreeMap.Basic]
+  instOrdNat  [Init.Data.Ord.Basic]
+Linear.Simplex.solve_correct : Linear.Simplex.Correct Linear.Simplex.solve
+constants of the statement:
+  Linear.Simplex.Correct  [Linear.Simplex.SpecTermination]
+  Linear.Simplex.solve  [Linear.Simplex.Solver.TwoPhase]
+Linear.Simplex.twoPhaseSimplexTotal_sound : Linear.Simplex.Sound Linear.Simplex.twoPhaseSimplexTotal.toSolver
+constants of the statement:
+  Linear.Simplex.Sound  [Linear.Simplex.Spec]
+  Linear.Simplex.TotalSolver.toSolver  [Linear.Simplex.SpecTermination]
+  Linear.Simplex.twoPhaseSimplexTotal  [THIS FILE]
+closure of Linear.Simplex.simplexPivot_terminates: 6576 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants declared in this file: #[]
+unsafe or partial constants: #[]
+of sorryAx / native_decide constants in the closure: []
+  module Init: 4546
+  module Linear.Simplex.Proofs.Dict: 27
+  module Linear.Simplex.Proofs.ExceptLemmas: 2
+  module Linear.Simplex.Proofs.Feasible: 4
+  module Linear.Simplex.Proofs.Fuel: 9
+  module Linear.Simplex.Proofs.LinearExpr: 73
+  module Linear.Simplex.Proofs.MapLemmas: 22
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.SimplexPivot: 20
+  module Linear.Simplex.Solver.TwoPhase: 16
+  module Linear.Simplex.Spec: 2
+  module Linear.Simplex.SpecSanity: 3
+  module Linear.Simplex.Types: 15
+  module Linear.Simplex.Util: 4
+  module Std: 1710
+declared in this file (not internal): 50
+  Linear.Simplex.Dict.VarsBelow
+  Linear.Simplex.Dict.VarsBelow.lt_of_mem
+  Linear.Simplex.Dict.coeff_eq_evalLinear_direction
+  Linear.Simplex.Dict.direction
+  Linear.Simplex.Dict.direction_of_getElem?_eq_some
+  Linear.Simplex.Dict.direction_of_not_mem
+  Linear.Simplex.Dict.exists_mul_direction_pos
+  Linear.Simplex.Dict.exists_varsBelow
+  Linear.Simplex.Dict.extend_single_eq_add_mul
+  Linear.Simplex.IsRun
+  Linear.Simplex.IsRun.basis_ne
+  Linear.Simplex.IsRun.basis_ne_of_lt
+  Linear.Simplex.IsRun.feasible
+  Linear.Simplex.IsRun.length_lt
+  Linear.Simplex.IsRun.mem_of_mem
+  Linear.Simplex.IsRun.not_mem_of_not_mem
+  Linear.Simplex.IsRun.objective_le
+  Linear.Simplex.IsRun.sat_iff
+  Linear.Simplex.IsRun.shift
+  Linear.Simplex.IsRun.varsBelow
+  Linear.Simplex.PivotStep
+  Linear.Simplex.PivotStep.constants
+  Linear.Simplex.PivotStep.entering
+  Linear.Simplex.PivotStep.entering_mem
+  Linear.Simplex.PivotStep.entering_not_mem
+  Linear.Simplex.PivotStep.extend_zero_eq
+  Linear.Simplex.PivotStep.feasible
+  Linear.Simplex.PivotStep.leaving
+  Linear.Simplex.PivotStep.leaving_mem
+  Linear.Simplex.PivotStep.leaving_not_mem
+  Linear.Simplex.PivotStep.mem_iff
+  Linear.Simplex.PivotStep.objective_le
+  Linear.Simplex.PivotStep.sat_iff
+  Linear.Simplex.basisCode
+  Linear.Simplex.basisCode_lt
+  Linear.Simplex.exists_bound_of_list
+  Linear.Simplex.exists_isRun_of_outOfFuel
+  Linear.Simplex.exists_max_lt
+  Linear.Simplex.exists_mul_pos_of_evalLinear_pos
+  Linear.Simplex.le_of_coeff_pos_of_minKey?_filter_eq_some
+  Linear.Simplex.le_of_minKey?_filter_eq_some
+  Linear.Simplex.mem_iff_of_basisCode_eq
+  Linear.Simplex.neg_of_mul_pos_of_nonpos
+  Linear.Simplex.not_injective_of_lt
+  Linear.Simplex.not_mul_pos_of_pos_of_neg
+  Linear.Simplex.pivot_ne_outOfFuel
+  Linear.Simplex.pivot_varsBelow
+  Linear.Simplex.seqCons
+  Linear.Simplex.simplexPivot_terminates
+  Linear.Simplex.simplexPivot_terminates_of_varsBelow
+closure of Linear.Simplex.solve_correct: 8450 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants declared in this file: #[]
+unsafe or partial constants: #[]
+of sorryAx / native_decide constants in the closure: []
+  module Init: 5296
+  module Linear.Simplex.Proofs.Dict: 42
+  module Linear.Simplex.Proofs.ExceptLemmas: 18
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 126
+  module Linear.Simplex.Proofs.MapLemmas: 66
+  module Linear.Simplex.Proofs.Nonneg: 16
+  module Linear.Simplex.Proofs.PhaseOne: 10
+  module Linear.Simplex.Proofs.PhaseOneDefs: 26
+  module Linear.Simplex.Proofs.PhaseOneFinish: 56
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.Preprocess: 91
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplifySystem: 56
+  module Linear.Simplex.Proofs.Transforms: 93
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 18
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 5
+  module Linear.Simplex.Types: 79
+  module Linear.Simplex.Util: 53
+  module Std: 1990
+declared in this file (not internal): 91
+  Linear.Simplex.Dict.VarsBelow
+  Linear.Simplex.Dict.VarsBelow.lt_of_mem
+  Linear.Simplex.Dict.coeff_eq_evalLinear_direction
+  Linear.Simplex.Dict.direction
+  Linear.Simplex.Dict.direction_of_getElem?_eq_some
+  Linear.Simplex.Dict.direction_of_not_mem
+  Linear.Simplex.Dict.exists_mul_direction_pos
+  Linear.Simplex.Dict.exists_varsBelow
+  Linear.Simplex.Dict.extend_single_eq_add_mul
+  Linear.Simplex.FeasibleSystem.Represents.exists_feasibleNonneg
+  Linear.Simplex.FeasibleSystem.Represents.exists_feasiblePoint_phase2
+  Linear.Simplex.FeasibleSystem.Represents.feasible_insert_phase2ObjectiveRow
+  Linear.Simplex.FeasibleSystem.Represents.holds_of_feasiblePoint_phase2
+  Linear.Simplex.FeasibleSystem.Represents.objectiveVar_not_mem
+  Linear.Simplex.IsRun
+  Linear.Simplex.IsRun.basis_ne
+  Linear.Simplex.IsRun.basis_ne_of_lt
+  Linear.Simplex.IsRun.feasible
+  Linear.Simplex.IsRun.length_lt
+  Linear.Simplex.IsRun.mem_of_mem
+  Linear.Simplex.IsRun.not_mem_of_not_mem
+  Linear.Simplex.IsRun.objective_le
+  Linear.Simplex.IsRun.sat_iff
+  Linear.Simplex.IsRun.shift
+  Linear.Simplex.IsRun.varsBelow
+  Linear.Simplex.PivotStep
+  Linear.Simplex.PivotStep.constants
+  Linear.Simplex.PivotStep.entering
+  Linear.Simplex.PivotStep.entering_mem
+  Linear.Simplex.PivotStep.entering_not_mem
+  Linear.Simplex.PivotStep.extend_zero_eq
+  Linear.Simplex.PivotStep.feasible
+  Linear.Simplex.PivotStep.leaving
+  Linear.Simplex.PivotStep.leaving_mem
+  Linear.Simplex.PivotStep.leaving_not_mem
+  Linear.Simplex.PivotStep.mem_iff
+  Linear.Simplex.PivotStep.objective_le
+  Linear.Simplex.PivotStep.sat_iff
+  Linear.Simplex.basisCode
+  Linear.Simplex.basisCode_lt
+  Linear.Simplex.coeff_phase2ObjectiveRow_eq_zero
+  Linear.Simplex.evalLinear_signedObjective
+  Linear.Simplex.exists_bound_of_list
+  Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok
+  Linear.Simplex.exists_displayResults_eq_optimal
+  Linear.Simplex.exists_fuel_forall_mem
+  Linear.Simplex.exists_isRun_of_outOfFuel
+  Linear.Simplex.exists_max_lt
+  Linear.Simplex.exists_mul_pos_of_evalLinear_pos
+  Linear.Simplex.exists_of_mem_objectiveResults
+  Linear.Simplex.exists_of_mem_of_optimizeAllObjectives_eq_ok
+  Linear.Simplex.exists_reserved_twoPhaseSimplex_iff
+  Linear.Simplex.foldr_induction
+  Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok
+  Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok
+  Linear.Simplex.le_of_coeff_pos_of_minKey?_filter_eq_some
+  Linear.Simplex.le_of_minKey?_filter_eq_some
+  Linear.Simplex.map_objectiveFunction_of_optimizeAllObjectives_eq_ok
+  Linear.Simplex.mem_iff_of_basisCode_eq
+  Linear.Simplex.mem_signedObjective
+  Linear.Simplex.neg_of_mul_pos_of_nonpos
+  Linear.Simplex.not_feasibleNonneg_of_findFeasibleSolutionReserving_eq_none
+  Linear.Simplex.not_injective_of_lt
+  Linear.Simplex.not_mul_pos_of_pos_of_neg
+  Linear.Simplex.optimizeAllObjectives_eq_ok_of_forall
+  Linear.Simplex.optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok
+  Linear.Simplex.optimizeFeasibleSystem_eq_ok_optimal
+  Linear.Simplex.optimizeFeasibleSystem_eq_ok_unbounded
+  Linear.Simplex.optimizeFeasibleSystem_optimal
+  Linear.Simplex.optimizeFeasibleSystem_unbounded
+  Linear.Simplex.optimizeOne_eq_ok
+  Linear.Simplex.pivot_ne_outOfFuel
+  Linear.Simplex.pivot_varsBelow
+  Linear.Simplex.seqCons
+  Linear.Simplex.simplexPivot_terminates
+  Linear.Simplex.simplexPivot_terminates_of_varsBelow
+  Linear.Simplex.solve_correct
+  Linear.Simplex.solve_correct_of_simplexPivot
+  Linear.Simplex.solve_sound
+  Linear.Simplex.terminates_of_simplexPivot
+  Linear.Simplex.twoPhaseSimplex_eq_ok_cases
+  Linear.Simplex.twoPhaseSimplex_feasible
+  Linear.Simplex.twoPhaseSimplex_infeasible
+  Linear.Simplex.twoPhaseSimplex_keys
+  Linear.Simplex.twoPhaseSimplex_objectives
+  Linear.Simplex.twoPhaseSimplex_optimal
+  Linear.Simplex.twoPhaseSimplex_optimal_and_keys
+  Linear.Simplex.twoPhaseSimplex_unbounded
+  Linear.Simplex.value_phase2ObjectiveRow
+  Linear.Simplex.value_phase2ObjectiveRow_of_sat
+  Linear.Simplex.value_phase2ObjectiveRow_substitute
+closure of Linear.Simplex.twoPhaseSimplexTotal_sound: 8481 constants
+axioms: #[Classical.choice, Quot.sound, propext]
+opaque constants declared in this file: #[]
+unsafe or partial constants: #[]
+of sorryAx / native_decide constants in the closure: []
+  module Init: 5302
+  module Linear.Simplex.Proofs.Dict: 42
+  module Linear.Simplex.Proofs.ExceptLemmas: 18
+  module Linear.Simplex.Proofs.Feasible: 21
+  module Linear.Simplex.Proofs.Fuel: 30
+  module Linear.Simplex.Proofs.LinearExpr: 126
+  module Linear.Simplex.Proofs.MapLemmas: 66
+  module Linear.Simplex.Proofs.Nonneg: 16
+  module Linear.Simplex.Proofs.PhaseOne: 10
+  module Linear.Simplex.Proofs.PhaseOneDefs: 26
+  module Linear.Simplex.Proofs.PhaseOneFinish: 56
+  module Linear.Simplex.Proofs.PhaseOneRows: 37
+  module Linear.Simplex.Proofs.PhaseOneStart: 26
+  module Linear.Simplex.Proofs.Pivot: 38
+  module Linear.Simplex.Proofs.Preprocess: 91
+  module Linear.Simplex.Proofs.SimplexPivot: 28
+  module Linear.Simplex.Proofs.SimplifySystem: 56
+  module Linear.Simplex.Proofs.Transforms: 93
+  module Linear.Simplex.Solver.TwoPhase: 84
+  module Linear.Simplex.Spec: 24
+  module Linear.Simplex.SpecSanity: 6
+  module Linear.Simplex.SpecTermination: 10
+  module Linear.Simplex.SpecTerminationSanity: 12
+  module Linear.Simplex.Types: 79
+  module Linear.Simplex.Util: 53
+  module Std: 1990
+declared in this file (not internal): 93
+  Linear.Simplex.Dict.VarsBelow
+  Linear.Simplex.Dict.VarsBelow.lt_of_mem
+  Linear.Simplex.Dict.coeff_eq_evalLinear_direction
+  Linear.Simplex.Dict.direction
+  Linear.Simplex.Dict.direction_of_getElem?_eq_some
+  Linear.Simplex.Dict.direction_of_not_mem
+  Linear.Simplex.Dict.exists_mul_direction_pos
+  Linear.Simplex.Dict.exists_varsBelow
+  Linear.Simplex.Dict.extend_single_eq_add_mul
+  Linear.Simplex.FeasibleSystem.Represents.exists_feasibleNonneg
+  Linear.Simplex.FeasibleSystem.Represents.exists_feasiblePoint_phase2
+  Linear.Simplex.FeasibleSystem.Represents.feasible_insert_phase2ObjectiveRow
+  Linear.Simplex.FeasibleSystem.Represents.holds_of_feasiblePoint_phase2
+  Linear.Simplex.FeasibleSystem.Represents.objectiveVar_not_mem
+  Linear.Simplex.IsRun
+  Linear.Simplex.IsRun.basis_ne
+  Linear.Simplex.IsRun.basis_ne_of_lt
+  Linear.Simplex.IsRun.feasible
+  Linear.Simplex.IsRun.length_lt
+  Linear.Simplex.IsRun.mem_of_mem
+  Linear.Simplex.IsRun.not_mem_of_not_mem
+  Linear.Simplex.IsRun.objective_le
+  Linear.Simplex.IsRun.sat_iff
+  Linear.Simplex.IsRun.shift
+  Linear.Simplex.IsRun.varsBelow
+  Linear.Simplex.PivotStep
+  Linear.Simplex.PivotStep.constants
+  Linear.Simplex.PivotStep.entering
+  Linear.Simplex.PivotStep.entering_mem
+  Linear.Simplex.PivotStep.entering_not_mem
+  Linear.Simplex.PivotStep.extend_zero_eq
+  Linear.Simplex.PivotStep.feasible
+  Linear.Simplex.PivotStep.leaving
+  Linear.Simplex.PivotStep.leaving_mem
+  Linear.Simplex.PivotStep.leaving_not_mem
+  Linear.Simplex.PivotStep.mem_iff
+  Linear.Simplex.PivotStep.objective_le
+  Linear.Simplex.PivotStep.sat_iff
+  Linear.Simplex.basisCode
+  Linear.Simplex.basisCode_lt
+  Linear.Simplex.coeff_phase2ObjectiveRow_eq_zero
+  Linear.Simplex.evalLinear_signedObjective
+  Linear.Simplex.exists_bound_of_list
+  Linear.Simplex.exists_dict_optimizeFeasibleSystem_ok
+  Linear.Simplex.exists_displayResults_eq_optimal
+  Linear.Simplex.exists_fuel_forall_mem
+  Linear.Simplex.exists_isRun_of_outOfFuel
+  Linear.Simplex.exists_max_lt
+  Linear.Simplex.exists_mul_pos_of_evalLinear_pos
+  Linear.Simplex.exists_of_mem_objectiveResults
+  Linear.Simplex.exists_of_mem_of_optimizeAllObjectives_eq_ok
+  Linear.Simplex.exists_reserved_twoPhaseSimplex_iff
+  Linear.Simplex.foldr_induction
+  Linear.Simplex.isOptimalNonneg_of_optimizeFeasibleSystem_eq_ok
+  Linear.Simplex.isUnboundedNonneg_of_optimizeFeasibleSystem_eq_ok
+  Linear.Simplex.le_of_coeff_pos_of_minKey?_filter_eq_some
+  Linear.Simplex.le_of_minKey?_filter_eq_some
+  Linear.Simplex.map_objectiveFunction_of_optimizeAllObjectives_eq_ok
+  Linear.Simplex.mem_iff_of_basisCode_eq
+  Linear.Simplex.mem_signedObjective
+  Linear.Simplex.neg_of_mul_pos_of_nonpos
+  Linear.Simplex.not_feasibleNonneg_of_findFeasibleSolutionReserving_eq_none
+  Linear.Simplex.not_injective_of_lt
+  Linear.Simplex.not_mul_pos_of_pos_of_neg
+  Linear.Simplex.optimizeAllObjectives_eq_ok_of_forall
+  Linear.Simplex.optimizeFeasibleSystem_eq_ok_of_simplexPivot_eq_ok
+  Linear.Simplex.optimizeFeasibleSystem_eq_ok_optimal
+  Linear.Simplex.optimizeFeasibleSystem_eq_ok_unbounded
+  Linear.Simplex.optimizeFeasibleSystem_optimal
+  Linear.Simplex.optimizeFeasibleSystem_unbounded
+  Linear.Simplex.optimizeOne_eq_ok
+  Linear.Simplex.pivot_ne_outOfFuel
+  Linear.Simplex.pivot_varsBelow
+  Linear.Simplex.seqCons
+  Linear.Simplex.simplexPivot_terminates
+  Linear.Simplex.simplexPivot_terminates_of_varsBelow
+  Linear.Simplex.solve_correct
+  Linear.Simplex.solve_correct_of_simplexPivot
+  Linear.Simplex.solve_sound
+  Linear.Simplex.terminates_of_simplexPivot
+  Linear.Simplex.twoPhaseSimplexTotal
+  Linear.Simplex.twoPhaseSimplexTotal_sound
+  Linear.Simplex.twoPhaseSimplex_eq_ok_cases
+  Linear.Simplex.twoPhaseSimplex_feasible
+  Linear.Simplex.twoPhaseSimplex_infeasible
+  Linear.Simplex.twoPhaseSimplex_keys
+  Linear.Simplex.twoPhaseSimplex_objectives
+  Linear.Simplex.twoPhaseSimplex_optimal
+  Linear.Simplex.twoPhaseSimplex_optimal_and_keys
+  Linear.Simplex.twoPhaseSimplex_unbounded
+  Linear.Simplex.value_phase2ObjectiveRow
+  Linear.Simplex.value_phase2ObjectiveRow_of_sat
+  Linear.Simplex.value_phase2ObjectiveRow_substitute
+declarations of this file (not internal): 109
+instances among them: #[]
+same short name elsewhere: #[]

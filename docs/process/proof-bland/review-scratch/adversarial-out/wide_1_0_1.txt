@@ -1,0 +1,13 @@
+wide layout=1 part=0/1: { runs := 531441,
+  skipped := 0,
+  optimal := 218053,
+  unbounded := 313388,
+  outOfFuel := 0,
+  impossible := 0,
+  repeated := 0,
+  disagree := 0,
+  tooLong := 0,
+  maxPivots := 5,
+  totalPivots := 280952,
+  basicKeys := 0,
+  firstBad := none }

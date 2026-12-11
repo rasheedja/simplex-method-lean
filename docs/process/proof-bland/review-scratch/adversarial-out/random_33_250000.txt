@@ -1,0 +1,13 @@
+random seed=33 count=250000: { runs := 250000,
+  skipped := 0,
+  optimal := 114665,
+  unbounded := 135335,
+  outOfFuel := 0,
+  impossible := 0,
+  repeated := 0,
+  disagree := 0,
+  tooLong := 0,
+  maxPivots := 10,
+  totalPivots := 204984,
+  basicKeys := 236101,
+  firstBad := none }

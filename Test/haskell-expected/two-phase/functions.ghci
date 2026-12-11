@@ -1,0 +1,230 @@
+-- Expected values for Test/TwoPhase.lean: the functions around the solver.
+-- Run from a checkout of the Haskell library as it is after rasheedja/simplex-method#51:
+--   nix develop -c cabal repl -v0 lib:simplex-method < functions.ghci > functions.out
+-- Every block of the output ("== label | description", the function, its
+-- arguments as the Haskell shows them, and the result) becomes one #guard.
+-- "spec N" in a description is the line of TwoPhaseSpec.hs the case is from.
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Linear.Simplex.Types
+import Linear.Simplex.Util
+:{
+block :: String -> String -> String -> [String] -> String -> IO ()
+block label description fn args result = do
+  putStrLn ("== " ++ label ++ " | " ++ description)
+  putStrLn ("fn: " ++ fn)
+  mapM_ (\a -> putStrLn ("arg: " ++ a)) args
+  putStrLn ("result: " ++ result)
+
+call1 :: (Show a, Show r) => String -> String -> String -> (a -> r) -> a -> IO ()
+call1 label description fn f a = block label description fn [show a] (show (f a))
+
+call2 :: (Show a, Show b, Show r) => String -> String -> String -> (a -> b -> r) -> a -> b -> IO ()
+call2 label description fn f a b = block label description fn [show a, show b] (show (f a b))
+
+call3 :: (Show a, Show b, Show c, Show r) => String -> String -> String -> (a -> b -> c -> r) -> a -> b -> c -> IO ()
+call3 label description fn f a b c = block label description fn [show a, show b, show c] (show (f a b c))
+
+call4 :: (Show a, Show b, Show c, Show d, Show r) => String -> String -> String -> (a -> b -> c -> d -> r) -> a -> b -> c -> d -> IO ()
+call4 label description fn f a b c d = block label description fn [show a, show b, show c, show d] (show (f a b c d))
+
+domains :: [(Var, VarDomain)] -> VarDomainMap
+domains = VarDomainMap . M.fromList
+:}
+
+putStrLn "## pivot"
+:{
+pivotDictionary :: Dict
+pivotDictionary =
+  M.fromList
+    [ (4, DictValue (M.fromList [(1, -1), (2, -1), (3, 1)]) 2)
+    , (5, DictValue (M.fromList [(1, 1), (2, -2)]) 5)
+    , (6, DictValue (M.fromList [(1, -1), (3, 2)]) 4)
+    , (7, DictValue (M.fromList [(1, 3), (2, 4), (3, -1)]) 2)
+    ]
+:}
+call3 "pivot-1" "the leaving row is solved for the entering variable and substituted into the rest (spec 2416)" "pivot" pivot 6 1 pivotDictionary
+call3 "pivot-2" "a fractional pivot coefficient, and a row that does not mention the entering variable" "pivot" pivot 4 3 (M.insert 8 (DictValue (M.fromList [(1, 2 / 3), (2, -5)]) (1 / 7)) (M.insert 4 (DictValue (M.fromList [(1, -1), (2, -1), (3, (-3) / 4)]) 2) pivotDictionary))
+call3 "pivot-3" "an explicit zero coefficient on the entering variable in another row stays a key" "pivot" pivot 5 2 (M.insert 6 (DictValue (M.fromList [(1, -1), (2, 0), (3, 2)]) 4) pivotDictionary)
+call3 "pivot-4" "terms that cancel leave an explicit zero" "pivot" pivot 4 1 (M.fromList [(4, DictValue (M.fromList [(1, -1), (2, 1)]) 2), (5, DictValue (M.fromList [(1, 1), (2, 1)]) 3)])
+
+putStrLn "## collectAllVars and computeObjective"
+call2 "collect-1" "variables of mixed constraints (spec 1857)" "collectAllVars" collectAllVars [Max (M.fromList [(1, 1)])] [LEQ (M.fromList [(2, 1)]) 10, GEQ (M.fromList [(3, 1)]) 5, EQ (M.fromList [(4, 1)]) 7]
+call2 "collect-2" "an empty objective (spec 1866)" "collectAllVars" collectAllVars [Max M.empty] [LEQ (M.fromList [(1, 1)]) 10]
+call2 "collect-3" "variables in several places are collected once (spec 1876)" "collectAllVars" collectAllVars [Max (M.fromList [(1, 1), (2, 2)])] [LEQ (M.fromList [(1, 3), (3, 4)]) 10, GEQ (M.fromList [(2, 5), (3, 6)]) 5]
+call2 "collect-4" "a zero coefficient still counts, and several objectives" "collectAllVars" collectAllVars [Min (M.fromList [(9, 0)]), Max (M.fromList [(4, 1)])] [EQ (M.fromList [(7, 0), (2, 1)]) 0]
+call2 "collect-5" "nothing to collect" "collectAllVars" collectAllVars [] []
+call2 "objective-value-1" "a variable without a value counts as zero" "computeObjective" computeObjective (Max (M.fromList [(1, 2), (2, -3), (3, 1 / 2)])) (M.fromList [(1, 4), (3, 6), (5, 100)])
+call2 "objective-value-2" "the direction of the objective does not matter" "computeObjective" computeObjective (Min (M.fromList [(1, (-2) / 3), (2, 5)])) (M.fromList [(1, 9 / 4), (2, (-1) / 10)])
+call2 "objective-value-3" "the empty objective" "computeObjective" computeObjective (Max M.empty) (M.fromList [(1, 4)])
+
+putStrLn "## getTransform and generateTransform"
+call3 "get-transform-1" "non-negative (spec 1886)" "getTransform" getTransform 10 1 nonNegative
+call3 "get-transform-2" "a positive lower bound (spec 1892)" "getTransform" getTransform 10 1 (lowerBoundOnly 5)
+call3 "get-transform-3" "a fractional positive lower bound (spec 1895)" "getTransform" getTransform 10 1 (lowerBoundOnly (3 / 2))
+call3 "get-transform-4" "a negative lower bound (spec 1898)" "getTransform" getTransform 10 1 (lowerBoundOnly (-5))
+call3 "get-transform-5" "a fractional negative lower bound (spec 1901)" "getTransform" getTransform 10 1 (lowerBoundOnly ((-7) / 3))
+call3 "get-transform-6" "unbounded (spec 1904)" "getTransform" getTransform 10 1 unbounded
+call3 "get-transform-7" "an upper bound only (spec 1907)" "getTransform" getTransform 10 1 (upperBoundOnly 5)
+call3 "get-transform-8" "a bounded range (spec 1910)" "getTransform" getTransform 10 1 (boundedRange 2 10)
+call3 "get-transform-9" "a bounded range with a negative lower bound (spec 1913)" "getTransform" getTransform 10 1 (boundedRange (-5) 10)
+call3 "get-transform-10" "coincident bounds (spec 1916)" "getTransform" getTransform 10 1 (boundedRange 3 3)
+call3 "get-transform-11" "fixed at zero (spec 1919)" "getTransform" getTransform 10 1 (boundedRange 0 0)
+call3 "get-transform-12" "a fractional coincident bound (spec 1922)" "getTransform" getTransform 10 1 (boundedRange (3 / 2) (3 / 2))
+call3 "get-transform-13" "a negative coincident bound (spec 1925)" "getTransform" getTransform 10 1 (boundedRange (-5) (-5))
+call3 "get-transform-14" "a range from zero keeps only the upper bound" "getTransform" getTransform 10 1 (boundedRange 0 7)
+call3 "get-transform-15" "a lower bound above the upper bound is not a fix" "getTransform" getTransform 10 1 (boundedRange 4 3)
+call3 "generate-transform-1" "non-negative in the domain map (spec 1930)" "generateTransform" generateTransform (M.fromList [(1, nonNegative)]) 1 ([], 10)
+call3 "generate-transform-2" "a positive bound (spec 1934)" "generateTransform" generateTransform (M.fromList [(1, lowerBoundOnly 5)]) 1 ([], 10)
+call3 "generate-transform-3" "unbounded takes two fresh variables (spec 1942)" "generateTransform" generateTransform (M.fromList [(1, unbounded)]) 1 ([], 10)
+call3 "generate-transform-4" "a variable that is not in the domain map is unbounded (spec 1946)" "generateTransform" generateTransform M.empty 1 ([], 10)
+call3 "generate-transform-5" "new transforms go in front of the existing ones (spec 1950)" "generateTransform" generateTransform (M.fromList [(1, lowerBoundOnly 5)]) 1 ([AddUpperBound 2 3], 10)
+call3 "generate-transform-6" "an upper bound (spec 1955)" "generateTransform" generateTransform (M.fromList [(1, boundedRange 0 10)]) 1 ([], 10)
+call3 "generate-transform-7" "coincident bounds take no fresh variable (spec 1959)" "generateTransform" generateTransform (M.fromList [(1, boundedRange 3 3)]) 1 ([], 10)
+call3 "generate-transform-8" "a bounded range in front of existing transforms" "generateTransform" generateTransform (M.fromList [(1, boundedRange (-2) 8), (2, nonNegative)]) 1 ([Split 3 10 11, Fix 4 1], 12)
+
+putStrLn "## shiftVarInMap and splitVarInMap"
+call4 "shift-map-1" "the empty map (spec 2057)" "shiftVarInMap" shiftVarInMap 1 10 (-5) M.empty
+call4 "shift-map-2" "unrelated variables (spec 2060)" "shiftVarInMap" shiftVarInMap 1 10 (-5) (M.fromList [(2, 5), (3, -7)])
+call4 "shift-map-3" "a positive coefficient (spec 2064)" "shiftVarInMap" shiftVarInMap 1 10 (-5) (M.fromList [(1, 3), (2, 5), (3, -7)])
+call4 "shift-map-4" "a negative coefficient (spec 2064)" "shiftVarInMap" shiftVarInMap 1 10 (-5) (M.fromList [(1, -3), (2, 5), (3, -7)])
+call4 "shift-map-5" "a fractional coefficient (spec 2064)" "shiftVarInMap" shiftVarInMap 1 10 ((-5) / 7) (M.fromList [(1, 2 / 3), (2, 5), (3, -7)])
+call4 "shift-map-6" "a zero coefficient (spec 2064)" "shiftVarInMap" shiftVarInMap 1 10 (-5) (M.fromList [(1, 0), (2, 5), (3, -7)])
+call4 "shift-map-7" "the variable is renamed even when the shift is zero (spec 2077)" "shiftVarInMap" shiftVarInMap 1 10 0 (M.singleton 1 (2 / 3))
+call4 "shift-map-8" "a replacement variable that is already a key is overwritten" "shiftVarInMap" shiftVarInMap 1 2 3 (M.fromList [(1, 4), (2, 5)])
+call4 "split-map-1" "the empty map (spec 2091)" "splitVarInMap" splitVarInMap 1 10 11 M.empty
+call4 "split-map-2" "unrelated variables (spec 2094)" "splitVarInMap" splitVarInMap 1 10 11 (M.fromList [(2, 5), (3, -7)])
+call4 "split-map-3" "a positive coefficient (spec 2098)" "splitVarInMap" splitVarInMap 1 10 11 (M.fromList [(1, 3), (2, 5), (3, -7)])
+call4 "split-map-4" "a negative coefficient (spec 2098)" "splitVarInMap" splitVarInMap 1 10 11 (M.fromList [(1, -3), (2, 5), (3, -7)])
+call4 "split-map-5" "a fractional coefficient (spec 2098)" "splitVarInMap" splitVarInMap 1 10 11 (M.fromList [(1, 2 / 3), (2, 5), (3, -7)])
+call4 "split-map-6" "a zero coefficient (spec 2098)" "splitVarInMap" splitVarInMap 1 10 11 (M.fromList [(1, 0), (2, 5), (3, -7)])
+call4 "split-map-7" "equal replacement variables: the positive one is inserted last" "splitVarInMap" splitVarInMap 1 10 10 (M.fromList [(1, 3)])
+
+putStrLn "## applyShiftToObjective, applyShiftToConstraint, applySplitToObjective, applySplitToConstraint"
+call4 "shift-objective-1" "a Max objective (spec 1965)" "applyShiftToObjective" applyShiftToObjective 1 10 (-5) (Max (M.fromList [(1, 3), (2, 5)]))
+call4 "shift-objective-2" "a Min objective (spec 1969)" "applyShiftToObjective" applyShiftToObjective 1 10 (-3) (Min (M.fromList [(1, -2), (2, 4)]))
+call4 "shift-objective-3" "the variable is not present (spec 1973)" "applyShiftToObjective" applyShiftToObjective 1 10 (-5) (Max (M.fromList [(2, 5), (3, 7)]))
+call4 "shift-constraint-1" "a LEQ constraint (spec 1983)" "applyShiftToConstraint" applyShiftToConstraint 1 10 (-5) (LEQ (M.fromList [(1, 2)]) 10)
+call4 "shift-constraint-2" "a GEQ constraint (spec 1989)" "applyShiftToConstraint" applyShiftToConstraint 1 10 (-2) (GEQ (M.fromList [(1, 3)]) 6)
+call4 "shift-constraint-3" "an EQ constraint (spec 1993)" "applyShiftToConstraint" applyShiftToConstraint 1 10 (-1) (EQ (M.fromList [(1, 4)]) 8)
+call4 "shift-constraint-4" "the variable is not present (spec 1997)" "applyShiftToConstraint" applyShiftToConstraint 1 10 (-5) (LEQ (M.fromList [(2, 5)]) 10)
+call4 "shift-constraint-5" "a negative coefficient (spec 2001)" "applyShiftToConstraint" applyShiftToConstraint 1 10 (-5) (LEQ (M.fromList [(1, -3)]) 10)
+call4 "shift-constraint-6" "several variables (spec 2007)" "applyShiftToConstraint" applyShiftToConstraint 1 10 (-5) (LEQ (M.fromList [(1, 2), (2, 3)]) 10)
+call4 "shift-constraint-7" "a fractional positive shift" "applyShiftToConstraint" applyShiftToConstraint 2 9 (7 / 2) (GEQ (M.fromList [(1, 1), (2, (-2) / 3)]) (1 / 4))
+call4 "split-objective-1" "a Max objective (spec 2013)" "applySplitToObjective" applySplitToObjective 1 10 11 (Max (M.fromList [(1, 3)]))
+call4 "split-objective-2" "a Min objective (spec 2018)" "applySplitToObjective" applySplitToObjective 1 10 11 (Min (M.fromList [(1, -2)]))
+call4 "split-objective-3" "the variable is not present (spec 2022)" "applySplitToObjective" applySplitToObjective 1 10 11 (Max (M.fromList [(2, 5)]))
+call4 "split-objective-4" "several variables (spec 2026)" "applySplitToObjective" applySplitToObjective 1 10 11 (Max (M.fromList [(1, 3), (2, 5)]))
+call4 "split-constraint-1" "a LEQ constraint (spec 2032)" "applySplitToConstraint" applySplitToConstraint 1 10 11 (LEQ (M.fromList [(1, 2)]) 10)
+call4 "split-constraint-2" "a GEQ constraint (spec 2036)" "applySplitToConstraint" applySplitToConstraint 1 10 11 (GEQ (M.fromList [(1, 3)]) 5)
+call4 "split-constraint-3" "an EQ constraint (spec 2040)" "applySplitToConstraint" applySplitToConstraint 1 10 11 (EQ (M.fromList [(1, 4)]) 8)
+call4 "split-constraint-4" "the variable is not present (spec 2044)" "applySplitToConstraint" applySplitToConstraint 1 10 11 (LEQ (M.fromList [(2, 5)]) 10)
+call4 "split-constraint-5" "a negative coefficient (spec 2048)" "applySplitToConstraint" applySplitToConstraint 1 10 11 (LEQ (M.fromList [(1, -3)]) 10)
+call4 "split-constraint-6" "several variables (spec 2052)" "applySplitToConstraint" applySplitToConstraint 1 10 11 (LEQ (M.fromList [(1, 2), (2, 3)]) 10)
+
+putStrLn "## applyTransform, applyTransforms and their two halves"
+call3 "apply-transforms-1" "the shift rewrites the added upper bound (spec 2118)" "applyTransforms" applyTransforms [Shift 1 10 2, AddUpperBound 1 5] (Max (M.fromList [(1, 1)])) []
+call3 "apply-transforms-2" "two shifts (spec 2144)" "applyTransforms" applyTransforms [Shift 1 10 5, Shift 2 11 3] (Max (M.fromList [(1, 1), (2, 1)])) [LEQ (M.fromList [(1, 1), (2, 1)]) 10]
+call3 "apply-transforms-3" "the last transform is applied first: the order of a fix and a split is visible" "applyTransforms" applyTransforms [Split 1 10 11, AddUpperBound 1 4, Fix 2 3, Shift 3 12 (-1)] (Min (M.fromList [(1, 1), (2, 2), (3, 3)])) [GEQ (M.fromList [(1, 1), (2, 1), (3, 1)]) 6, EQ (M.fromList [(2, 5)]) 15]
+call3 "apply-transforms-4" "no transforms" "applyTransforms" applyTransforms [] (Max (M.fromList [(1, 1)])) [LEQ (M.fromList [(1, 1)]) 1]
+call2 "apply-transform-1" "a shift (spec 2128)" "applyTransform" applyTransform (Shift 1 10 (-5)) (Max (M.fromList [(1, 2)]), [LEQ (M.fromList [(1, 1)]) 10])
+call2 "apply-transform-2" "a split (spec 2136)" "applyTransform" applyTransform (Split 1 10 11) (Max (M.fromList [(1, 3)]), [LEQ (M.fromList [(1, 1)]) 10])
+call2 "apply-transform-3" "a fix (spec 2153)" "applyTransform" applyTransform (Fix 2 3) (Max (M.fromList [(1, 2), (2, 3)]), [LEQ (M.fromList [(1, 4), (2, 1)]) 10])
+call2 "apply-transform-4" "an upper bound" "applyTransform" applyTransform (AddUpperBound 1 (9 / 2)) (Min (M.fromList [(1, 2)]), [GEQ (M.fromList [(1, 1)]) 1])
+call2 "transform-objective-1" "a fix on a variable the objective omits (spec 2167)" "applyTransformToObjective" applyTransformToObjective (Fix 2 3) (Max (M.fromList [(1, 2)]))
+call2 "transform-objective-2" "a fix on a variable of a Min objective" "applyTransformToObjective" applyTransformToObjective (Fix 2 3) (Min (M.fromList [(1, 2), (2, 7)]))
+call2 "transform-objective-3" "an upper bound leaves the objective alone" "applyTransformToObjective" applyTransformToObjective (AddUpperBound 1 5) (Max (M.fromList [(1, 2)]))
+call2 "transform-objective-4" "a shift" "applyTransformToObjective" applyTransformToObjective (Shift 1 6 4) (Min (M.fromList [(1, 2), (2, 1)]))
+call2 "transform-objective-5" "a split" "applyTransformToObjective" applyTransformToObjective (Split 2 6 7) (Max (M.fromList [(1, 2), (2, (-1) / 2)]))
+call2 "transform-constraints-1" "a fix that leaves a constant constraint (spec 2162)" "applyTransformToConstraints" applyTransformToConstraints (Fix 2 2) [LEQ (M.singleton 2 3) 5]
+call2 "transform-constraints-2" "an upper bound is added in front" "applyTransformToConstraints" applyTransformToConstraints (AddUpperBound 3 (5 / 2)) [GEQ (M.fromList [(1, 1)]) 1, EQ (M.fromList [(3, 2)]) 4]
+call2 "transform-constraints-3" "a shift is applied to every constraint" "applyTransformToConstraints" applyTransformToConstraints (Shift 1 8 3) [LEQ (M.fromList [(1, 2)]) 10, GEQ (M.fromList [(2, 1)]) 0, EQ (M.fromList [(1, -1), (2, 1)]) 1]
+call2 "transform-constraints-4" "a split is applied to every constraint" "applyTransformToConstraints" applyTransformToConstraints (Split 1 8 9) [LEQ (M.fromList [(1, 2)]) 10, GEQ (M.fromList [(2, 1)]) 0, EQ (M.fromList [(1, -1), (2, 1)]) 1]
+call2 "transform-constraints-5" "a fix across the three relations" "applyTransformToConstraints" applyTransformToConstraints (Fix 1 ((-3) / 2)) [LEQ (M.fromList [(1, 2), (2, 1)]) 10, GEQ (M.fromList [(2, 1)]) 0, EQ (M.fromList [(1, -4)]) 1]
+call3 "internal-fix-1" "applyFixToConstraint (not exported): the variable is present" "applyFixToConstraint" applyFixToConstraint 2 3 (GEQ (M.fromList [(1, 4), (2, -1)]) 10)
+call3 "internal-fix-2" "applyFixToConstraint (not exported): the variable is absent" "applyFixToConstraint" applyFixToConstraint 2 3 (EQ (M.fromList [(1, 4)]) 10)
+
+putStrLn "## unapplyTransformToVarMap and unapplyTransformsToVarMap"
+call2 "unapply-1" "an upper bound changes nothing (spec 2173)" "unapplyTransformToVarMap" unapplyTransformToVarMap (AddUpperBound 1 5) (M.fromList [(1, 7)])
+call2 "unapply-2" "a shift (spec 2178)" "unapplyTransformToVarMap" unapplyTransformToVarMap (Shift 1 10 (-5)) (M.fromList [(10, 15)])
+call2 "unapply-3" "a split (spec 2187)" "unapplyTransformToVarMap" unapplyTransformToVarMap (Split 1 10 11) (M.fromList [(10, 8), (11, 3)])
+call2 "unapply-4" "a split with a negative original value (spec 2197)" "unapplyTransformToVarMap" unapplyTransformToVarMap (Split 1 10 11) (M.fromList [(10, 2), (11, 7)])
+call2 "unapply-5" "a fix (spec 2213)" "unapplyTransformToVarMap" unapplyTransformToVarMap (Fix 1 (3 / 2)) (M.fromList [(5, 7)])
+call2 "unapply-6" "a shift whose fresh variable has no value" "unapplyTransformToVarMap" unapplyTransformToVarMap (Shift 1 10 (-5)) (M.fromList [(2, 4)])
+call2 "unapply-7" "a split with only the negative part valued" "unapplyTransformToVarMap" unapplyTransformToVarMap (Split 1 10 11) (M.fromList [(11, 7 / 2), (3, 1)])
+call2 "unapply-all-1" "two shifts (spec 2205)" "unapplyTransformsToVarMap" unapplyTransformsToVarMap [Shift 1 10 (-5), Shift 2 11 (-3)] (M.fromList [(10, 15), (11, 8)])
+call2 "unapply-all-2" "left to right: the second transform reads what the first one wrote" "unapplyTransformsToVarMap" unapplyTransformsToVarMap [Shift 2 3 1, Shift 1 2 10] (M.fromList [(3, 4)])
+call2 "unapply-all-3" "the same transforms in the other order" "unapplyTransformsToVarMap" unapplyTransformsToVarMap [Shift 1 2 10, Shift 2 3 1] (M.fromList [(3, 4)])
+call2 "unapply-all-4" "a split, an upper bound, a fix and a shift" "unapplyTransformsToVarMap" unapplyTransformsToVarMap [Split 1 10 11, AddUpperBound 1 4, Fix 2 3, Shift 3 12 (-1)] (M.fromList [(10, 1 / 2), (11, 2), (12, 6), (20, 9)])
+
+putStrLn "## preprocess and postprocess"
+:{
+call4 "preprocess-1" "non-negative domains need no transform (spec 2220)" "preprocess" preprocess
+  (Set.fromList [1, 2])
+  [Max (M.fromList [(1, 1), (2, 1)])]
+  (domains [(1, nonNegative), (2, nonNegative)])
+  [LEQ (M.fromList [(1, 1), (2, 1)]) 10]
+:}
+:{
+call4 "preprocess-2" "a positive lower bound (spec 2230)" "preprocess" preprocess
+  (Set.fromList [1])
+  [Max (M.fromList [(1, 1)])]
+  (domains [(1, lowerBoundOnly 5)])
+  [LEQ (M.fromList [(1, 1)]) 10]
+:}
+:{
+call4 "preprocess-3" "fresh variables start above the maximum variable (spec 2274)" "preprocess" preprocess
+  (Set.fromList [1, 2])
+  [Max (M.fromList [(1, 3), (2, -1)])]
+  (domains [(1, lowerBoundOnly (-1)), (2, nonNegative)])
+  [LEQ (M.fromList [(1, 3), (2, -1)]) 0]
+:}
+:{
+call4 "preprocess-4" "the upper bound of a range is shifted onto the fresh variable (spec 2298)" "preprocess" preprocess
+  (Set.fromList [1])
+  [Max (M.fromList [(1, 1)])]
+  (domains [(1, boundedRange 2 5)])
+  []
+:}
+:{
+call4 "preprocess-5" "three objectives and mixed domains (spec 2311)" "preprocess" preprocess
+  (Set.fromList [1, 2, 3])
+  [Max (M.fromList [(1, 1)]), Min (M.fromList [(2, 1)]), Max (M.fromList [(1, 1), (2, -1)])]
+  (domains [(1, boundedRange 1 5), (2, unbounded), (3, lowerBoundOnly (-2))])
+  [LEQ (M.fromList [(1, 1), (2, 1)]) 10, GEQ (M.fromList [(2, 1), (3, -1)]) (-2)]
+:}
+:{
+call4 "preprocess-6" "three unbounded variables: the highest variable gets the lowest fresh ids" "preprocess" preprocess
+  (Set.fromList [1, 2, 3])
+  [Max (M.fromList [(1, 1), (2, 2), (3, 3)])]
+  (VarDomainMap M.empty)
+  [LEQ (M.fromList [(1, 1), (2, 1), (3, 1)]) 10, GEQ (M.fromList [(2, 1)]) (-4)]
+:}
+:{
+call4 "preprocess-7" "the given set decides the variables: one outside the system is transformed too" "preprocess" preprocess
+  (Set.fromList [2, 7])
+  [Min (M.fromList [(2, 1)])]
+  (domains [(2, lowerBoundOnly 1), (7, upperBoundOnly 3), (9, unbounded)])
+  [GEQ (M.fromList [(2, 1), (9, 1)]) 4]
+:}
+call4 "preprocess-8" "nothing at all" "preprocess" preprocess Set.empty [] (VarDomainMap M.empty) []
+call3 "postprocess-1" "unbounded passes through (spec 2752)" "postprocess" postprocess (Set.fromList [1, 2]) [Shift 1 3 (-5)] Unbounded
+call3 "postprocess-2" "only the original variables are kept (spec 2757)" "postprocess" postprocess (Set.fromList [1, 2]) [] (Optimal (M.fromList [(1, 5), (2, 10), (3, 99), (4, 100)]))
+call3 "postprocess-3" "a shift is unapplied (spec 2764)" "postprocess" postprocess (Set.fromList [1]) [Shift 1 3 (-5)] (Optimal (M.fromList [(3, 8)]))
+call3 "postprocess-4" "a split is unapplied (spec 2772)" "postprocess" postprocess (Set.fromList [1]) [Split 1 3 4] (Optimal (M.fromList [(3, 7), (4, 2)]))
+call3 "postprocess-5" "several transforms (spec 2780)" "postprocess" postprocess (Set.fromList [1, 2]) [Shift 1 3 (-3), Split 2 4 5] (Optimal (M.fromList [(3, 10), (4, 6), (5, 1)]))
+call3 "postprocess-6" "no original variable has a value (spec 2789)" "postprocess" postprocess (Set.fromList [1]) [] (Optimal (M.fromList [(2, 5)]))
+
+putStrLn "## Constant constraints (functions the Haskell module does not export)"
+call1 "internal-constant-1" "isConstantConstraint: the empty left-hand side" "isConstantConstraint" isConstantConstraint (LEQ M.empty 1)
+call1 "internal-constant-2" "isConstantConstraint: only zero coefficients" "isConstantConstraint" isConstantConstraint (GEQ (M.fromList [(1, 0), (4, 0)]) 1)
+call1 "internal-constant-3" "isConstantConstraint: a nonzero coefficient after a zero one" "isConstantConstraint" isConstantConstraint (EQ (M.fromList [(1, 0), (4, (-1) / 3)]) 1)
+call1 "internal-contradiction-1" "isContradiction: 0 <= -1" "isContradiction" isContradiction (LEQ M.empty (-1))
+call1 "internal-contradiction-2" "isContradiction: 0 <= 0" "isContradiction" isContradiction (LEQ M.empty 0)
+call1 "internal-contradiction-3" "isContradiction: 0 >= 1/2" "isContradiction" isContradiction (GEQ M.empty (1 / 2))
+call1 "internal-contradiction-4" "isContradiction: 0 >= -1" "isContradiction" isContradiction (GEQ M.empty (-1))
+call1 "internal-contradiction-5" "isContradiction: 0 = -1" "isContradiction" isContradiction (EQ M.empty (-1))
+call1 "internal-contradiction-6" "isContradiction: 0 = 0" "isContradiction" isContradiction (EQ M.empty 0)
+call1 "internal-contradicting-1" "contradictingConstantConstraints: in order, after simplifySystem" "contradictingConstantConstraints" contradictingConstantConstraints [LEQ (M.singleton 1 1) (-5), GEQ (M.singleton 2 0) 1, LEQ M.empty 3, EQ M.empty 2, GEQ (M.singleton 2 0) 1, LEQ M.empty (-1), GEQ M.empty (-1)]
+call1 "internal-contradicting-2" "contradictingConstantConstraints: a LEQ and GEQ pair on one key becomes one equation" "contradictingConstantConstraints" contradictingConstantConstraints [LEQ M.empty 1, GEQ M.empty 1, GEQ M.empty 0]

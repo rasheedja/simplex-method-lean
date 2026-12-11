@@ -1,0 +1,83 @@
+-- A differential check on random small systems. Not a source of Test/TwoPhase.lean:
+-- its output is large, so it is not kept; see README.md for how to run it.
+-- Run from a checkout of the Haskell library as it is after rasheedja/simplex-method#51:
+--   nix develop -c cabal repl -v0 lib:simplex-method < random.ghci > random.out
+-- The systems come from a fixed linear congruential generator, so every run
+-- prints the same blocks.
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Control.Monad.Logger (runNoLoggingT)
+import Linear.Simplex.Types
+import Linear.Simplex.Util
+:{
+block :: String -> String -> String -> [String] -> String -> IO ()
+block label description fn args result = do
+  putStrLn ("== " ++ label ++ " | " ++ description)
+  putStrLn ("fn: " ++ fn)
+  mapM_ (\a -> putStrLn ("arg: " ++ a)) args
+  putStrLn ("result: " ++ result)
+
+next :: Int -> Int
+next seed = (seed * 1103515245 + 12345) `mod` 2147483648
+
+-- The numbers a seed gives; the high bits of each state, which are the good ones.
+draws :: Int -> [Int]
+draws seed = map (`div` 65536) (tail (iterate next (seed * 7919 + 17)))
+
+-- A small rational: an integer in [-6, 6], halved one time in five.
+number :: Int -> SimplexNum
+number r =
+  let a = fromIntegral (r `mod` 13 - 6)
+  in  if (r `div` 13) `mod` 5 == 0 then a / 2 else a
+
+-- Variable ids with gaps, so that fresh ids are not simply the next integers.
+varIds :: [Var]
+varIds = [1, 2, 4, 7]
+
+randomCase :: Int -> (VarDomainMap, [ObjectiveFunction], [PolyConstraint])
+randomCase seed = (VarDomainMap (M.fromList domainEntries), objectives, constraints)
+  where
+    stream = draws seed
+    at i = stream !! i
+    vars = take (1 + at 0 `mod` 4) varIds
+    indexed = zip [0 ..] vars
+
+    -- A coefficient map over a random subset of the variables; zeros are kept.
+    coefficients base =
+      M.fromList [(v, number (at (base + 2 * i + 1))) | (i, v) <- indexed, at (base + 2 * i) `mod` 4 /= 0]
+
+    constraints =
+      [ relation (at (10 + 12 * j)) (coefficients (12 + 12 * j)) (number (at (11 + 12 * j)))
+      | j <- [0 .. at 1 `mod` 5 - 1]
+      ]
+    relation r = case r `mod` 3 of
+      0 -> LEQ
+      1 -> GEQ
+      _ -> EQ
+
+    objectives =
+      [ (if even (at (80 + 10 * k)) then Max else Min) (coefficients (81 + 10 * k))
+      | k <- [0 .. at 2 `mod` 3 - 1]
+      ]
+
+    domainEntries = concat [domainOf (at (110 + 4 * i)) (number (at (111 + 4 * i))) (at (112 + 4 * i)) v | (i, v) <- indexed]
+    domainOf kind l w v = case kind `mod` 8 of
+      0 -> []
+      1 -> [(v, nonNegative)]
+      2 -> [(v, nonNegative)]
+      3 -> [(v, lowerBoundOnly l)]
+      4 -> [(v, upperBoundOnly l)]
+      -- widths -1 to 3: a lower bound above the upper bound, a fixed variable, or a range
+      5 -> [(v, boundedRange l (l + fromIntegral (w `mod` 5 - 1)))]
+      6 -> [(v, boundedRange 0 (fromIntegral (w `mod` 5)))]
+      _ -> [(v, unbounded)]
+
+runCase :: Int -> IO ()
+runCase seed = do
+  let (domainMap, objectives, constraints) = randomCase seed
+  result <- runNoLoggingT (twoPhaseSimplex domainMap objectives constraints)
+  block ("random-" ++ show seed) "a random system" "twoPhaseSimplex" [show domainMap, show objectives, show constraints] (show result)
+:}
+putStrLn "## Random systems"
+mapM_ runCase [1 .. 600]

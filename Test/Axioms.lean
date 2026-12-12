@@ -149,3 +149,63 @@ info: 'Linear.Simplex.optimizeFurther_terminates' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Linear.Simplex.optimizeFurther_terminates
+
+/-! ## `optimizeFurther` with no fuel (`Solver/Total.lean`) -/
+
+/-- info: 'Linear.Simplex.optimizeFurtherTotal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_agrees
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_optimal
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_keys
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_unbounded
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_infeasible
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_notOriginalVars' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_notOriginalVars
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_rejects_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_rejects_iff
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_no_outcome_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_no_outcome_iff
+
+/--
+info: 'Linear.Simplex.optimizeFurtherTotal_outcome_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurtherTotal_outcome_iff

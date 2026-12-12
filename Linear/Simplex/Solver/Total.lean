@@ -1,5 +1,6 @@
 import Linear.Simplex.SpecTerminationSanity
 import Linear.Simplex.Proofs.Termination
+import Linear.Simplex.Proofs.OptimizeFurther
 
 /-!
 # The solver without fuel
@@ -39,6 +40,26 @@ read as "no answer".
   (`exists_fuel_twoPhaseSimplex_eq_ok`). For every problem there is an amount
   of fuel such that `twoPhaseSimplex`, with that much fuel or more, returns
   `.ok` of the answer of this function.
+
+## A further objective
+
+```
+def optimizeFurtherTotal (result : SimplexResult)
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result)
+    (objFunction : ObjectiveFunction) :
+    Except FurtherObjectiveError (Option OptimisationOutcome)
+```
+
+`optimizeFurtherTotal result h obj` is `optimizeFurther` of
+`Solver/TwoPhase.lean` without the fuel: it optimises one more objective over
+the feasible system of a result of `twoPhaseSimplexTotal`, and always
+answers. `h` says which problem `result` is the answer to, and is `rfl` for
+the call itself. Its answer is the answer of `optimizeFurther`
+(`optimizeFurtherTotal_agrees`), and it is true: `optimizeFurtherTotal_optimal`
+and the four theorems after it are those of `Proofs/OptimizeFurther.lean` for
+this function. The last three say which answer is given: a rejection, "no
+outcome" or an outcome (`optimizeFurtherTotal_rejects_iff`,
+`optimizeFurtherTotal_no_outcome_iff`, `optimizeFurtherTotal_outcome_iff`).
 
 ## What is not proved
 
@@ -111,5 +132,183 @@ theorem exists_fuel_twoPhaseSimplex_eq_ok (domainMap : VarDomainMap)
     solve_terminates solve_fuelMonotone domainMap objs constraints
   exact ⟨fuel, fun fuel' hle =>
     twoPhaseSimplex_eq_ok_of_le hle (solve_eq_some_iff.mp hf)⟩
+
+/-! ## A further objective, without fuel -/
+
+section Further
+
+variable {domainMap : VarDomainMap} {objs : List ObjectiveFunction}
+  {constraints : List PolyConstraint} {result : SimplexResult} {objFunction : ObjectiveFunction}
+
+/-- An answer of the total solver is an answer of `twoPhaseSimplex`, with some
+fuel. This is how the theorems about `optimizeFurther`, which are stated for a
+result of `twoPhaseSimplex`, apply to a result of `twoPhaseSimplexTotal`. -/
+theorem exists_fuel_twoPhaseSimplex_eq_ok_of_total
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) :
+    ∃ fuel, twoPhaseSimplex fuel domainMap objs constraints = .ok result := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok domainMap objs constraints
+  exact ⟨fuel, h ▸ hf fuel (Nat.le_refl fuel)⟩
+
+/-- On a result of the total solver, `optimizeFurther` answers with fuel
+`2 ^ k` for some `k`: what the search of `optimizeFurtherTotal` needs. -/
+theorem exists_pow_optimizeFurther_isSome
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result)
+    (objFunction : ObjectiveFunction) :
+    ∃ k, (optimizeFurther (2 ^ k) result objFunction).toOption.isSome = true := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', answer, ha⟩ := optimizeFurther_terminates hf objFunction
+  refine ⟨fuel', ?_⟩
+  rw [optimizeFurther_eq_ok_of_le (Nat.le_of_lt Nat.lt_two_pow_self) ha]
+  rfl
+
+/-- `optimizeFurther` with no fuel argument: it always answers.
+
+It takes a result of `twoPhaseSimplexTotal` and the further objective. The
+argument `h` says which problem the result is the answer to; for
+`twoPhaseSimplexTotal domainMap objs constraints` itself it is `rfl`. So is
+it for a `def` or a `let` that is bound to that call. A function that is
+handed a result has to be handed `h` with it. The
+answer is the inner `Except` of `optimizeFurther`: a rejection of the
+objective, "no outcome" for an infeasible problem, or an outcome.
+
+It runs `optimizeFurther` with fuel 1, 2, 4, … and returns the first answer,
+as `twoPhaseSimplexTotal` does with `solve`. The search stops because of
+`optimizeFurther_terminates`, and that theorem is about results of the solver,
+which is why `h` is asked for: for an arbitrary `SimplexResult` nothing says
+that `optimizeFurther` answers. -/
+def optimizeFurtherTotal (result : SimplexResult)
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result)
+    (objFunction : ObjectiveFunction) :
+    Except FurtherObjectiveError (Option OptimisationOutcome) :=
+  let found :=
+    SpecTerminationSanity.firstFrom
+      (fun k => (optimizeFurther (2 ^ k) result objFunction).toOption.isSome)
+      (exists_pow_optimizeFurther_isSome h objFunction) 0
+      (fun _ hj => absurd hj (Nat.not_lt_zero _))
+  (optimizeFurther (2 ^ found.val) result objFunction).toOption.get found.property
+
+/-- Every answer of `optimizeFurtherTotal` is an answer of `optimizeFurther`,
+with some fuel. -/
+theorem optimizeFurtherTotal_is_an_answer
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result)
+    (objFunction : ObjectiveFunction) :
+    ∃ fuel, optimizeFurther fuel result objFunction
+      = .ok (optimizeFurtherTotal result h objFunction) :=
+  ⟨_, toOption_eq_some.mp (Option.some_get _).symm⟩
+
+/-- **`optimizeFurtherTotal` gives the answer of `optimizeFurther`**, whatever
+fuel that one was run with. -/
+theorem optimizeFurtherTotal_agrees
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) {fuel : Nat}
+    {answer : Except FurtherObjectiveError (Option OptimisationOutcome)}
+    (hrun : optimizeFurther fuel result objFunction = .ok answer) :
+    optimizeFurtherTotal result h objFunction = answer := by
+  obtain ⟨fuel', hf⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  exact optimizeFurther_ok_unique hf hrun
+
+/-- **"Optimal" is true**: the reported point is feasible for the problem, and
+no feasible point is better for the objective. -/
+theorem optimizeFurtherTotal_optimal
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) {m : VarLitMap}
+    (hrun : optimizeFurtherTotal result h objFunction = .ok (some (.optimal m))) :
+    IsOptimal domainMap objs constraints objFunction (assignmentOf m) := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  exact optimizeFurther_optimal hf (hrun ▸ ha)
+
+/-- **The keys**: the reported point assigns values only to variables the
+problem mentions. -/
+theorem optimizeFurtherTotal_keys
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) {m : VarLitMap}
+    (hrun : optimizeFurtherTotal result h objFunction = .ok (some (.optimal m))) :
+    ∀ var ∈ m, Mentions objs constraints var := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  exact optimizeFurther_keys hf (hrun ▸ ha)
+
+/-- **"Unbounded" is true**: feasible points of the problem reach arbitrarily
+good values of the objective. -/
+theorem optimizeFurtherTotal_unbounded
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result)
+    (hrun : optimizeFurtherTotal result h objFunction = .ok (some .unbounded)) :
+    IsUnbounded domainMap objs constraints objFunction := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  exact optimizeFurther_unbounded hf (hrun ▸ ha)
+
+/-- **"No outcome" is true**: the problem has no feasible point. -/
+theorem optimizeFurtherTotal_infeasible
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result)
+    (hrun : optimizeFurtherTotal result h objFunction = .ok none) (x : Assignment) :
+    ¬ Feasible domainMap objs constraints x := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  exact optimizeFurther_infeasible hf (hrun ▸ ha) x
+
+/-- **A rejection is true**: the reported set is not empty, and it holds
+exactly the variables of the objective that the problem does not mention. -/
+theorem optimizeFurtherTotal_notOriginalVars
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) {vars : Std.TreeSet Var}
+    (hrun : optimizeFurtherTotal result h objFunction = .error (.notOriginalVars vars)) :
+    (∃ var, var ∈ vars) ∧
+      ∀ var, var ∈ vars ↔ var ∈ objFunction.objective ∧ ¬ Mentions objs constraints var := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  exact optimizeFurther_notOriginalVars hf (hrun ▸ ha)
+
+/-- **When an objective is rejected**: exactly when it mentions a variable that
+the problem does not mention. -/
+theorem optimizeFurtherTotal_rejects_iff
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) :
+    (∃ e, optimizeFurtherTotal result h objFunction = .error e) ↔
+      ∃ var, var ∈ objFunction.objective ∧ ¬ Mentions objs constraints var := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  rw [← optimizeFurther_rejects_iff (fuel' := fuel') hf]
+  exact ⟨fun ⟨e, he⟩ => ⟨e, he ▸ ha⟩, fun ⟨e, he⟩ => ⟨e, optimizeFurtherTotal_agrees h he⟩⟩
+
+/-- **When there is no outcome**: exactly when every variable of the objective
+is mentioned by the problem and the problem has no feasible point. -/
+theorem optimizeFurtherTotal_no_outcome_iff
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) :
+    optimizeFurtherTotal result h objFunction = .ok none ↔
+      (∀ var, var ∈ objFunction.objective → Mentions objs constraints var) ∧
+        ∀ x, ¬ Feasible domainMap objs constraints x := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  rw [← optimizeFurther_no_outcome_iff (fuel' := fuel') hf]
+  exact ⟨fun he => he ▸ ha, fun he => optimizeFurtherTotal_agrees h he⟩
+
+/-- **When there is an outcome**: exactly when every variable of the objective
+is mentioned by the problem and the problem has a feasible point. With the two
+theorems before it, this says which of the three answers is given. -/
+theorem optimizeFurtherTotal_outcome_iff
+    (h : twoPhaseSimplexTotal domainMap objs constraints = result) :
+    (∃ o, optimizeFurtherTotal result h objFunction = .ok (some o)) ↔
+      (∀ var, var ∈ objFunction.objective → Mentions objs constraints var) ∧
+        ∃ x, Feasible domainMap objs constraints x := by
+  obtain ⟨fuel, hf⟩ := exists_fuel_twoPhaseSimplex_eq_ok_of_total h
+  obtain ⟨fuel', ha⟩ := optimizeFurtherTotal_is_an_answer h objFunction
+  constructor
+  · rintro ⟨o, ho⟩
+    rw [ho] at ha
+    refine ⟨fun var hvar => Classical.byContradiction fun hn => ?_, optimizeFurther_feasible hf ha⟩
+    obtain ⟨e, he⟩ := (optimizeFurther_rejects_iff (fuel' := fuel') hf).mpr ⟨var, hvar, hn⟩
+    rw [ha] at he
+    cases he
+  · rintro ⟨hobj, x, hx⟩
+    cases hanswer : optimizeFurtherTotal result h objFunction with
+    | error e =>
+      rw [hanswer] at ha
+      obtain ⟨var, hvar, hn⟩ := (optimizeFurther_rejects_iff hf).mp ⟨e, ha⟩
+      exact absurd (hobj var hvar) hn
+    | ok answer =>
+      cases answer with
+      | none =>
+        rw [hanswer] at ha
+        exact absurd hx (optimizeFurther_infeasible hf ha x)
+      | some o => exact ⟨o, rfl⟩
+
+end Further
 
 end Linear.Simplex

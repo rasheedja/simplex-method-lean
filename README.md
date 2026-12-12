@@ -64,8 +64,25 @@ How to read it:
   problem mentions. Both are there for an infeasible problem too. See "A
   further objective" below for their use.
 
-`Test/Readme.lean` holds exactly the lines of the program above, so the build
-checks that they compile.
+To optimise one more objective over the same constraints without solving
+again, keep the result and call `optimizeFurtherTotal`:
+
+```lean
+def result : SimplexResult := twoPhaseSimplexTotal domains [.max x1] [.leq x1 15]
+
+#eval optimizeFurtherTotal result rfl (.min x1)
+```
+
+The `rfl` is the proof that `result` is what `twoPhaseSimplexTotal` returned
+for a problem; the function is defined for such results only. It answers
+`.ok (some (.optimal m))` with `m` empty: the minimum is at `x1 = 0`, and a
+variable absent from the point is 0. An objective that mentions variables the
+problem does not have gets `.error (.notOriginalVars vars)`, feasible or not;
+any other gets `.ok none` when the problem is infeasible. See "A further
+objective".
+
+`Test/Readme.lean` holds exactly the lines of the two programs above, so the
+build checks that they compile.
 
 `twoPhaseSimplex`, the direct port of the Haskell function, is also there. It
 takes a fuel argument first, which bounds the pivots of each run of the
@@ -188,6 +205,18 @@ solver gave to a variable of its own. `twoPhaseSimplex_transforms_originalVars`
 says what the two stored values are: the transforms `preprocess` generated
 and `collectAllVars` of the problem.
 
+`optimizeFurtherTotal`, in `Solver/Total.lean`, is `optimizeFurther` with no
+fuel argument, for a result of `twoPhaseSimplexTotal`. It runs
+`optimizeFurther` with fuel 1, 2, 4, … and returns the first answer, which
+`optimizeFurther_terminates` says exists. That answer is the one
+`optimizeFurther` gives (`optimizeFurtherTotal_agrees`), so it is true:
+`optimizeFurtherTotal_optimal`, `_keys`, `_unbounded`, `_infeasible`,
+`_notOriginalVars`, `_rejects_iff` and `_no_outcome_iff` are the first seven
+theorems of the table for this function. `optimizeFurtherTotal_outcome_iff`
+adds that an outcome is given exactly for an objective over the variables of
+a problem that has a feasible point. `Test/Axioms.lean` checks their axioms as
+well.
+
 ## What is not proved
 
 - **Running time.** No bound is proved on the fuel a problem needs or on the
@@ -241,8 +270,9 @@ feasible system. `optimizeFurther` returns the Haskell's `Either` as an
 `Except` inside the `Except` of the fuel: `.ok (.error _)` is a `Left`, and
 `.ok (.ok _)` a `Right`.
 
-`Test/Total.lean` has 20 more guards. They run `twoPhaseSimplexTotal` on
-cases that `Test/gen_total_tests.py` copies from `Test/TwoPhase.lean`.
+`Test/Total.lean` has 25 more guards. They run `twoPhaseSimplexTotal`, and
+`optimizeFurtherTotal` on its result, on cases that `Test/gen_total_tests.py`
+copies from `Test/TwoPhase.lean`.
 
 ## What you have to trust
 
@@ -319,7 +349,7 @@ Linear/Simplex/
   Types.lean                   the types, mirroring the Haskell
   Util.lean                    the helpers, mirroring the Haskell, and stand-ins for Data.Map, Data.Set and Prelude functions
   Solver/TwoPhase.lean         the solver, mirroring the Haskell, with a fuel argument
-  Solver/Total.lean            twoPhaseSimplexTotal and the theorems about it
+  Solver/Total.lean            twoPhaseSimplexTotal, optimizeFurtherTotal and the theorems about them
   Proofs/                      the proofs
 Test/                          the tests
 Test/haskell-expected/         the recorded runs of the Haskell library the tests are made from

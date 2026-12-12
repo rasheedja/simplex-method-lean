@@ -1,0 +1,136 @@
+-- Expected values for Test/TwoPhase.lean: optimizeFurther, on results of twoPhaseSimplex.
+-- Run from a checkout of the Haskell library as it is after rasheedja/simplex-method#53:
+--   nix develop -c cabal repl -v0 lib:simplex-method < further.ghci > further.out
+-- A case prints the call of twoPhaseSimplex, under the label "<name>-first", and then
+-- one block per further objective: optimizeFurther on the result that the first block
+-- printed. So the Lean guards run the Lean optimizeFurther on the Haskell's result, and
+-- the "-first" guard checks that the Lean twoPhaseSimplex returns that result.
+-- "spec N" in a description is the line of TwoPhaseSpec.hs the case is from.
+:set -XOverloadedRecordDot
+:m *Linear.Simplex.Solver.TwoPhase
+import Prelude hiding (EQ)
+import Control.Monad.Logger (LogLevel (..), LoggingT, fromLogStr, runLoggingT, runNoLoggingT)
+import Linear.Simplex.Types
+import Linear.Simplex.Util
+:{
+header :: String -> String -> String -> [String] -> IO ()
+header label description fn args = do
+  putStrLn ("== " ++ label ++ " | " ++ description)
+  putStrLn ("fn: " ++ fn)
+  mapM_ (\a -> putStrLn ("arg: " ++ a)) args
+
+-- The call of twoPhaseSimplex of a case, and its result.
+first :: String -> VarDomainMap -> [ObjectiveFunction] -> [PolyConstraint] -> IO SimplexResult
+first name domainMap objectives constraints = do
+  result <- runNoLoggingT (twoPhaseSimplex domainMap objectives constraints)
+  header (name ++ "-first") ("the first call of " ++ name) "twoPhaseSimplex" [show domainMap, show objectives, show constraints]
+  putStrLn ("result: " ++ show result)
+  pure result
+
+-- optimizeFurther on a result, for each of the further objectives.
+furtherOn :: SimplexResult -> [(String, String, ObjectiveFunction)] -> IO ()
+furtherOn result =
+  mapM_
+    ( \(label, description, objective) -> do
+        header label description "optimizeFurther" [show result, show objective]
+        answer <- runNoLoggingT (optimizeFurther result objective)
+        putStrLn ("result: " ++ show answer)
+    )
+
+-- A case with one further objective. Its block has the name of the case as its label.
+further :: String -> String -> VarDomainMap -> [ObjectiveFunction] -> [PolyConstraint] -> ObjectiveFunction -> IO ()
+further name description domainMap objectives constraints objective = do
+  result <- first name domainMap objectives constraints
+  furtherOn result [(name, description, objective)]
+
+-- A case with several further objectives.
+furthers :: String -> VarDomainMap -> [ObjectiveFunction] -> [PolyConstraint] -> [(String, String, ObjectiveFunction)] -> IO ()
+furthers name domainMap objectives constraints cases = do
+  result <- first name domainMap objectives constraints
+  furtherOn result cases
+
+-- As in fuel.ghci: the block carries the Info lines that optimizeFurther logged, and
+-- the largest pivot number among them is the fuel the Lean call needs.
+furtherFuel :: String -> String -> VarDomainMap -> [ObjectiveFunction] -> [PolyConstraint] -> ObjectiveFunction -> IO ()
+furtherFuel name description domainMap objectives constraints objective = do
+  result <- first name domainMap objectives constraints
+  header name description "optimizeFurther" [show result, show objective]
+  answer <-
+    runLoggingT (optimizeFurther result objective) $ \_ _ level message ->
+      if level == LevelInfo then putStrLn ("log: " ++ show (fromLogStr message)) else pure ()
+  putStrLn ("result: " ++ show answer)
+
+domains :: [(Var, VarDomain)] -> VarDomainMap
+domains = VarDomainMap . M.fromList
+
+x1, x2, sumBoth :: VarLitMapSum
+x1 = M.singleton 1 1
+x2 = M.singleton 2 1
+sumBoth = M.fromList [(1, 1), (2, 1)]
+
+everyKindDomains :: VarDomainMap
+everyKindDomains = domains [(2, boundedRange 1 4), (3, boundedRange 2 2), (4, boundedRange 0 9), (5, nonNegative)]
+
+everyKindObjectives :: [ObjectiveFunction]
+everyKindObjectives = [Max sumBoth, Min (M.singleton 4 1)]
+
+everyKindConstraints :: [PolyConstraint]
+everyKindConstraints = [LEQ (M.fromList [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1)]) 12, GEQ (M.fromList [(1, 1), (5, -1)]) (-3)]
+:}
+
+putStrLn "## optimizeFurther: an objective over the variables of the problem"
+further "further-1" "no transform (spec 3148)" (domains [(1, nonNegative), (2, nonNegative)]) [Max x1] [LEQ sumBoth 4, LEQ x1 3] (Max x2)
+further "further-2" "an upper bound (spec 3156)" (domains [(1, boundedRange 0 3), (2, nonNegative)]) [Max x1] [LEQ sumBoth 4] (Max (M.fromList [(1, 1), (2, 2)]))
+further "further-3" "shifted variables (spec 3164)" (domains [(1, lowerBoundOnly 1), (2, lowerBoundOnly (-2))]) [Max x1] [LEQ sumBoth 4] (Min (M.fromList [(1, 1), (2, 3)]))
+further "further-4" "a shifted variable that has an upper bound (spec 3172)" (domains [(1, boundedRange 1 3), (2, nonNegative)]) [Min x2] [LEQ sumBoth 5] (Max (M.fromList [(1, -1), (2, 1)]))
+further "further-5" "split variables (spec 3180)" (domains []) [Max x1] [LEQ sumBoth 5, LEQ (M.fromList [(1, 1), (2, -1)]) 1] (Max (M.fromList [(1, 2), (2, 1)]))
+further "further-6" "a split variable that has an upper bound (spec 3188)" (domains [(1, upperBoundOnly 3), (2, nonNegative)]) [Max x1] [GEQ (M.fromList [(1, 1), (2, -1)]) (-4)] (Max x2)
+further "further-7" "a fixed variable (spec 3196)" (domains [(1, nonNegative), (2, boundedRange 2 2)]) [Max x1] [LEQ sumBoth 5] (Max x2)
+further "further-8" "every kind of transform at once (spec 3204)" everyKindDomains everyKindObjectives everyKindConstraints (Min (M.fromList [(1, 1), (2, -1), (3, 5), (4, 0), (5, 2)]))
+further "further-9" "the further objective is unbounded (spec 3212)" (domains []) [Max x1] [LEQ sumBoth 5, LEQ (M.fromList [(1, 1), (2, -1)]) 1] (Min x1)
+further "further-10" "the first call had no objective (spec 3220)" (domains [(1, lowerBoundOnly 2)]) [] [LEQ x1 5] (Min x1)
+further "further-11" "coefficient zero on a shifted variable (spec 3228)" (domains [(1, lowerBoundOnly 2), (2, lowerBoundOnly 1)]) [Max x1] [LEQ sumBoth 6] (Max (M.fromList [(1, 0), (2, 1)]))
+further "further-12" "the problem is infeasible: no outcome (spec 3236)" (domains [(1, lowerBoundOnly 2)]) [Max x1] [LEQ x1 1] (Min x1)
+further "further-13" "a variable that the first call declared with coefficient 0 (spec 3289)" (domains [(1, lowerBoundOnly 2), (2, boundedRange 0 4)]) [Max (M.fromList [(1, 1), (2, 0)])] [LEQ x1 5] (Max sumBoth)
+
+putStrLn "## optimizeFurther: an objective that mentions a variable the problem never had"
+:{
+furthers "further-shifted" (domains [(1, lowerBoundOnly 2)]) [Max x1] [LEQ x1 5]
+  [ ("further-reject-1", "the id of the shifted variable (spec 3254)", Max sumBoth)
+  , ("further-reject-2", "the id of the slack variable (spec 3254)", Max (M.fromList [(1, 1), (3, -1)]))
+  , ("further-reject-3", "the id of the objective variable (spec 3254)", Min (M.singleton 4 1))
+  , ("further-reject-4", "an id that is used for nothing (spec 3254)", Max (M.singleton 9 1))
+  , ("further-reject-5", "coefficient 0 on the id of the shifted variable (spec 3264)", Max (M.fromList [(1, 1), (2, 0)]))
+  , ("further-reject-6", "coefficient 0 on an id that is used for nothing, and no other key (spec 3264)", Min (M.singleton 9 0))
+  , ("further-reject-7", "every such variable is reported, and no variable of the problem (spec 3269)", Min (M.fromList [(1, 1), (2, 0), (4, 3), (9, -1)]))
+  , ("further-accept-1", "a variable of the problem is not rejected (spec 3283)", Min x1)
+  , ("further-accept-2", "coefficient 0 on a variable of the problem (spec 3283)", Max (M.singleton 1 0))
+  , ("further-accept-3", "the empty objective (spec 3283)", Max M.empty)
+  ]
+:}
+:{
+furthers "further-infeasible" (domains [(1, lowerBoundOnly 2)]) [Max x1] [LEQ x1 1]
+  [ ("further-reject-8", "rejected though the problem is infeasible (spec 3274)", Max sumBoth)
+  , ("further-accept-4", "the empty objective over an infeasible problem: no outcome (spec 3274)", Max M.empty)
+  ]
+:}
+
+putStrLn "## optimizeFurther: fuel"
+:{
+furtherFuel "further-fuel-1" "page 50 LP as a further objective: three pivots, none in the first call"
+  (domains [(1, nonNegative), (2, nonNegative)])
+  [Max (M.fromList [(1, 0), (2, 0)])]
+  [ LEQ (M.fromList [(1, 3), (2, 1)]) 15
+  , LEQ (M.fromList [(1, 1), (2, 1)]) 7
+  , LEQ (M.fromList [(2, 1)]) 4
+  , LEQ (M.fromList [(1, -1), (2, 2)]) 6
+  ]
+  (Max (M.fromList [(1, 3), (2, 5)]))
+:}
+:{
+furtherFuel "further-fuel-2" "a shifted and a split variable: the pivots of the further objective only"
+  (domains [(1, lowerBoundOnly 1)])
+  [Max x1]
+  [LEQ sumBoth 5, LEQ (M.fromList [(1, 1), (2, -1)]) 1, GEQ x2 (-3)]
+  (Min (M.fromList [(1, 2), (2, 1)]))
+:}

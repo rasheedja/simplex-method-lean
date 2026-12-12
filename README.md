@@ -5,8 +5,8 @@ machine-checked proof that every answer it gives is true and that it always
 gives one.
 
 The solver mirrors the Haskell library `simplex-method` as it is after pull
-requests #46 to #51 of https://github.com/rasheedja/simplex-method. That is
-commit `c16e314` of the Haskell repository. It ports the modules
+requests #46 to #53 of https://github.com/rasheedja/simplex-method.
+That is commit `5bb8967` of the Haskell repository. It ports the modules
 `Linear.Simplex.Types`, `Linear.Simplex.Util` and
 `Linear.Simplex.Solver.TwoPhase`, function for function, without the logging.
 The fourth module, the pretty-printer `Linear.Simplex.Prettify`, is not
@@ -146,10 +146,12 @@ build of the tests fails if one of them depends on any other axiom.
 
 A result holds the feasible system that phase one found, and with
 `transforms` and `originalVars` what is needed to optimise an objective that
-was not passed to the solver: apply the transforms to the objective, run
-`optimizeFeasibleSystem` on it over the feasible system, and map the outcome
-back with `postprocess`. `Proofs/FurtherObjective.lean` proves that what
-comes out is true of the problem that was solved:
+was not passed to the solver. `optimizeFurther` does that. It checks that
+every variable of the objective is one of `originalVars`. Then it applies the
+transforms to the objective, runs `optimizeFeasibleSystem` on it over the
+feasible system, and maps the outcome back with `postprocess`.
+`Proofs/FurtherObjective.lean` proves that what comes out of these three
+steps is true of the problem that was solved:
 
 ```lean
 theorem twoPhaseSimplex_further_optimal
@@ -176,6 +178,10 @@ same three axioms, and `Test/Axioms.lean` checks that too.
 The hypothesis `hobj` is needed: the further objective may mention only
 variables of the problem as given. A variable the problem never had has no
 transform, and its id may be one the solver gave to a variable of its own.
+`hobj` is what `optimizeFurther` checks. For an objective that fails the
+check it optimises nothing and answers `.ok (.error (.notOriginalVars vars))`,
+where `vars` holds the variables of the objective that are not in
+`originalVars`.
 
 ## What is not proved
 
@@ -200,12 +206,12 @@ transform, and its id may be one the solver gave to a variable of its own.
 
 This is tested, not proved.
 
-The test files hold 420 guards (343 in `Test/TwoPhase.lean`, 77 in
-`Test/Util.lean`), made from 394 recorded runs of the Haskell library. A
+The test files hold 468 guards (391 in `Test/TwoPhase.lean`, 77 in
+`Test/Util.lean`), made from 438 recorded runs of the Haskell library. A
 guard calls a Lean function on the arguments of a run and compares the
 result with what the run printed. Fuel is the exception, since the Haskell
-has none. For 8 runs the fuel is taken from the pivots the Haskell logged,
-and 26 further guards check that one unit less gives no answer and that more
+has none. For 10 runs the fuel is taken from the pivots the Haskell logged,
+and 30 further guards check that one unit less gives no answer and that more
 fuel changes nothing.
 
 The GHCi scripts and their recorded output are in `Test/haskell-expected/`,
@@ -223,7 +229,9 @@ returns `.impossible` with the fixed text of the message; `twoPhaseSimplex`
 itself never does (`twoPhaseSimplex_error`). A direct call of
 `optimizeFeasibleSystem` does, as the Haskell does, for an objective that has
 a nonzero coefficient on a slack, artificial or objective variable id of the
-feasible system.
+feasible system. `optimizeFurther` returns the Haskell's `Either` as an
+`Except` inside the `Except` of the fuel: `.ok (.error _)` is a `Left`, and
+`.ok (.ok _)` a `Right`.
 
 `Test/Total.lean` has 20 more guards. They run `twoPhaseSimplexTotal` on
 cases that `Test/gen_total_tests.py` copies from `Test/TwoPhase.lean`.

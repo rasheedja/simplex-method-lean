@@ -40,7 +40,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 TARGET = HERE.parents[1] / "TwoPhase.lean"
-SOURCES = ["solver", "functions", "fuel", "gaps", "errors"]
+SOURCES = ["solver", "functions", "fuel", "gaps", "errors", "further"]
 WIDTH = 100
 DEFAULT_FUEL = 1000
 
@@ -354,12 +354,16 @@ def T(*elements):
     return ("tuple", elements)
 
 
+def E(left, right):
+    return ("either", left, right)
+
+
 VAR, NUM, BOOL = "Var", "Num", "Bool"
 VAR_LIT_MAP, VAR_SET, DICT, DICT_VALUE = "VarLitMap", "VarSet", "Dict", "DictValue"
 CONSTRAINT, OBJECTIVE, DOMAIN = "PolyConstraint", "ObjectiveFunction", "VarDomain"
 DOMAIN_MAP, RAW_DOMAIN_MAP = "VarDomainMap", "Map Var VarDomain"
 FEASIBLE, OUTCOME, OBJECTIVE_RESULT = "FeasibleSystem", "OptimisationOutcome", "ObjectiveResult"
-RESULT, TRANSFORM = "SimplexResult", "VarTransform"
+RESULT, TRANSFORM, FURTHER_ERROR = "SimplexResult", "VarTransform", "FurtherObjectiveError"
 
 
 def maybe_parens(doc, atom):
@@ -411,6 +415,18 @@ def render(node, type_, atom=False):
         if len(items) != len(type_[1]):
             raise ValueError(f"expected {len(type_[1])} components, got {node!r}")
         return tuple_doc([render(item, element) for item, element in zip(items, type_[1])])
+    if isinstance(type_, tuple) and type_[0] == "either":
+        # Haskell's `Either` is `Except` in the port: `Left` is `.error`, `Right` is `.ok`.
+        _, name, arguments = unwrap(node, "con")
+        if name not in ("Left", "Right") or len(arguments) != 1:
+            raise ValueError(f"expected Left or Right of one value, got {node!r}")
+        head, inner = (".error", type_[1]) if name == "Left" else (".ok", type_[2])
+        return maybe_parens(application(head, [render(arguments[0], inner, True)]), atom)
+    if type_ == FURTHER_ERROR:
+        _, name, arguments = unwrap(node, "con", "NotOriginalVars")
+        if len(arguments) != 1:
+            raise ValueError(f"expected one set of variables, got {node!r}")
+        return maybe_parens(application(".notOriginalVars", [render(arguments[0], VAR_SET, True)]), atom)
     if type_ == VAR_LIT_MAP:
         items = [pair(entry, VAR, NUM) for entry in entries(node)]
         return maybe_parens(application("varLitMap", [bracketed("[", items, "]")]), atom)
@@ -505,6 +521,7 @@ FUNCTIONS = {
     "findFeasibleSolution": (True, [L(CONSTRAINT)], M(FEASIBLE), True),
     "findFeasibleSolutionReserving": (True, [VAR_SET, L(CONSTRAINT)], M(FEASIBLE), True),
     "optimizeFeasibleSystem": (True, [OBJECTIVE, FEASIBLE], OUTCOME, True),
+    "optimizeFurther": (True, [RESULT, OBJECTIVE], E(FURTHER_ERROR, M(OUTCOME)), True),
     "runPhaseOne": (True, [VAR_SET, L(CONSTRAINT)], M(FEASIBLE), True),
     "optimizeAllObjectives": (
         True,
@@ -551,6 +568,7 @@ REQUIRED = [
     "applyShiftToConstraint", "applySplitToObjective", "applySplitToConstraint",
     "unapplyTransformsToVarMap", "unapplyTransformToVarMap", "findFeasibleSolution",
     "optimizeFeasibleSystem", "twoPhaseSimplex", "findFeasibleSolutionReserving",
+    "optimizeFurther",
 ]  # fmt: skip
 
 PIVOT_LINE = re.compile(r'^"simplexPivot: pivot (\d+): ')
@@ -735,6 +753,9 @@ amount is the largest pivot number the Haskell logged for that run.
 
 Under "Calls to `error`" the Haskell call threw, and the expected value is
 `.error (.impossible _)` with the text of that exception.
+
+`optimizeFurther` returns the Haskell's `Either` as an `Except` inside the
+`Except` of the fuel: `.ok (.error _)` is a `Left` and `.ok (.ok _)` a `Right`.
 -/
 
 namespace Linear.Simplex.Test

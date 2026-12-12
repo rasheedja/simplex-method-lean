@@ -1,0 +1,250 @@
+## optimizeFurther: an objective over the variables of the problem
+== further-1-first | the first call of further-1
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(1,1 % 1)], rhs = 3 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 4 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [4,3], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1)]}}], transforms = [], originalVars = fromList [1,2]}
+== further-1 | no transform (spec 3148)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 4 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [4,3], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1)]}}], transforms = [], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(2,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(2,4 % 1)]}))
+== further-2-first | the first call of further-2
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Just (3 % 1)}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 4 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 4 % 1})], slackVars = [4,3], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1)]}}], transforms = [AddUpperBound {var = 1, bound = 3 % 1}], originalVars = fromList [1,2]}
+== further-2 | an upper bound (spec 3156)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 4 % 1})], slackVars = [4,3], artificialVars = [], objectiveVar = 5}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1)]}}], transforms = [AddUpperBound {var = 1, bound = 3 % 1}], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(1,1 % 1),(2,2 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(2,4 % 1)]}))
+== further-3-first | the first call of further-3
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (1 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just ((-2) % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 4 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-1) % 1)], constant = 5 % 1})], slackVars = [5], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,6 % 1),(2,(-2) % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 4, shiftBy = 1 % 1},Shift {originalVar = 2, shiftedVar = 3, shiftBy = (-2) % 1}], originalVars = fromList [1,2]}
+== further-3 | shifted variables (spec 3164)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-1) % 1)], constant = 5 % 1})], slackVars = [5], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,6 % 1),(2,(-2) % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 4, shiftBy = 1 % 1},Shift {originalVar = 2, shiftedVar = 3, shiftBy = (-2) % 1}], originalVars = fromList [1,2]}
+arg: Min {objective = fromList [(1,1 % 1),(2,3 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,1 % 1),(2,(-2) % 1)]}))
+== further-4-first | the first call of further-4
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (1 % 1), upperBound = Just (3 % 1)}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Min {objective = fromList [(2,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,(-1) % 1)], constant = 4 % 1})], slackVars = [5,4], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 3, shiftBy = 1 % 1},AddUpperBound {var = 1, bound = 3 % 1}], originalVars = fromList [1,2]}
+== further-4 | a shifted variable that has an upper bound (spec 3172)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 2 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,(-1) % 1)], constant = 4 % 1})], slackVars = [5,4], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Min {objective = fromList [(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,1 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 3, shiftBy = 1 % 1},AddUpperBound {var = 1, bound = 3 % 1}], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(1,(-1) % 1),(2,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,1 % 1),(2,4 % 1)]}))
+== further-5-first | the first call of further-5
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1),(5,(-1) % 1),(6,1 % 1)], constant = 1 % 1})], slackVars = [8,7], artificialVars = [], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 5, negVar = 6},Split {originalVar = 2, posVar = 3, negVar = 4}], originalVars = fromList [1,2]}
+== further-5 | split variables (spec 3180)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1),(5,(-1) % 1),(6,1 % 1)], constant = 1 % 1})], slackVars = [8,7], artificialVars = [], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 5, negVar = 6},Split {originalVar = 2, posVar = 3, negVar = 4}], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(1,2 % 1),(2,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}))
+== further-6-first | the first call of further-6
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Nothing, upperBound = Just (3 % 1)}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [GEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1)], rhs = (-4) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1)], constant = 3 % 1}),(6,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1),(4,(-1) % 1)], constant = 4 % 1})], slackVars = [6,5], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 3, negVar = 4},AddUpperBound {var = 1, bound = 3 % 1}], originalVars = fromList [1,2]}
+== further-6 | a split variable that has an upper bound (spec 3188)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1)], constant = 3 % 1}),(6,DictValue {varMapSum = fromList [(2,(-1) % 1),(3,1 % 1),(4,(-1) % 1)], constant = 4 % 1})], slackVars = [6,5], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 3, negVar = 4},AddUpperBound {var = 1, bound = 3 % 1}], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(2,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,3 % 1),(2,7 % 1)]}))
+== further-7-first | the first call of further-7
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (2 % 1), upperBound = Just (2 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Fix {var = 2, value = 2 % 1}], originalVars = fromList [1,2]}
+== further-7 | a fixed variable (spec 3196)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Fix {var = 2, value = 2 % 1}], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(2,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(2,2 % 1)]}))
+== further-8-first | the first call of further-8
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(2,Bounded {lowerBound = Just (1 % 1), upperBound = Just (4 % 1)}),(3,Bounded {lowerBound = Just (2 % 1), upperBound = Just (2 % 1)}),(4,Bounded {lowerBound = Just (0 % 1), upperBound = Just (9 % 1)}),(5,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,1 % 1)]},Min {objective = fromList [(4,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1),(3,1 % 1),(4,1 % 1),(5,1 % 1)], rhs = 12 % 1},GEQ {lhs = fromList [(1,1 % 1),(5,(-1) % 1)], rhs = (-3) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(9,DictValue {varMapSum = fromList [(6,(-1) % 1)], constant = 3 % 1}),(10,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 9 % 1}),(11,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,(-1) % 1),(6,(-1) % 1),(7,(-1) % 1),(8,1 % 1)], constant = 9 % 1}),(12,DictValue {varMapSum = fromList [(5,(-1) % 1),(7,1 % 1),(8,(-1) % 1)], constant = 3 % 1})], slackVars = [12,11,10,9], artificialVars = [], objectiveVar = 13}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,6 % 1),(2,4 % 1),(3,2 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(4,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,0 % 1),(2,1 % 1),(3,2 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 7, negVar = 8},Shift {originalVar = 2, shiftedVar = 6, shiftBy = 1 % 1},AddUpperBound {var = 2, bound = 4 % 1},Fix {var = 3, value = 2 % 1},AddUpperBound {var = 4, bound = 9 % 1}], originalVars = fromList [1,2,3,4,5]}
+== further-8 | every kind of transform at once (spec 3204)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(9,DictValue {varMapSum = fromList [(6,(-1) % 1)], constant = 3 % 1}),(10,DictValue {varMapSum = fromList [(4,(-1) % 1)], constant = 9 % 1}),(11,DictValue {varMapSum = fromList [(4,(-1) % 1),(5,(-1) % 1),(6,(-1) % 1),(7,(-1) % 1),(8,1 % 1)], constant = 9 % 1}),(12,DictValue {varMapSum = fromList [(5,(-1) % 1),(7,1 % 1),(8,(-1) % 1)], constant = 3 % 1})], slackVars = [12,11,10,9], artificialVars = [], objectiveVar = 13}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,6 % 1),(2,4 % 1),(3,2 % 1)]}},ObjectiveResult {objectiveFunction = Min {objective = fromList [(4,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,0 % 1),(2,1 % 1),(3,2 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 7, negVar = 8},Shift {originalVar = 2, shiftedVar = 6, shiftBy = 1 % 1},AddUpperBound {var = 2, bound = 4 % 1},Fix {var = 3, value = 2 % 1},AddUpperBound {var = 4, bound = 9 % 1}], originalVars = fromList [1,2,3,4,5]}
+arg: Min {objective = fromList [(1,1 % 1),(2,(-1) % 1),(3,5 % 1),(4,0 % 1),(5,2 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,(-3) % 1),(2,4 % 1),(3,2 % 1)]}))
+== further-9-first | the first call of further-9
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList []}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1),(5,(-1) % 1),(6,1 % 1)], constant = 1 % 1})], slackVars = [8,7], artificialVars = [], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 5, negVar = 6},Split {originalVar = 2, posVar = 3, negVar = 4}], originalVars = fromList [1,2]}
+== further-9 | the further objective is unbounded (spec 3212)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(7,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1),(6,1 % 1)], constant = 5 % 1}),(8,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1),(5,(-1) % 1),(6,1 % 1)], constant = 1 % 1})], slackVars = [8,7], artificialVars = [], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Split {originalVar = 1, posVar = 5, negVar = 6},Split {originalVar = 2, posVar = 3, negVar = 4}], originalVars = fromList [1,2]}
+arg: Min {objective = fromList [(1,1 % 1)]}
+result: Right (Just Unbounded)
+== further-10-first | the first call of further-10
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Nothing})]}
+arg: []
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+== further-10 | the first call had no objective (spec 3220)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Min {objective = fromList [(1,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,2 % 1)]}))
+== further-11-first | the first call of further-11
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (1 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-1) % 1)], constant = 3 % 1})], slackVars = [5], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1),(2,1 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 4, shiftBy = 2 % 1},Shift {originalVar = 2, shiftedVar = 3, shiftBy = 1 % 1}], originalVars = fromList [1,2]}
+== further-11 | coefficient zero on a shifted variable (spec 3228)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(5,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,(-1) % 1)], constant = 3 % 1})], slackVars = [5], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1),(2,1 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 4, shiftBy = 2 % 1},Shift {originalVar = 2, shiftedVar = 3, shiftBy = 1 % 1}], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(1,0 % 1),(2,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,2 % 1),(2,4 % 1)]}))
+== further-12-first | the first call of further-12
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = [], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+== further-12 | the problem is infeasible: no outcome (spec 3236)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Nothing, objectiveResults = [], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Min {objective = fromList [(1,1 % 1)]}
+result: Right Nothing
+== further-13-first | the first call of further-13
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Just (4 % 1)})]}
+arg: [Max {objective = fromList [(1,1 % 1),(2,0 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1})], slackVars = [5,4], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,0 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 3, shiftBy = 2 % 1},AddUpperBound {var = 2, bound = 4 % 1}], originalVars = fromList [1,2]}
+== further-13 | a variable that the first call declared with coefficient 0 (spec 3289)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(4,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(5,DictValue {varMapSum = fromList [(3,(-1) % 1)], constant = 3 % 1})], slackVars = [5,4], artificialVars = [], objectiveVar = 6}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1),(2,0 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 3, shiftBy = 2 % 1},AddUpperBound {var = 2, bound = 4 % 1}], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,5 % 1),(2,4 % 1)]}))
+## optimizeFurther: an objective that mentions a variable the problem never had
+== further-shifted-first | the first call of further-shifted
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 5 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+== further-reject-1 | the id of the shifted variable (spec 3254)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
+result: Left (NotOriginalVars (fromList [2]))
+== further-reject-2 | the id of the slack variable (spec 3254)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList [(1,1 % 1),(3,(-1) % 1)]}
+result: Left (NotOriginalVars (fromList [3]))
+== further-reject-3 | the id of the objective variable (spec 3254)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Min {objective = fromList [(4,1 % 1)]}
+result: Left (NotOriginalVars (fromList [4]))
+== further-reject-4 | an id that is used for nothing (spec 3254)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList [(9,1 % 1)]}
+result: Left (NotOriginalVars (fromList [9]))
+== further-reject-5 | coefficient 0 on the id of the shifted variable (spec 3264)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList [(1,1 % 1),(2,0 % 1)]}
+result: Left (NotOriginalVars (fromList [2]))
+== further-reject-6 | coefficient 0 on an id that is used for nothing, and no other key (spec 3264)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Min {objective = fromList [(9,0 % 1)]}
+result: Left (NotOriginalVars (fromList [9]))
+== further-reject-7 | every such variable is reported, and no variable of the problem (spec 3269)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Min {objective = fromList [(1,1 % 1),(2,0 % 1),(4,3 % 1),(9,(-1) % 1)]}
+result: Left (NotOriginalVars (fromList [2,4,9]))
+== further-accept-1 | a variable of the problem is not rejected (spec 3283)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Min {objective = fromList [(1,1 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,2 % 1)]}))
+== further-accept-2 | coefficient 0 on a variable of the problem (spec 3283)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList [(1,0 % 1)]}
+result: Right (Just (Optimal {varValMap = fromList [(1,2 % 1)]}))
+== further-accept-3 | the empty objective (spec 3283)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 3 % 1})], slackVars = [3], artificialVars = [], objectiveVar = 4}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,5 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList []}
+result: Right (Just (Optimal {varValMap = fromList [(1,2 % 1)]}))
+== further-infeasible-first | the first call of further-infeasible
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (2 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1)], rhs = 1 % 1}]
+result: SimplexResult {feasibleSystem = Nothing, objectiveResults = [], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+== further-reject-8 | rejected though the problem is infeasible (spec 3274)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Nothing, objectiveResults = [], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
+result: Left (NotOriginalVars (fromList [2]))
+== further-accept-4 | the empty objective over an infeasible problem: no outcome (spec 3274)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Nothing, objectiveResults = [], transforms = [Shift {originalVar = 1, shiftedVar = 2, shiftBy = 2 % 1}], originalVars = fromList [1]}
+arg: Max {objective = fromList []}
+result: Right Nothing
+## optimizeFurther: fuel
+== further-fuel-1-first | the first call of further-fuel-1
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing}),(2,Bounded {lowerBound = Just (0 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,0 % 1),(2,0 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,3 % 1),(2,1 % 1)], rhs = 15 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 7 % 1},LEQ {lhs = fromList [(2,1 % 1)], rhs = 4 % 1},LEQ {lhs = fromList [(1,(-1) % 1),(2,2 % 1)], rhs = 6 % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-3) % 1),(2,(-1) % 1)], constant = 15 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 7 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 6 % 1})], slackVars = [6,5,4,3], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,0 % 1),(2,0 % 1)]}, outcome = Optimal {varValMap = fromList []}}], transforms = [], originalVars = fromList [1,2]}
+== further-fuel-1 | page 50 LP as a further objective: three pivots, none in the first call
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(3,DictValue {varMapSum = fromList [(1,(-3) % 1),(2,(-1) % 1)], constant = 15 % 1}),(4,DictValue {varMapSum = fromList [(1,(-1) % 1),(2,(-1) % 1)], constant = 7 % 1}),(5,DictValue {varMapSum = fromList [(2,(-1) % 1)], constant = 4 % 1}),(6,DictValue {varMapSum = fromList [(1,1 % 1),(2,(-2) % 1)], constant = 6 % 1})], slackVars = [6,5,4,3], artificialVars = [], objectiveVar = 7}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,0 % 1),(2,0 % 1)]}, outcome = Optimal {varValMap = fromList []}}], transforms = [], originalVars = fromList [1,2]}
+arg: Max {objective = fromList [(1,3 % 1),(2,5 % 1)]}
+log: "optimizeFeasibleSystem: Optimizing with objective max: 3 * 1 + 5 * 2"
+log: "simplexPivot: pivot 1: entering 1, leaving 3, objective constant 0"
+log: "simplexPivot: pivot 2: entering 2, leaving 4, objective constant 15"
+log: "simplexPivot: pivot 3: entering 3, leaving 5, objective constant 27"
+log: "simplexPivot: pivot 4: no positive objective coefficient left, optimal with objective constant 29"
+log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(1,3 % 1),(2,4 % 1)]}"
+result: Right (Just (Optimal {varValMap = fromList [(1,3 % 1),(2,4 % 1)]}))
+== further-fuel-2-first | the first call of further-fuel-2
+fn: twoPhaseSimplex
+arg: VarDomainMap {unVarDomainMap = fromList [(1,Bounded {lowerBound = Just (1 % 1), upperBound = Nothing})]}
+arg: [Max {objective = fromList [(1,1 % 1)]}]
+arg: [LEQ {lhs = fromList [(1,1 % 1),(2,1 % 1)], rhs = 5 % 1},LEQ {lhs = fromList [(1,1 % 1),(2,(-1) % 1)], rhs = 1 % 1},GEQ {lhs = fromList [(2,1 % 1)], rhs = (-3) % 1}]
+result: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1)], constant = 4 % 1}),(7,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1),(5,(-1) % 1)], constant = 0 % 1}),(8,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1)], constant = 3 % 1})], slackVars = [8,7,6], artificialVars = [], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 5, shiftBy = 1 % 1},Split {originalVar = 2, posVar = 3, negVar = 4}], originalVars = fromList [1,2]}
+== further-fuel-2 | a shifted and a split variable: the pivots of the further objective only
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {dict = fromList [(6,DictValue {varMapSum = fromList [(3,(-1) % 1),(4,1 % 1),(5,(-1) % 1)], constant = 4 % 1}),(7,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1),(5,(-1) % 1)], constant = 0 % 1}),(8,DictValue {varMapSum = fromList [(3,1 % 1),(4,(-1) % 1)], constant = 3 % 1})], slackVars = [8,7,6], artificialVars = [], objectiveVar = 9}), objectiveResults = [ObjectiveResult {objectiveFunction = Max {objective = fromList [(1,1 % 1)]}, outcome = Optimal {varValMap = fromList [(1,3 % 1),(2,2 % 1)]}}], transforms = [Shift {originalVar = 1, shiftedVar = 5, shiftBy = 1 % 1},Split {originalVar = 2, posVar = 3, negVar = 4}], originalVars = fromList [1,2]}
+arg: Min {objective = fromList [(1,2 % 1),(2,1 % 1)]}
+log: "optimizeFeasibleSystem: Optimizing with objective min: 1 * 3 + (-1) * 4 + 2 * 5"
+log: "simplexPivot: pivot 1: entering 4, leaving 7, objective constant 0"
+log: "simplexPivot: pivot 2: no positive objective coefficient left, optimal with objective constant 0"
+log: "optimizeFeasibleSystem: Found optimal solution: Optimal {varValMap = fromList [(4,0 % 1)]}"
+result: Right (Just (Optimal {varValMap = fromList [(1,1 % 1),(2,0 % 1)]}))

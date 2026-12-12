@@ -19,7 +19,7 @@ namespace Linear.Simplex
 deriving instance BEq for
   PolyConstraint, ObjectiveFunction, TableauRow, DictValue, FeasibleSystem,
   OptimisationOutcome, ObjectiveResult, VarDomain, VarDomainMap, VarTransform,
-  SimplexResult, SolverError, RelationSummary
+  SimplexResult, FurtherObjectiveError, SolverError, RelationSummary
 
 end Linear.Simplex
 

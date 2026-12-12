@@ -20,6 +20,9 @@ amount is the largest pivot number the Haskell logged for that run.
 
 Under "Calls to `error`" the Haskell call threw, and the expected value is
 `.error (.impossible _)` with the text of that exception.
+
+`optimizeFurther` returns the Haskell's `Either` as an `Except` inside the
+`Except` of the fuel: `.ok (.error _)` is a `Left` and `.ok (.ok _)` a `Right`.
 -/
 
 namespace Linear.Simplex.Test
@@ -4489,5 +4492,843 @@ namespace Linear.Simplex.Test
         artificialVars := []
         objectiveVar := 3 }
     == .error (.impossible "optimizeFeasibleSystem: The objective mentions a variable id that the feasible system uses for a slack, artificial or objective variable. Build the feasible system with findFeasibleSolutionReserving, reserving the objective's variables.")
+
+/-! ## optimizeFurther: an objective over the variables of the problem -/
+
+-- further-1-first (`further.ghci`): the first call of further-1
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 0, none⟩), (2, ⟨some 0, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 4, .leq (varLitMap [(1, 1)]) 3]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(3, ⟨varLitMap [(1, -1), (2, -1)], 4⟩), (4, ⟨varLitMap [(1, -1)], 3⟩)]
+               slackVars := [4, 3]
+               artificialVars := []
+               objectiveVar := 5 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 3)]) } ]
+           transforms := []
+           originalVars := varSet [1, 2] }
+
+-- further-1 (`further.ghci`): no transform (spec 3148)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(1, -1), (2, -1)], 4⟩), (4, ⟨varLitMap [(1, -1)], 3⟩)]
+            slackVars := [4, 3]
+            artificialVars := []
+            objectiveVar := 5 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3)]) } ]
+        transforms := []
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(2, 4)]))))
+
+-- further-2-first (`further.ghci`): the first call of further-2
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 0, some 3⟩), (2, ⟨some 0, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 4]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(3, ⟨varLitMap [(1, -1)], 3⟩), (4, ⟨varLitMap [(1, -1), (2, -1)], 4⟩)]
+               slackVars := [4, 3]
+               artificialVars := []
+               objectiveVar := 5 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 3)]) } ]
+           transforms := [.addUpperBound 1 3]
+           originalVars := varSet [1, 2] }
+
+-- further-2 (`further.ghci`): an upper bound (spec 3156)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(1, -1)], 3⟩), (4, ⟨varLitMap [(1, -1), (2, -1)], 4⟩)]
+            slackVars := [4, 3]
+            artificialVars := []
+            objectiveVar := 5 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3)]) } ]
+        transforms := [.addUpperBound 1 3]
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, 1), (2, 2)]))
+    == .ok (.ok (some (.optimal (varLitMap [(2, 4)]))))
+
+-- further-3-first (`further.ghci`): the first call of further-3
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 1, none⟩), (2, ⟨some (-2), none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 4]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(5, ⟨varLitMap [(3, -1), (4, -1)], 5⟩)]
+               slackVars := [5]
+               artificialVars := []
+               objectiveVar := 6 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 6), (2, -2)]) } ]
+           transforms := [.shift 1 4 1, .shift 2 3 (-2)]
+           originalVars := varSet [1, 2] }
+
+-- further-3 (`further.ghci`): shifted variables (spec 3164)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(5, ⟨varLitMap [(3, -1), (4, -1)], 5⟩)]
+            slackVars := [5]
+            artificialVars := []
+            objectiveVar := 6 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 6), (2, -2)]) } ]
+        transforms := [.shift 1 4 1, .shift 2 3 (-2)]
+        originalVars := varSet [1, 2] }
+      (.min (varLitMap [(1, 1), (2, 3)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 1), (2, -2)]))))
+
+-- further-4-first (`further.ghci`): the first call of further-4
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 1, some 3⟩), (2, ⟨some 0, none⟩)])
+      [.min (varLitMap [(2, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 5]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(4, ⟨varLitMap [(3, -1)], 2⟩), (5, ⟨varLitMap [(2, -1), (3, -1)], 4⟩)]
+               slackVars := [5, 4]
+               artificialVars := []
+               objectiveVar := 6 }
+           objectiveResults := [ { objectiveFunction := .min (varLitMap [(2, 1)])
+                                   outcome := .optimal (varLitMap [(1, 1)]) } ]
+           transforms := [.shift 1 3 1, .addUpperBound 1 3]
+           originalVars := varSet [1, 2] }
+
+-- further-4 (`further.ghci`): a shifted variable that has an upper bound (spec 3172)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(4, ⟨varLitMap [(3, -1)], 2⟩), (5, ⟨varLitMap [(2, -1), (3, -1)], 4⟩)]
+            slackVars := [5, 4]
+            artificialVars := []
+            objectiveVar := 6 }
+        objectiveResults := [ { objectiveFunction := .min (varLitMap [(2, 1)])
+                                outcome := .optimal (varLitMap [(1, 1)]) } ]
+        transforms := [.shift 1 3 1, .addUpperBound 1 3]
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, -1), (2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 1), (2, 4)]))))
+
+-- further-5-first (`further.ghci`): the first call of further-5
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 5, .leq (varLitMap [(1, 1), (2, -1)]) 1]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict
+                 [ (7, ⟨varLitMap [(3, -1), (4, 1), (5, -1), (6, 1)], 5⟩)
+                 , (8, ⟨varLitMap [(3, 1), (4, -1), (5, -1), (6, 1)], 1⟩) ]
+               slackVars := [8, 7]
+               artificialVars := []
+               objectiveVar := 9 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+           transforms := [.split 1 5 6, .split 2 3 4]
+           originalVars := varSet [1, 2] }
+
+-- further-5 (`further.ghci`): split variables (spec 3180)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict
+              [ (7, ⟨varLitMap [(3, -1), (4, 1), (5, -1), (6, 1)], 5⟩)
+              , (8, ⟨varLitMap [(3, 1), (4, -1), (5, -1), (6, 1)], 1⟩) ]
+            slackVars := [8, 7]
+            artificialVars := []
+            objectiveVar := 9 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+        transforms := [.split 1 5 6, .split 2 3 4]
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, 2), (2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 3), (2, 2)]))))
+
+-- further-6-first (`further.ghci`): the first call of further-6
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨none, some 3⟩), (2, ⟨some 0, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.geq (varLitMap [(1, 1), (2, -1)]) (-4)]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict
+                 [ (5, ⟨varLitMap [(3, -1), (4, 1)], 3⟩)
+                 , (6, ⟨varLitMap [(2, -1), (3, 1), (4, -1)], 4⟩) ]
+               slackVars := [6, 5]
+               artificialVars := []
+               objectiveVar := 7 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 3)]) } ]
+           transforms := [.split 1 3 4, .addUpperBound 1 3]
+           originalVars := varSet [1, 2] }
+
+-- further-6 (`further.ghci`): a split variable that has an upper bound (spec 3188)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict
+              [ (5, ⟨varLitMap [(3, -1), (4, 1)], 3⟩)
+              , (6, ⟨varLitMap [(2, -1), (3, 1), (4, -1)], 4⟩) ]
+            slackVars := [6, 5]
+            artificialVars := []
+            objectiveVar := 7 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3)]) } ]
+        transforms := [.split 1 3 4, .addUpperBound 1 3]
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 3), (2, 7)]))))
+
+-- further-7-first (`further.ghci`): the first call of further-7
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 0, none⟩), (2, ⟨some 2, some 2⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 5]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(3, ⟨varLitMap [(1, -1)], 3⟩)]
+               slackVars := [3]
+               artificialVars := []
+               objectiveVar := 4 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+           transforms := [.fix 2 2]
+           originalVars := varSet [1, 2] }
+
+-- further-7 (`further.ghci`): a fixed variable (spec 3196)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(1, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+        transforms := [.fix 2 2]
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(2, 2)]))))
+
+-- further-8-first (`further.ghci`): the first call of further-8
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap
+         [(2, ⟨some 1, some 4⟩), (3, ⟨some 2, some 2⟩), (4, ⟨some 0, some 9⟩), (5, ⟨some 0, none⟩)])
+      [.max (varLitMap [(1, 1), (2, 1)]), .min (varLitMap [(4, 1)])]
+      [ .leq (varLitMap [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1)]) 12
+      , .geq (varLitMap [(1, 1), (5, -1)]) (-3) ]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict
+                 [ (9, ⟨varLitMap [(6, -1)], 3⟩)
+                 , (10, ⟨varLitMap [(4, -1)], 9⟩)
+                 , (11, ⟨varLitMap [(4, -1), (5, -1), (6, -1), (7, -1), (8, 1)], 9⟩)
+                 , (12, ⟨varLitMap [(5, -1), (7, 1), (8, -1)], 3⟩) ]
+               slackVars := [12, 11, 10, 9]
+               artificialVars := []
+               objectiveVar := 13 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1), (2, 1)])
+                                   outcome := .optimal (varLitMap [(1, 6), (2, 4), (3, 2)]) }
+                               , { objectiveFunction := .min (varLitMap [(4, 1)])
+                                   outcome := .optimal (varLitMap [(1, 0), (2, 1), (3, 2)]) } ]
+           transforms := [ .split 1 7 8
+                         , .shift 2 6 1
+                         , .addUpperBound 2 4
+                         , .fix 3 2
+                         , .addUpperBound 4 9 ]
+           originalVars := varSet [1, 2, 3, 4, 5] }
+
+-- further-8 (`further.ghci`): every kind of transform at once (spec 3204)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict
+              [ (9, ⟨varLitMap [(6, -1)], 3⟩)
+              , (10, ⟨varLitMap [(4, -1)], 9⟩)
+              , (11, ⟨varLitMap [(4, -1), (5, -1), (6, -1), (7, -1), (8, 1)], 9⟩)
+              , (12, ⟨varLitMap [(5, -1), (7, 1), (8, -1)], 3⟩) ]
+            slackVars := [12, 11, 10, 9]
+            artificialVars := []
+            objectiveVar := 13 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1), (2, 1)])
+                                outcome := .optimal (varLitMap [(1, 6), (2, 4), (3, 2)]) }
+                            , { objectiveFunction := .min (varLitMap [(4, 1)])
+                                outcome := .optimal (varLitMap [(1, 0), (2, 1), (3, 2)]) } ]
+        transforms := [.split 1 7 8, .shift 2 6 1, .addUpperBound 2 4, .fix 3 2, .addUpperBound 4 9]
+        originalVars := varSet [1, 2, 3, 4, 5] }
+      (.min (varLitMap [(1, 1), (2, -1), (3, 5), (4, 0), (5, 2)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, -3), (2, 4), (3, 2)]))))
+
+-- further-9-first (`further.ghci`): the first call of further-9
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 5, .leq (varLitMap [(1, 1), (2, -1)]) 1]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict
+                 [ (7, ⟨varLitMap [(3, -1), (4, 1), (5, -1), (6, 1)], 5⟩)
+                 , (8, ⟨varLitMap [(3, 1), (4, -1), (5, -1), (6, 1)], 1⟩) ]
+               slackVars := [8, 7]
+               artificialVars := []
+               objectiveVar := 9 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+           transforms := [.split 1 5 6, .split 2 3 4]
+           originalVars := varSet [1, 2] }
+
+-- further-9 (`further.ghci`): the further objective is unbounded (spec 3212)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict
+              [ (7, ⟨varLitMap [(3, -1), (4, 1), (5, -1), (6, 1)], 5⟩)
+              , (8, ⟨varLitMap [(3, 1), (4, -1), (5, -1), (6, 1)], 1⟩) ]
+            slackVars := [8, 7]
+            artificialVars := []
+            objectiveVar := 9 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+        transforms := [.split 1 5 6, .split 2 3 4]
+        originalVars := varSet [1, 2] }
+      (.min (varLitMap [(1, 1)]))
+    == .ok (.ok (some .unbounded))
+
+-- further-10-first (`further.ghci`): the first call of further-10
+#guard
+  twoPhaseSimplex 1000 (varDomainMap [(1, ⟨some 2, none⟩)]) [] [.leq (varLitMap [(1, 1)]) 5]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+               slackVars := [3]
+               artificialVars := []
+               objectiveVar := 4 }
+           objectiveResults := []
+           transforms := [.shift 1 2 2]
+           originalVars := varSet [1] }
+
+-- further-10 (`further.ghci`): the first call had no objective (spec 3220)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := []
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.min (varLitMap [(1, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 2)]))))
+
+-- further-11-first (`further.ghci`): the first call of further-11
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 2, none⟩), (2, ⟨some 1, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 6]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(5, ⟨varLitMap [(3, -1), (4, -1)], 3⟩)]
+               slackVars := [5]
+               artificialVars := []
+               objectiveVar := 6 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 5), (2, 1)]) } ]
+           transforms := [.shift 1 4 2, .shift 2 3 1]
+           originalVars := varSet [1, 2] }
+
+-- further-11 (`further.ghci`): coefficient zero on a shifted variable (spec 3228)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(5, ⟨varLitMap [(3, -1), (4, -1)], 3⟩)]
+            slackVars := [5]
+            artificialVars := []
+            objectiveVar := 6 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5), (2, 1)]) } ]
+        transforms := [.shift 1 4 2, .shift 2 3 1]
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, 0), (2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 2), (2, 4)]))))
+
+-- further-12-first (`further.ghci`): the first call of further-12
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 2, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1)]) 1]
+    == .ok
+         { feasibleSystem := none
+           objectiveResults := []
+           transforms := [.shift 1 2 2]
+           originalVars := varSet [1] }
+
+-- further-12 (`further.ghci`): the problem is infeasible: no outcome (spec 3236)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := none
+        objectiveResults := []
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.min (varLitMap [(1, 1)]))
+    == .ok (.ok none)
+
+-- further-13-first (`further.ghci`): the first call of further-13
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 2, none⟩), (2, ⟨some 0, some 4⟩)])
+      [.max (varLitMap [(1, 1), (2, 0)])]
+      [.leq (varLitMap [(1, 1)]) 5]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(4, ⟨varLitMap [(2, -1)], 4⟩), (5, ⟨varLitMap [(3, -1)], 3⟩)]
+               slackVars := [5, 4]
+               artificialVars := []
+               objectiveVar := 6 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1), (2, 0)])
+                                   outcome := .optimal (varLitMap [(1, 5)]) } ]
+           transforms := [.shift 1 3 2, .addUpperBound 2 4]
+           originalVars := varSet [1, 2] }
+
+-- further-13 (`further.ghci`): a variable that the first call declared with coefficient 0 (spec 3289)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(4, ⟨varLitMap [(2, -1)], 4⟩), (5, ⟨varLitMap [(3, -1)], 3⟩)]
+            slackVars := [5, 4]
+            artificialVars := []
+            objectiveVar := 6 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1), (2, 0)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 3 2, .addUpperBound 2 4]
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, 1), (2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 5), (2, 4)]))))
+
+/-! ## optimizeFurther: an objective that mentions a variable the problem never had -/
+
+-- further-shifted-first (`further.ghci`): the first call of further-shifted
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 2, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1)]) 5]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+               slackVars := [3]
+               artificialVars := []
+               objectiveVar := 4 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 5)]) } ]
+           transforms := [.shift 1 2 2]
+           originalVars := varSet [1] }
+
+-- further-reject-1 (`further.ghci`): the id of the shifted variable (spec 3254)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap [(1, 1), (2, 1)]))
+    == .ok (.error (.notOriginalVars (varSet [2])))
+
+-- further-reject-2 (`further.ghci`): the id of the slack variable (spec 3254)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap [(1, 1), (3, -1)]))
+    == .ok (.error (.notOriginalVars (varSet [3])))
+
+-- further-reject-3 (`further.ghci`): the id of the objective variable (spec 3254)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.min (varLitMap [(4, 1)]))
+    == .ok (.error (.notOriginalVars (varSet [4])))
+
+-- further-reject-4 (`further.ghci`): an id that is used for nothing (spec 3254)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap [(9, 1)]))
+    == .ok (.error (.notOriginalVars (varSet [9])))
+
+-- further-reject-5 (`further.ghci`): coefficient 0 on the id of the shifted variable (spec 3264)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap [(1, 1), (2, 0)]))
+    == .ok (.error (.notOriginalVars (varSet [2])))
+
+-- further-reject-6 (`further.ghci`): coefficient 0 on an id that is used for nothing, and no other key (spec 3264)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.min (varLitMap [(9, 0)]))
+    == .ok (.error (.notOriginalVars (varSet [9])))
+
+-- further-reject-7 (`further.ghci`): every such variable is reported, and no variable of the problem (spec 3269)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.min (varLitMap [(1, 1), (2, 0), (4, 3), (9, -1)]))
+    == .ok (.error (.notOriginalVars (varSet [2, 4, 9])))
+
+-- further-accept-1 (`further.ghci`): a variable of the problem is not rejected (spec 3283)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.min (varLitMap [(1, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 2)]))))
+
+-- further-accept-2 (`further.ghci`): coefficient 0 on a variable of the problem (spec 3283)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap [(1, 0)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 2)]))))
+
+-- further-accept-3 (`further.ghci`): the empty objective (spec 3283)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict [(3, ⟨varLitMap [(2, -1)], 3⟩)]
+            slackVars := [3]
+            artificialVars := []
+            objectiveVar := 4 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 5)]) } ]
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap []))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 2)]))))
+
+-- further-infeasible-first (`further.ghci`): the first call of further-infeasible
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 2, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1)]) 1]
+    == .ok
+         { feasibleSystem := none
+           objectiveResults := []
+           transforms := [.shift 1 2 2]
+           originalVars := varSet [1] }
+
+-- further-reject-8 (`further.ghci`): rejected though the problem is infeasible (spec 3274)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := none
+        objectiveResults := []
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap [(1, 1), (2, 1)]))
+    == .ok (.error (.notOriginalVars (varSet [2])))
+
+-- further-accept-4 (`further.ghci`): the empty objective over an infeasible problem: no outcome (spec 3274)
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := none
+        objectiveResults := []
+        transforms := [.shift 1 2 2]
+        originalVars := varSet [1] }
+      (.max (varLitMap []))
+    == .ok (.ok none)
+
+/-! ## optimizeFurther: fuel -/
+
+-- further-fuel-1-first (`further.ghci`): the first call of further-fuel-1
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 0, none⟩), (2, ⟨some 0, none⟩)])
+      [.max (varLitMap [(1, 0), (2, 0)])]
+      [ .leq (varLitMap [(1, 3), (2, 1)]) 15
+      , .leq (varLitMap [(1, 1), (2, 1)]) 7
+      , .leq (varLitMap [(2, 1)]) 4
+      , .leq (varLitMap [(1, -1), (2, 2)]) 6 ]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict
+                 [ (3, ⟨varLitMap [(1, -3), (2, -1)], 15⟩)
+                 , (4, ⟨varLitMap [(1, -1), (2, -1)], 7⟩)
+                 , (5, ⟨varLitMap [(2, -1)], 4⟩)
+                 , (6, ⟨varLitMap [(1, 1), (2, -2)], 6⟩) ]
+               slackVars := [6, 5, 4, 3]
+               artificialVars := []
+               objectiveVar := 7 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 0), (2, 0)])
+                                   outcome := .optimal (varLitMap []) } ]
+           transforms := []
+           originalVars := varSet [1, 2] }
+
+-- further-fuel-1 (`further.ghci`): page 50 LP as a further objective: three pivots, none in the first call
+-- the largest pivot number in the Haskell log is 4: fuel 4 is enough
+#guard
+  optimizeFurther
+      4
+      { feasibleSystem := some
+          { dict := dict
+              [ (3, ⟨varLitMap [(1, -3), (2, -1)], 15⟩)
+              , (4, ⟨varLitMap [(1, -1), (2, -1)], 7⟩)
+              , (5, ⟨varLitMap [(2, -1)], 4⟩)
+              , (6, ⟨varLitMap [(1, 1), (2, -2)], 6⟩) ]
+            slackVars := [6, 5, 4, 3]
+            artificialVars := []
+            objectiveVar := 7 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 0), (2, 0)])
+                                outcome := .optimal (varLitMap []) } ]
+        transforms := []
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, 3), (2, 5)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 3), (2, 4)]))))
+-- further-fuel-1: fuel 3 is not
+#guard
+  optimizeFurther
+      3
+      { feasibleSystem := some
+          { dict := dict
+              [ (3, ⟨varLitMap [(1, -3), (2, -1)], 15⟩)
+              , (4, ⟨varLitMap [(1, -1), (2, -1)], 7⟩)
+              , (5, ⟨varLitMap [(2, -1)], 4⟩)
+              , (6, ⟨varLitMap [(1, 1), (2, -2)], 6⟩) ]
+            slackVars := [6, 5, 4, 3]
+            artificialVars := []
+            objectiveVar := 7 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 0), (2, 0)])
+                                outcome := .optimal (varLitMap []) } ]
+        transforms := []
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, 3), (2, 5)]))
+    == .error .outOfFuel
+-- further-fuel-1: more fuel does not change the result
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict
+              [ (3, ⟨varLitMap [(1, -3), (2, -1)], 15⟩)
+              , (4, ⟨varLitMap [(1, -1), (2, -1)], 7⟩)
+              , (5, ⟨varLitMap [(2, -1)], 4⟩)
+              , (6, ⟨varLitMap [(1, 1), (2, -2)], 6⟩) ]
+            slackVars := [6, 5, 4, 3]
+            artificialVars := []
+            objectiveVar := 7 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 0), (2, 0)])
+                                outcome := .optimal (varLitMap []) } ]
+        transforms := []
+        originalVars := varSet [1, 2] }
+      (.max (varLitMap [(1, 3), (2, 5)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 3), (2, 4)]))))
+
+-- further-fuel-2-first (`further.ghci`): the first call of further-fuel-2
+#guard
+  twoPhaseSimplex
+      1000
+      (varDomainMap [(1, ⟨some 1, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [ .leq (varLitMap [(1, 1), (2, 1)]) 5
+      , .leq (varLitMap [(1, 1), (2, -1)]) 1
+      , .geq (varLitMap [(2, 1)]) (-3) ]
+    == .ok
+         { feasibleSystem := some
+             { dict := dict
+                 [ (6, ⟨varLitMap [(3, -1), (4, 1), (5, -1)], 4⟩)
+                 , (7, ⟨varLitMap [(3, 1), (4, -1), (5, -1)], 0⟩)
+                 , (8, ⟨varLitMap [(3, 1), (4, -1)], 3⟩) ]
+               slackVars := [8, 7, 6]
+               artificialVars := []
+               objectiveVar := 9 }
+           objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                   outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+           transforms := [.shift 1 5 1, .split 2 3 4]
+           originalVars := varSet [1, 2] }
+
+-- further-fuel-2 (`further.ghci`): a shifted and a split variable: the pivots of the further objective only
+-- the largest pivot number in the Haskell log is 2: fuel 2 is enough
+#guard
+  optimizeFurther
+      2
+      { feasibleSystem := some
+          { dict := dict
+              [ (6, ⟨varLitMap [(3, -1), (4, 1), (5, -1)], 4⟩)
+              , (7, ⟨varLitMap [(3, 1), (4, -1), (5, -1)], 0⟩)
+              , (8, ⟨varLitMap [(3, 1), (4, -1)], 3⟩) ]
+            slackVars := [8, 7, 6]
+            artificialVars := []
+            objectiveVar := 9 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+        transforms := [.shift 1 5 1, .split 2 3 4]
+        originalVars := varSet [1, 2] }
+      (.min (varLitMap [(1, 2), (2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 1), (2, 0)]))))
+-- further-fuel-2: fuel 1 is not
+#guard
+  optimizeFurther
+      1
+      { feasibleSystem := some
+          { dict := dict
+              [ (6, ⟨varLitMap [(3, -1), (4, 1), (5, -1)], 4⟩)
+              , (7, ⟨varLitMap [(3, 1), (4, -1), (5, -1)], 0⟩)
+              , (8, ⟨varLitMap [(3, 1), (4, -1)], 3⟩) ]
+            slackVars := [8, 7, 6]
+            artificialVars := []
+            objectiveVar := 9 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+        transforms := [.shift 1 5 1, .split 2 3 4]
+        originalVars := varSet [1, 2] }
+      (.min (varLitMap [(1, 2), (2, 1)]))
+    == .error .outOfFuel
+-- further-fuel-2: more fuel does not change the result
+#guard
+  optimizeFurther
+      1000
+      { feasibleSystem := some
+          { dict := dict
+              [ (6, ⟨varLitMap [(3, -1), (4, 1), (5, -1)], 4⟩)
+              , (7, ⟨varLitMap [(3, 1), (4, -1), (5, -1)], 0⟩)
+              , (8, ⟨varLitMap [(3, 1), (4, -1)], 3⟩) ]
+            slackVars := [8, 7, 6]
+            artificialVars := []
+            objectiveVar := 9 }
+        objectiveResults := [ { objectiveFunction := .max (varLitMap [(1, 1)])
+                                outcome := .optimal (varLitMap [(1, 3), (2, 2)]) } ]
+        transforms := [.shift 1 5 1, .split 2 3 4]
+        originalVars := varSet [1, 2] }
+      (.min (varLitMap [(1, 2), (2, 1)]))
+    == .ok (.ok (some (.optimal (varLitMap [(1, 1), (2, 0)]))))
 
 end Linear.Simplex.Test

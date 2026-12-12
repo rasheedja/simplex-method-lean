@@ -130,6 +130,13 @@ structure SimplexResult where
   originalVars : Std.TreeSet Var
   deriving Repr
 
+/-- Why `optimizeFurther` did not optimise an objective. -/
+inductive FurtherObjectiveError where
+  /-- The objective mentions these variables, and they are not among the
+  `originalVars` of the result. A key with coefficient 0 is a mention. -/
+  | notOriginalVars (vars : Std.TreeSet Var)
+  deriving Repr
+
 /-- Why the solver gave no answer. The Haskell has no such type: `outOfFuel`
 replaces non-termination, and `impossible` replaces a call to `error`, carrying
 the static text of the Haskell message. -/

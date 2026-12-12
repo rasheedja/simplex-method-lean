@@ -11,6 +11,8 @@ library, function for function, without the logging.
 * `optimizeFeasibleSystem` performs phase two.
 * `twoPhaseSimplex` performs both, and supports variable domains through its
   `VarDomainMap` argument.
+* `optimizeFurther` optimises a further objective over the feasible system of
+  a result of `twoPhaseSimplex`.
 * `solve` is `twoPhaseSimplex` in the shape `Spec.lean` asks for.
 
 How the translation reads:
@@ -701,17 +703,56 @@ def optimizeAllObjectives (fuel : Nat) (originalVars : Std.TreeSet Var)
     Except SolverError (List ObjectiveResult) :=
   objPairs.mapM (optimizeAllObjectives.optimizeOne fuel originalVars transforms feasibleSystem)
 
+/-- The variables of the objective that the problem never had. -/
+def optimizeFurther.notOriginalVars (result : SimplexResult) (objFunction : ObjectiveFunction) :
+    Std.TreeSet Var :=
+  keysSet (withoutKeys objFunction.objective result.originalVars)
+
+/-- Optimises a further objective over the feasible system of a `SimplexResult`
+that `twoPhaseSimplex` returned, without solving the problem again. The
+feasible system is in the transformed variables, so the objective is
+transformed first and the outcome is mapped back to the variables of the
+problem as given.
+
+The answer, inside the `Except SolverError` of the pivoting:
+
+* `.error (.notOriginalVars vars)` if the objective mentions a variable that
+  is not in the `originalVars` of the result. `vars` holds every such
+  variable. A key with coefficient 0 is a mention. Nothing is optimised,
+  whether or not the problem is feasible: such a variable has no transform,
+  and its id may be one the solver gave to a variable of its own.
+* `.ok none` if the problem is infeasible.
+* `.ok (some outcome)` otherwise.
+
+On a result that `twoPhaseSimplex` did not return it can give
+`.error (.impossible _)`, as `optimizeFeasibleSystem` does. On a result of
+`twoPhaseSimplex` it does not (`optimizeFurther_error`).
+
+The Haskell returns `Either FurtherObjectiveError (Maybe OptimisationOutcome)`,
+which is the inner `Except` here. -/
+def optimizeFurther (fuel : Nat) (result : SimplexResult) (objFunction : ObjectiveFunction) :
+    Except SolverError (Except FurtherObjectiveError (Option OptimisationOutcome)) :=
+  let notOriginalVars := optimizeFurther.notOriginalVars result objFunction
+  if !notOriginalVars.isEmpty then
+    pure (.error (.notOriginalVars notOriginalVars))
+  else
+    match result.feasibleSystem with
+    | none => pure (.ok none)
+    | some feasibleSystem => do
+      -- The order in which `preprocess` applies the transforms.
+      let transformedObj := result.transforms.foldr applyTransformToObjective objFunction
+      let outcome ← optimizeFeasibleSystem fuel transformedObj feasibleSystem
+      pure (.ok (some (postprocess result.originalVars result.transforms outcome)))
+
 /-- Performs the two-phase simplex method with variable domain information.
 Variables not in the `VarDomainMap` are unbounded. The necessary
 transformations are applied before solving and unapplied after.
 
 The result holds the feasible system (`none` if infeasible), the result for
 each objective function (empty if infeasible), and the transforms that were
-applied with the variables of the system as given. With these two, a further
-objective can be optimised over the feasible system: apply the transforms to it
-with `applyTransformToObjective`, call `optimizeFeasibleSystem`, and map the
-outcome back with `postprocess`. The further objective may mention only
-variables of `originalVars`: with any other variable the answer can be wrong. -/
+applied with the variables of the system as given. With these two,
+`optimizeFurther` optimises a further objective over the feasible system,
+without solving again. -/
 def twoPhaseSimplex (fuel : Nat) (domainMap : VarDomainMap) (objFunctions : List ObjectiveFunction)
     (constraints : List PolyConstraint) : Except SolverError SimplexResult := do
   -- The original variables are needed both to generate the transforms and to

@@ -5,8 +5,8 @@ machine-checked proof that every answer it gives is true and that it always
 gives one.
 
 The solver mirrors the Haskell library `simplex-method` as it is after pull
-requests #46 to #51 of https://github.com/rasheedja/simplex-method. That is
-commit `c16e314` of the Haskell repository. It ports the modules
+requests #46 to #53 of https://github.com/rasheedja/simplex-method.
+That is commit `5bb8967` of the Haskell repository. It ports the modules
 `Linear.Simplex.Types`, `Linear.Simplex.Util` and
 `Linear.Simplex.Solver.TwoPhase`, function for function, without the logging.
 The fourth module, the pretty-printer `Linear.Simplex.Prettify`, is not
@@ -78,8 +78,25 @@ def domains : VarDomainMap := ⟨.ofList [(1, nonNegative)]⟩
 #eval twoPhaseSimplexTotal domains [.max x1] [.leq x1 15]
 ```
 
-`Test/Readme.lean` holds exactly these lines, so the build checks that they
-compile.
+To optimise one more objective over the same constraints without solving
+again, keep the result and call `optimizeFurtherTotal`:
+
+```lean
+def result : SimplexResult := twoPhaseSimplexTotal domains [.max x1] [.leq x1 15]
+
+#eval optimizeFurtherTotal result rfl (.min x1)
+```
+
+The `rfl` is the proof that `result` is what `twoPhaseSimplexTotal` returned
+for a problem; the function is defined for such results only. It prints
+`Except.ok (some (.optimal _))` with an empty point: the minimum is at
+`x1 = 0`, and a variable absent from the point is 0. The answer is `.ok none`
+for an infeasible problem, and `.error (.notOriginalVars vars)` for an
+objective that mentions variables the problem does not have; see "A further
+objective".
+
+`Test/Readme.lean` holds exactly the lines of these two blocks, so the build
+checks that they compile.
 
 `twoPhaseSimplex`, the direct port of the Haskell function, is also there. It
 takes a fuel argument first, which bounds the pivots of each run of the
@@ -146,36 +163,72 @@ build of the tests fails if one of them depends on any other axiom.
 
 A result holds the feasible system that phase one found, and with
 `transforms` and `originalVars` what is needed to optimise an objective that
-was not passed to the solver: apply the transforms to the objective, run
-`optimizeFeasibleSystem` on it over the feasible system, and map the outcome
-back with `postprocess`. `Proofs/FurtherObjective.lean` proves that what
-comes out is true of the problem that was solved:
+was not passed to the solver. `optimizeFurther` does that. It checks that
+every variable of the objective is one of `originalVars`. Then it applies the
+transforms to the objective, runs `optimizeFeasibleSystem` on it over the
+feasible system, and maps the outcome back with `postprocess`. It takes a
+fuel argument first, as `twoPhaseSimplex` does, and answers inside the
+`Except` of the fuel:
+
+- `.ok (some outcome)`, with the outcome for the objective;
+- `.ok none`, when the problem is infeasible;
+- `.error (.notOriginalVars vars)`, when the objective fails the check. Then
+  nothing is optimised, and `vars` holds the variables of the objective that
+  are not in `originalVars`.
+
+`Proofs/OptimizeFurther.lean` proves that each of these answers is true of
+the problem that was solved, for every objective, and that an answer is
+always given:
 
 ```lean
-theorem twoPhaseSimplex_further_optimal
-    (h : twoPhaseSimplex fuel dm objs cs = .ok result) (hfs : result.feasibleSystem = some fs)
-    (hobj : ∀ var, var ∈ obj.objective → var ∈ result.originalVars)
-    (hrun : optimizeFeasibleSystem fuel'
-      (result.transforms.foldr applyTransformToObjective obj) fs = .ok outcome)
-    {m : VarLitMap}
-    (hm : postprocess result.originalVars result.transforms outcome = .optimal m) :
+theorem optimizeFurther_optimal (h : twoPhaseSimplex fuel dm objs cs = .ok result)
+    {m : VarLitMap} (hrun : optimizeFurther fuel' result obj = .ok (.ok (some (.optimal m)))) :
     IsOptimal dm objs cs obj (assignmentOf m)
 ```
 
-`twoPhaseSimplex_further_unbounded` is the same for an outcome that is mapped
-to `.unbounded`, with the conclusion `IsUnbounded dm objs cs obj`, and
-`twoPhaseSimplex_further_keys` says that the point assigns values only to
-variables the problem mentions. `IsOptimal` and `IsUnbounded` are the
-definitions of `Spec.lean`, for the feasible points of the problem that was
-solved. `twoPhaseSimplex_transforms_originalVars` says what the two stored
-values are: the transforms `preprocess` generated and `collectAllVars` of the
-problem. The result of `twoPhaseSimplexTotal` is such a `result`, for some
-fuel (`exists_fuel_twoPhaseSimplex_eq_ok`). These four theorems depend on the
-same three axioms, and `Test/Axioms.lean` checks that too.
+| Theorem | What it says, for a result of `twoPhaseSimplex` and any objective |
+| --- | --- |
+| `optimizeFurther_optimal` | "Optimal" comes with a point that is feasible and that no feasible point beats. |
+| `optimizeFurther_keys` | That point assigns values only to variables the problem mentions. |
+| `optimizeFurther_unbounded` | "Unbounded" means that feasible points reach arbitrarily good values of the objective. |
+| `optimizeFurther_infeasible` | `.ok none` means that the problem has no feasible point. |
+| `optimizeFurther_notOriginalVars` | A rejection reports a set that is not empty and that holds exactly the variables of the objective that the problem does not mention. |
+| `optimizeFurther_rejects_iff` | An objective is rejected exactly when it mentions a variable that the problem does not mention. |
+| `optimizeFurther_no_outcome_iff` | An objective that is not rejected gets `.ok none` exactly when the problem has no feasible point. |
+| `optimizeFurther_error` | The only error is running out of fuel. |
+| `optimizeFurther_terminates` | Some amount of fuel gives an answer. |
 
-The hypothesis `hobj` is needed: the further objective may mention only
-variables of the problem as given. A variable the problem never had has no
-transform, and its id may be one the solver gave to a variable of its own.
+`IsOptimal`, `IsUnbounded`, `Feasible` and `Mentions` are the definitions of
+`Spec.lean`, for the problem that was solved. The fuel of the further run,
+`fuel'`, need not be the fuel of the first, and more fuel keeps an answer
+(`optimizeFurther_eq_ok_of_le`). The result of `twoPhaseSimplexTotal` is such
+a `result`, for some fuel (`exists_fuel_twoPhaseSimplex_eq_ok`). These nine
+theorems depend on the same three axioms, and `Test/Axioms.lean` checks that
+too, as it does for `optimizeFurther_of_mem_objectiveResults` below.
+
+The theorems have no hypothesis on the objective, because the check is inside
+the function. `Proofs/FurtherObjective.lean` has the theorems about the three
+steps without the check: `twoPhaseSimplex_further_optimal`,
+`twoPhaseSimplex_further_keys` and `twoPhaseSimplex_further_unbounded`. They
+take the check as a hypothesis,
+`∀ var, var ∈ obj.objective → var ∈ result.originalVars`, and are there for a
+caller who puts the steps together in another way. The hypothesis is needed:
+a variable the problem never had has no transform, and its id may be one the
+solver gave to a variable of its own. `twoPhaseSimplex_transforms_originalVars`
+says what the two stored values are: the transforms `preprocess` generated
+and `collectAllVars` of the problem.
+
+`optimizeFurtherTotal`, in `Solver/Total.lean`, is `optimizeFurther` with no
+fuel argument, for a result of `twoPhaseSimplexTotal`. It runs
+`optimizeFurther` with fuel 1, 2, 4, … and returns the first answer, which
+`optimizeFurther_terminates` says exists. That answer is the one
+`optimizeFurther` gives (`optimizeFurtherTotal_agrees`), so it is true:
+`optimizeFurtherTotal_optimal`, `_keys`, `_unbounded`, `_infeasible`,
+`_notOriginalVars`, `_rejects_iff` and `_no_outcome_iff` are the first seven
+theorems of the table for this function. `optimizeFurtherTotal_outcome_iff`
+adds that an outcome is given exactly for an objective over the variables of
+a problem that has a feasible point. `Test/Axioms.lean` checks their axioms as
+well.
 
 ## What is not proved
 
@@ -189,23 +242,25 @@ transform, and its id may be one the solver gave to a variable of its own.
 - **The contents of `feasibleSystem`.** `Sound` claims nothing about it beyond
   whether it is `none` or `some`, and nothing about `transforms` and
   `originalVars`. What is proved of the three is in "A further objective".
-- **That a further objective gets an answer.** The theorems of "A further
-  objective" say that an answer is true. They do not say that
-  `optimizeFeasibleSystem` answers for such an objective and does not return
-  an error. Nor do they say that the outcome is the one a call with every
-  objective reports. The Haskell tests check both.
+- **Which outcome a new objective gets.** The theorems of "A further
+  objective" say that the answer of `optimizeFurther` is true and that one is
+  given. For an objective that the first call already had, the outcome is the
+  one the result holds (`optimizeFurther_of_mem_objectiveResults`). For a new
+  objective nothing says that the outcome is the one a call with every
+  objective reports: when several points are optimal, it could be another of
+  them. That it is the same is tested, in the Haskell tests, and not proved.
 - **Agreement with the Haskell library.** It is tested; see the next section.
 
 ## Agreement with the Haskell library
 
 This is tested, not proved.
 
-The test files hold 420 guards (343 in `Test/TwoPhase.lean`, 77 in
-`Test/Util.lean`), made from 394 recorded runs of the Haskell library. A
+The test files hold 468 guards (391 in `Test/TwoPhase.lean`, 77 in
+`Test/Util.lean`), made from 438 recorded runs of the Haskell library. A
 guard calls a Lean function on the arguments of a run and compares the
 result with what the run printed. Fuel is the exception, since the Haskell
-has none. For 8 runs the fuel is taken from the pivots the Haskell logged,
-and 26 further guards check that one unit less gives no answer and that more
+has none. For 10 runs the fuel is taken from the pivots the Haskell logged,
+and 30 further guards check that one unit less gives no answer and that more
 fuel changes nothing.
 
 The GHCi scripts and their recorded output are in `Test/haskell-expected/`,
@@ -220,13 +275,17 @@ such an input: there is no Haskell value to compare with. The Lean functions
 that pivot take a fuel argument, which the Haskell does not have, and return
 `.outOfFuel` when it is too small. Where the Haskell calls `error`, the Lean
 returns `.impossible` with the fixed text of the message; `twoPhaseSimplex`
-itself never does (`twoPhaseSimplex_error`). A direct call of
+itself never does (`twoPhaseSimplex_error`), and nor does `optimizeFurther`
+on a result of it (`optimizeFurther_error`). A direct call of
 `optimizeFeasibleSystem` does, as the Haskell does, for an objective that has
 a nonzero coefficient on a slack, artificial or objective variable id of the
-feasible system.
+feasible system. `optimizeFurther` returns the Haskell's `Either` as an
+`Except` inside the `Except` of the fuel: `.ok (.error _)` is a `Left`, and
+`.ok (.ok _)` a `Right`.
 
-`Test/Total.lean` has 20 more guards. They run `twoPhaseSimplexTotal` on
-cases that `Test/gen_total_tests.py` copies from `Test/TwoPhase.lean`.
+`Test/Total.lean` has 25 more guards. They run `twoPhaseSimplexTotal`, and
+`optimizeFurtherTotal` on its result, on cases that `Test/gen_total_tests.py`
+copies from `Test/TwoPhase.lean`.
 
 ## What you have to trust
 
@@ -301,7 +360,7 @@ Linear/Simplex/
   Types.lean                   the types, mirroring the Haskell
   Util.lean                    the helpers, mirroring the Haskell, and stand-ins for Data.Map, Data.Set and Prelude functions
   Solver/TwoPhase.lean         the solver, mirroring the Haskell, with a fuel argument
-  Solver/Total.lean            twoPhaseSimplexTotal and the theorems about it
+  Solver/Total.lean            twoPhaseSimplexTotal, optimizeFurtherTotal and the theorems about them
   Proofs/                      the proofs
 Test/                          the tests
 Test/haskell-expected/         the recorded runs of the Haskell library the tests are made from

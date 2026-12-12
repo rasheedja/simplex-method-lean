@@ -11,6 +11,10 @@ copied with three textual changes and no other:
 So the arguments and the expected `SimplexResult` are the bytes of
 Test/TwoPhase.lean; nothing is recomputed, and Lean is not run here.
 
+The guards of `optimizeFurtherTotal` are each made from two guards of
+Test/TwoPhase.lean: an `optimizeFurther` guard and the `twoPhaseSimplex`
+guard whose result it is run on (see `convert_further`).
+
     python3 Test/gen_total_tests.py           # write
     python3 Test/gen_total_tests.py --check   # compare only
 
@@ -36,6 +40,17 @@ GROUPS = [
      ["shift-1", "split-1", "fix-1", "upper-3", "mixed-6"]),
 ]
 
+FURTHER_HEADING = "`optimizeFurtherTotal` on the result of `twoPhaseSimplexTotal`"
+
+# (label of an `optimizeFurther` guard, label of the `twoPhaseSimplex` guard it follows)
+FURTHER = [
+    ("further-8", "further-8-first"),
+    ("further-9", "further-9-first"),
+    ("further-12", "further-12-first"),
+    ("further-13", "further-13-first"),
+    ("further-reject-7", "further-shifted-first"),
+]
+
 HEADER = '''import Linear.Simplex.Solver.Total
 import Test.Support
 
@@ -56,6 +71,14 @@ run is recorded.
 That the two functions agree is a theorem (`twoPhaseSimplexTotal_agrees`), so
 these tests add no fact about the results. What they show is that the total
 solver can be run, and returns these results when it is.
+
+The last section runs `optimizeFurtherTotal` on the result of
+`twoPhaseSimplexTotal`. Each of its guards is made from two guards of
+`Test/TwoPhase.lean`: the `optimizeFurther` guard of the same label, and the
+`twoPhaseSimplex` guard whose result that one is run on (`<name>-first`). The
+problem is copied from the second, the objective and the expected answer from
+the first, without the fuel and without the outer `.ok`. The `rfl` is the
+proof that `result` is the answer of `twoPhaseSimplexTotal` to the problem.
 -/
 
 namespace Linear.Simplex.Test
@@ -112,6 +135,49 @@ def convert(label, block):
     return out + rest
 
 
+def flat(lines):
+    """The text of some lines without its layout: the generator of Test/TwoPhase.lean
+    breaks a list or a structure over lines, without the commas, where it does not fit."""
+    return "".join("".join(lines).split()).replace(",", "")
+
+
+def convert_further(label, block, first_label, first_block):
+    """One guard from two. `optimizeFurther 1000 <result> <objective> == .ok <answer>`
+    and the guard it follows, `twoPhaseSimplex 1000 <problem> == .ok <result>`, become
+    `let result := twoPhaseSimplexTotal <problem>` and
+    `optimizeFurtherTotal result rfl <objective> == <answer>`."""
+    # the second guard: one argument per line, and the answer on one line
+    assert block[1] == "#guard" and block[2] == "  optimizeFurther", label
+    assert block[3] == "      1000", (label, block[3])
+    rest = block[4:]
+    assert rest[-1].startswith("    == "), (label, rest[-1])
+    assert not any(line.startswith("    == ") for line in rest[:-1]), label
+    starts = [k for k, line in enumerate(rest[:-1]) if line.startswith("      ") and line[6] != " "]
+    assert len(starts) == 2 and starts[0] == 0, (label, starts)
+    result, objective = rest[:starts[1]], rest[starts[1]:-1]
+    prefix = "    == .ok ("
+    assert rest[-1].startswith(prefix) and rest[-1].endswith(")"), (label, rest[-1])
+    answer = "    == " + rest[-1][len(prefix):-1]
+    # the first guard: its arguments are the problem, and its result is `result`
+    assert first_block[1] == "#guard", first_label
+    rest = first_block[2:]
+    marks = [k for k, line in enumerate(rest) if line.startswith("    == .ok")]
+    assert len(marks) == 1, (first_label, marks)
+    k = marks[0]
+    assert flat([rest[k][len("    == .ok"):]] + rest[k + 1:]) == flat(result), (label, first_label)
+    if rest[0] == "  twoPhaseSimplex":
+        assert rest[1] == "      1000", (first_label, rest[1])
+        problem = ["    twoPhaseSimplexTotal"] + rest[2:k]
+    else:
+        prefix = "  twoPhaseSimplex 1000 "
+        assert k == 1 and rest[0].startswith(prefix), (first_label, rest[0])
+        problem = ["    twoPhaseSimplexTotal " + rest[0][len(prefix):]]
+    out = [block[0], block[1], "  let result :="] + problem
+    out += ["  optimizeFurtherTotal result rfl"] + objective + [answer]
+    assert all(len(line) <= 100 for line in out[1:]), label
+    return out
+
+
 def generate():
     source = blocks(open(SOURCE, encoding="utf-8").read())
     parts = [HEADER]
@@ -122,6 +188,12 @@ def generate():
             assert label not in seen, label
             seen.add(label)
             parts.append("\n" + "\n".join(convert(label, list(source[label]))) + "\n")
+    parts.append(f"\n/-! ## {FURTHER_HEADING} -/\n")
+    for label, first_label in FURTHER:
+        assert label not in seen, label
+        seen.add(label)
+        guard = convert_further(label, list(source[label]), first_label, list(source[first_label]))
+        parts.append("\n" + "\n".join(guard) + "\n")
     parts.append(FOOTER)
     return "".join(parts), len(seen)
 

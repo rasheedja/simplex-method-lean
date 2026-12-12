@@ -18,6 +18,14 @@ run is recorded.
 That the two functions agree is a theorem (`twoPhaseSimplexTotal_agrees`), so
 these tests add no fact about the results. What they show is that the total
 solver can be run, and returns these results when it is.
+
+The last section runs `optimizeFurtherTotal` on the result of
+`twoPhaseSimplexTotal`. Each of its guards is made from two guards of
+`Test/TwoPhase.lean`: the `optimizeFurther` guard of the same label, and the
+`twoPhaseSimplex` guard whose result that one is run on (`<name>-first`). The
+problem is copied from the second, the objective and the expected answer from
+the first, without the fuel and without the outer `.ok`. The `rfl` is the
+proof that `result` is the answer of `twoPhaseSimplexTotal` to the problem.
 -/
 
 namespace Linear.Simplex.Test
@@ -472,5 +480,64 @@ namespace Linear.Simplex.Test
                          , .shift 5 9 (1 / 2)
                          , .split 6 7 8 ]
            originalVars := varSet [1, 2, 3, 4, 5, 6] }
+
+/-! ## `optimizeFurtherTotal` on the result of `twoPhaseSimplexTotal` -/
+
+-- further-8 (`further.ghci`): every kind of transform at once (spec 3204)
+#guard
+  let result :=
+    twoPhaseSimplexTotal
+      (varDomainMap
+         [(2, ⟨some 1, some 4⟩), (3, ⟨some 2, some 2⟩), (4, ⟨some 0, some 9⟩), (5, ⟨some 0, none⟩)])
+      [.max (varLitMap [(1, 1), (2, 1)]), .min (varLitMap [(4, 1)])]
+      [ .leq (varLitMap [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1)]) 12
+      , .geq (varLitMap [(1, 1), (5, -1)]) (-3) ]
+  optimizeFurtherTotal result rfl
+      (.min (varLitMap [(1, 1), (2, -1), (3, 5), (4, 0), (5, 2)]))
+    == .ok (some (.optimal (varLitMap [(1, -3), (2, 4), (3, 2)])))
+
+-- further-9 (`further.ghci`): the further objective is unbounded (spec 3212)
+#guard
+  let result :=
+    twoPhaseSimplexTotal
+      (varDomainMap [])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1), (2, 1)]) 5, .leq (varLitMap [(1, 1), (2, -1)]) 1]
+  optimizeFurtherTotal result rfl
+      (.min (varLitMap [(1, 1)]))
+    == .ok (some .unbounded)
+
+-- further-12 (`further.ghci`): the problem is infeasible: no outcome (spec 3236)
+#guard
+  let result :=
+    twoPhaseSimplexTotal
+      (varDomainMap [(1, ⟨some 2, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1)]) 1]
+  optimizeFurtherTotal result rfl
+      (.min (varLitMap [(1, 1)]))
+    == .ok none
+
+-- further-13 (`further.ghci`): a variable that the first call declared with coefficient 0 (spec 3289)
+#guard
+  let result :=
+    twoPhaseSimplexTotal
+      (varDomainMap [(1, ⟨some 2, none⟩), (2, ⟨some 0, some 4⟩)])
+      [.max (varLitMap [(1, 1), (2, 0)])]
+      [.leq (varLitMap [(1, 1)]) 5]
+  optimizeFurtherTotal result rfl
+      (.max (varLitMap [(1, 1), (2, 1)]))
+    == .ok (some (.optimal (varLitMap [(1, 5), (2, 4)])))
+
+-- further-reject-7 (`further.ghci`): every such variable is reported, and no variable of the problem (spec 3269)
+#guard
+  let result :=
+    twoPhaseSimplexTotal
+      (varDomainMap [(1, ⟨some 2, none⟩)])
+      [.max (varLitMap [(1, 1)])]
+      [.leq (varLitMap [(1, 1)]) 5]
+  optimizeFurtherTotal result rfl
+      (.min (varLitMap [(1, 1), (2, 0), (4, 3), (9, -1)]))
+    == .error (.notOriginalVars (varSet [2, 4, 9]))
 
 end Linear.Simplex.Test

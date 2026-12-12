@@ -91,3 +91,61 @@ info: 'Linear.Simplex.twoPhaseSimplex_further_unbounded' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Linear.Simplex.twoPhaseSimplex_further_unbounded
+
+/-! ## `optimizeFurther` (`Proofs/OptimizeFurther.lean`) -/
+
+/--
+info: 'Linear.Simplex.optimizeFurther_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_optimal
+
+/-- info: 'Linear.Simplex.optimizeFurther_keys' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_keys
+
+/--
+info: 'Linear.Simplex.optimizeFurther_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_unbounded
+
+/--
+info: 'Linear.Simplex.optimizeFurther_infeasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_infeasible
+
+/--
+info: 'Linear.Simplex.optimizeFurther_notOriginalVars' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_notOriginalVars
+
+/--
+info: 'Linear.Simplex.optimizeFurther_rejects_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_rejects_iff
+
+/--
+info: 'Linear.Simplex.optimizeFurther_no_outcome_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_no_outcome_iff
+
+/--
+info: 'Linear.Simplex.optimizeFurther_of_mem_objectiveResults' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_of_mem_objectiveResults
+
+/-- info: 'Linear.Simplex.optimizeFurther_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_error
+
+/--
+info: 'Linear.Simplex.optimizeFurther_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.optimizeFurther_terminates

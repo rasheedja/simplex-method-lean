@@ -725,7 +725,8 @@ The answer, inside the `Except SolverError` of the pivoting:
 * `.ok (some outcome)` otherwise.
 
 On a result that `twoPhaseSimplex` did not return it can give
-`.error (.impossible _)`, as `optimizeFeasibleSystem` does.
+`.error (.impossible _)`, as `optimizeFeasibleSystem` does. On a result of
+`twoPhaseSimplex` it does not (`optimizeFurther_error`).
 
 The Haskell returns `Either FurtherObjectiveError (Maybe OptimisationOutcome)`,
 which is the inner `Except` here. -/

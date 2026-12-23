@@ -55,3 +55,6 @@ jobs:
 
       - name: Build the tests
         run: lake build Test --wfail
+
+      - name: Check that the generated tests are what the recorded output gives
+        run: python3 Test/haskell-expected/two-phase/gen_tests.py --check

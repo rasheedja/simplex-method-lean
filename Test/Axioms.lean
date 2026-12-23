@@ -27,3 +27,41 @@ info: 'Linear.Simplex.simplexPivot_terminates_of_varsBelow' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Linear.Simplex.simplexPivot_terminates_of_varsBelow
+
+/-! ## Termination and total correctness of the fueled solver (`Proofs/Termination.lean`) -/
+
+/-- info: 'Linear.Simplex.twoPhaseSimplex_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplex_error
+
+/-- info: 'Linear.Simplex.solve_terminates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.solve_terminates
+
+/-- info: 'Linear.Simplex.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.solve_correct
+
+/-! ## The solver with no fuel (`Solver/Total.lean`) -/
+
+/-- info: 'Linear.Simplex.twoPhaseSimplexTotal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplexTotal
+
+/--
+info: 'Linear.Simplex.twoPhaseSimplexTotal_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplexTotal_sound
+
+/--
+info: 'Linear.Simplex.twoPhaseSimplexTotal_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.twoPhaseSimplexTotal_agrees
+
+/--
+info: 'Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.exists_fuel_twoPhaseSimplex_eq_ok

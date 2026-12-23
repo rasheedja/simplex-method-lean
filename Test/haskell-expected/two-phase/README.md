@@ -5,9 +5,9 @@ Haskell library printed for the same call. Nothing is worked out by hand.
 
 | File | What it is |
 |---|---|
-| `solver.ghci`, `functions.ghci`, `fuel.ghci`, `gaps.ghci`, `errors.ghci` | ghci scripts that call the Haskell library and print labelled blocks |
-| `solver.out`, `functions.out`, `fuel.out`, `gaps.out`, `errors.out` | their raw output |
-| `gen_tests.py` | rewrites the blocks of the five `.out` files as `#guard`s, giving `Test/TwoPhase.lean` |
+| `solver.ghci`, `functions.ghci`, `fuel.ghci`, `gaps.ghci`, `errors.ghci`, `further.ghci` | ghci scripts that call the Haskell library and print labelled blocks |
+| `solver.out`, `functions.out`, `fuel.out`, `gaps.out`, `errors.out`, `further.out` | their raw output |
+| `gen_tests.py` | rewrites the blocks of the six `.out` files as `#guard`s, giving `Test/TwoPhase.lean` |
 | `random.ghci` | 600 random small systems for a differential check; its output is not kept (see below) |
 
 A block looks like this, and becomes one `#guard` with the label in the comment
@@ -60,13 +60,33 @@ These are the only blocks whose input makes the Haskell throw. No block
 divides by zero: there the Haskell throws and Lean returns a value, so there
 is nothing to compare.
 
+`further.ghci` has the calls of `optimizeFurther`. A case prints its call of
+`twoPhaseSimplex` first, under the label `<name>-first`, and then one block
+per further objective, whose first argument is the result that the first
+block printed. So the guards run the Lean `optimizeFurther` on the Haskell's
+result, and the `-first` guard checks that the Lean `twoPhaseSimplex` returns
+that result. The Haskell's `Left` and `Right` become `.error` and `.ok`:
+
+```
+== further-reject-1 | the id of the shifted variable (spec 3243)
+fn: optimizeFurther
+arg: SimplexResult {feasibleSystem = Just (FeasibleSystem {...}), objectiveResults = [...], transforms = [...], originalVars = fromList [1]}
+arg: Max {objective = fromList [(1,1 % 1),(2,1 % 1)]}
+result: Left (NotOriginalVars (fromList [2]))
+```
+
+```lean
+#guard optimizeFurther 1000 { ... } (.max (varLitMap [(1, 1), (2, 1)]))
+    == .ok (.error (.notOriginalVars (varSet [2])))
+```
+
 ## Rerun and compare
 
 From a checkout of the Haskell library as it is after pull request
 rasheedja/simplex-method#53, with `$D` this directory:
 
 ```
-for s in solver functions fuel gaps errors; do
+for s in solver functions fuel gaps errors further; do
   nix develop -c cabal repl -v0 lib:simplex-method < $D/$s.ghci | diff - $D/$s.out
 done
 ```
@@ -86,7 +106,7 @@ Change the Haskell library first, or add a case to one of the `.ghci` scripts.
 Then record again, from the Haskell checkout:
 
 ```
-for s in solver functions fuel gaps errors; do
+for s in solver functions fuel gaps errors further; do
   nix develop -c cabal repl -v0 lib:simplex-method < $D/$s.ghci > $D/$s.out
 done
 ```

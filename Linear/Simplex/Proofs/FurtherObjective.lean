@@ -38,9 +38,10 @@ theorem twoPhaseSimplex_further_unbounded (h) (hfs) (hobj) (hrun)
 
 ## What is not proved
 
-* **That the further run answers.** The theorems say that an answer is true.
-  Nothing here says that `optimizeFeasibleSystem` does not return an error for
-  such an objective.
+* **That the further run answers.** Not here: the theorems of this file say
+  that an answer is true. `Proofs/OptimizeFurther.lean` proves that the run
+  answers, for `optimizeFurther`, the function that makes these three steps
+  after checking `hobj`.
 * **That the outcome is the one a call with both objectives reports.** When
   several points are optimal, nothing here says that the further run reports
   the point `twoPhaseSimplex` reports for the same objective passed with the
@@ -48,6 +49,7 @@ theorem twoPhaseSimplex_further_unbounded (h) (hfs) (hobj) (hrun)
 * **Anything for an objective with a variable outside `result.originalVars`.**
   The hypothesis `hobj` is needed: such a variable has no transform, and its
   id may be one that `preprocess` or phase one gave to a variable of its own.
+  `optimizeFurther` rejects such an objective.
 
 ## How it is proved
 

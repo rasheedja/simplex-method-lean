@@ -14,3 +14,6 @@ import Linear.Simplex.Proofs.Pivot
 import Linear.Simplex.Proofs.Feasible
 import Linear.Simplex.Proofs.SimplexPivot
 import Linear.Simplex.Proofs.SimplifySystem
+import Linear.Simplex.Proofs.Nonneg
+import Linear.Simplex.Proofs.Transforms
+import Linear.Simplex.Proofs.Preprocess

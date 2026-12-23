@@ -4,6 +4,7 @@ defaultTargets = ["Linear"]
 
 [[lean_lib]]
 name = "Linear"
+globs = ["Linear", "Linear.+"]
 
 [[lean_lib]]
 name = "Test"

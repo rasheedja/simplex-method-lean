@@ -15,3 +15,15 @@ library. An unfinished proof would show here as one more axiom.
 /-- info: 'Linear.Simplex.solve_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Linear.Simplex.solve_sound
+
+/-! ## Termination of the pivoting loop (`Proofs/SimplexPivotTermination.lean`) -/
+
+/-- info: 'Linear.Simplex.simplexPivot_terminates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Linear.Simplex.simplexPivot_terminates
+
+/--
+info: 'Linear.Simplex.simplexPivot_terminates_of_varsBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Linear.Simplex.simplexPivot_terminates_of_varsBelow

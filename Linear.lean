@@ -24,6 +24,7 @@ import Linear.Simplex.Proofs.PhaseOneStart
 import Linear.Simplex.Proofs.PhaseOne
 import Linear.Simplex.Proofs.PhaseTwo
 import Linear.Simplex.Proofs.Sound
+import Linear.Simplex.Proofs.FurtherObjective
 import Linear.Simplex.Proofs.Termination
 import Linear.Simplex.Proofs.Bland
 import Linear.Simplex.Proofs.SimplexPivotTermination
